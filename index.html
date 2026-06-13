@@ -65,21 +65,21 @@
         #dark-layer {
             pointer-events: none;
             /* La máscara define qué parte de esta imagen ES visible.
-               Usamos un gradiente más suave para que el halo de luz se integre mejor.
-               transparent = muestra la imagen brillante.
-               black = muestra la imagen oscura superior. */
+               Usamos un gradiente multipaso para simular dispersión de luz real (foco intenso en el centro, halo suave alrededor). */
             -webkit-mask-image: radial-gradient(
                 circle var(--hole-r, 0px) at var(--mx, 50%) var(--my, 50%),
                 transparent 0%,
-                rgba(0,0,0,0.15) 35%,
-                rgba(0,0,0,0.7) 75%,
+                rgba(0,0,0,0.3) 25%,
+                rgba(0,0,0,0.7) 60%,
+                rgba(0,0,0,0.9) 85%,
                 black 100%
             );
             mask-image: radial-gradient(
                 circle var(--hole-r, 0px) at var(--mx, 50%) var(--my, 50%),
                 transparent 0%,
-                rgba(0,0,0,0.15) 35%,
-                rgba(0,0,0,0.7) 75%,
+                rgba(0,0,0,0.3) 25%,
+                rgba(0,0,0,0.7) 60%,
+                rgba(0,0,0,0.9) 85%,
                 black 100%
             );
             /* Activo solo en post-hero — antes mostramos la imagen oscura completa sin agujero */
@@ -145,7 +145,7 @@
 
                 <!-- CAPA INFERIOR: imagen brillante con ojos y flujos de energía (siempre visible) -->
                 <img id="glow-layer"
-                     src="assets/glow_effect_new.jpg"
+                     src="assets/glow_effect_v3.jpg"
                      class="absolute inset-0 w-full h-full object-cover"
                      alt="" />
 
@@ -286,8 +286,8 @@
             const darkLayer = document.getElementById('dark-layer');
             const eHotspot  = document.getElementById('energy-interaction-hotspot');
 
-            // Radio del agujero en px de pantalla (aumentado para mayor captura focal)
-            const HOLE_RADIUS = 60;
+            // Radio del agujero (ampliado a 90px pero con caída suave de luz)
+            const HOLE_RADIUS = 90;
             let currentRadius = 0;
             let targetRadius  = 0;
 
