@@ -1,52 +1,101 @@
 /* portfolio-section.css */
 #portfolio {
-    position: relative;
-    width: 100%;
-    min-height: 100vh;
-    background-color: #030303;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    /* MODO CALIBRACIÓN: Modifica esto para ajustar el origen del ojo */
+    --eye-origin-x: 55%; 
+    --eye-origin-y: 35%;
 }
 
-.portfolio-container {
-    position: relative;
-    width: 100%;
-    max-width: 1400px;
-    margin: 0 auto;
-    display: flex;
-    justify-content: flex-start; /* Cards to the left */
-    align-items: center;
-    padding: 4rem 2rem;
-    z-index: 10;
-}
-
-/* Viking Profile on the Right */
-.portfolio-viking {
+/* Contenedor del vikingo */
+.portfolio-viking-wrapper {
     position: absolute;
     right: -5%;
     bottom: 0;
     height: 95vh;
     max-height: 1000px;
-    width: auto;
+    width: 50%; /* Permite posicionamiento relativo correcto para el ojo */
+    z-index: 2;
+    pointer-events: none;
+}
+
+.portfolio-viking-img {
+    width: 100%;
+    height: 100%;
     object-fit: contain;
     object-position: bottom right;
     opacity: 0;
-    transform: translateX(100px);
+    transform: translateX(80px);
     transition: opacity 1.5s cubic-bezier(0.2, 0.8, 0.2, 1), transform 1.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-    z-index: 1;
-    pointer-events: none;
     -webkit-mask-image: linear-gradient(to top, transparent 0%, black 15%);
     mask-image: linear-gradient(to top, transparent 0%, black 15%);
+    /* Inicia sin glow */
+    filter: drop-shadow(0 0 0px rgba(255, 215, 0, 0)); 
 }
 
-#portfolio.is-visible .portfolio-viking {
-    opacity: 0.7; /* Slightly transparent to blend into the dark background */
+#portfolio.step-1-viking .portfolio-viking-img {
+    opacity: 0.85;
     transform: translateX(0);
 }
 
-/* Cards Container (Left/Center) */
+#portfolio.step-2-glow .portfolio-viking-img {
+    /* Glow dorado suave en el contorno */
+    filter: drop-shadow(-10px 0 20px rgba(255, 215, 0, 0.15)) drop-shadow(0 0 40px rgba(255, 215, 0, 0.1));
+    transition: filter 2s ease-out;
+}
+
+/* Ojos encendidos (Cyan) */
+#portfolio-eye-origin {
+    position: absolute;
+    /* Las coords vienen de las vars CSS */
+    left: var(--eye-origin-x);
+    top: var(--eye-origin-y);
+    width: 0; height: 0;
+}
+
+.eye-glow {
+    position: absolute;
+    width: 15px;
+    height: 8px;
+    background: #ffffff;
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+    mix-blend-mode: screen;
+    filter: blur(2px);
+    box-shadow: 0 0 10px rgba(0, 255, 255, 0.8), 0 0 25px rgba(0, 255, 255, 0.4);
+    transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.8s ease-out;
+}
+
+#portfolio.step-3-eyes .eye-glow {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.5);
+    animation: eyePulse 3s infinite alternate ease-in-out 0.8s;
+}
+
+@keyframes eyePulse {
+    0% { filter: blur(2px) brightness(1); box-shadow: 0 0 10px rgba(0, 255, 255, 0.8), 0 0 25px rgba(0, 255, 255, 0.4); }
+    100% { filter: blur(3px) brightness(1.5); box-shadow: 0 0 15px rgba(0, 255, 255, 1), 0 0 40px rgba(0, 255, 255, 0.6); }
+}
+
+/* Rayos SVG (Cyan/Dorados) */
+.portfolio-ray {
+    stroke: url(#ray-grad);
+    stroke-width: 1.5px;
+    stroke-linecap: round;
+    /* Usamos stroke-dasharray grande para poder hacer la animación de dibujado de la línea */
+    stroke-dasharray: 2000; 
+    stroke-dashoffset: 2000; 
+    opacity: 0;
+    /* Transición suave para todos los estados de hover y aparición */
+    transition: stroke-dashoffset 1.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 1s, stroke-width 0.4s ease, filter 0.4s ease;
+    filter: blur(1px);
+}
+
+#portfolio.step-4-rays .portfolio-ray {
+    opacity: 0.5;
+    stroke-dashoffset: 0; /* Dibuja la línea desde el ojo hacia las cards */
+}
+
+/* Cards (Glassmorphism) */
 .portfolio-cards-wrapper {
     position: relative;
     display: flex;
@@ -54,89 +103,76 @@
     gap: 1.5rem;
     width: 100%;
     max-width: 500px;
-    z-index: 2;
+    z-index: 20; /* Siempre sobre rayos */
 }
 
-/* Glassmorphism Card */
 .portfolio-card {
+    position: relative;
     background: rgba(15, 15, 15, 0.4);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.05);
-    border-left: 2px solid rgba(0, 255, 255, 0.5); /* Cyan accent */
     border-radius: 12px;
     padding: 2rem;
     color: white;
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
     opacity: 0;
-    transform: translateY(40px);
-    transition: opacity 1s cubic-bezier(0.2, 0.8, 0.2, 1), transform 1s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.4s ease, background 0.4s ease;
+    transform: translateY(30px);
+    transition: opacity 1s cubic-bezier(0.2, 0.8, 0.2, 1), transform 1s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.4s ease, background 0.4s ease, box-shadow 0.4s ease;
     cursor: default;
+    overflow: hidden; /* Para el shimmer */
 }
 
-.portfolio-card:hover {
-    border-left-color: rgba(255, 215, 0, 0.8); /* Gold accent on hover */
-    background: rgba(30, 30, 30, 0.6);
-    transform: translateY(-5px); /* Subtle lift, overriding the entrance animation if completed */
-}
-
-/* Override the translateY for hover state so it only lifts slightly from 0 */
-#portfolio.is-visible .portfolio-card {
+#portfolio.step-5-cards .portfolio-card {
     opacity: 1;
     transform: translateY(0);
 }
-#portfolio.is-visible .portfolio-card:hover {
-    transform: translateY(-5px);
+
+/* Entrada escalonada de cards */
+#portfolio.step-5-cards .portfolio-card:nth-child(1) { transition-delay: 0s; }
+#portfolio.step-5-cards .portfolio-card:nth-child(2) { transition-delay: 0.2s; }
+#portfolio.step-5-cards .portfolio-card:nth-child(3) { transition-delay: 0.4s; }
+
+/* Interacción Hover en Card */
+#portfolio.step-5-cards .portfolio-card:hover {
+    transform: translateY(-8px);
+    background: rgba(30, 30, 30, 0.6);
+    border-color: rgba(0, 255, 255, 0.5); /* Borde cyan interactivo */
+    box-shadow: 0 30px 60px rgba(0, 255, 255, 0.1);
 }
 
-/* Staggered card animations */
-.portfolio-card:nth-child(1) { transition-delay: 0.2s; }
-.portfolio-card:nth-child(2) { transition-delay: 0.4s; }
-.portfolio-card:nth-child(3) { transition-delay: 0.6s; }
-
-/* Connecting Rays (Cyan/Gold) */
-.portfolio-rays {
+/* Shimmer de la Card */
+.card-shimmer {
     position: absolute;
-    top: 50%;
-    right: 0;
-    width: 60%;
-    height: 1px;
-    background: linear-gradient(90deg, rgba(0, 255, 255, 0) 0%, rgba(0, 255, 255, 0.4) 50%, rgba(255, 215, 0, 0.8) 80%, rgba(255, 215, 0, 0) 100%);
-    opacity: 0;
-    transform-origin: right center;
-    transform: translateY(-50%) scaleX(0);
-    transition: opacity 1.5s ease 0.8s, transform 2s cubic-bezier(0.2, 0.8, 0.2, 1) 0.8s;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.1) 50%, transparent 80%);
+    transform: translateX(-100%);
     pointer-events: none;
-    filter: blur(2px);
-    z-index: 0;
+    z-index: 1;
+    transition: transform 0s; /* Reseteo automático sin animación */
 }
 
-.portfolio-rays::before {
-    content: '';
-    position: absolute;
-    top: 200px;
-    right: 0;
-    width: 80%;
-    height: 1px;
-    background: linear-gradient(90deg, rgba(0, 255, 255, 0) 0%, rgba(0, 255, 255, 0.2) 40%, rgba(255, 215, 0, 0.4) 80%, rgba(255, 215, 0, 0) 100%);
+.portfolio-card:hover .card-shimmer {
+    transform: translateX(100%);
+    transition: transform 0.8s ease-in-out;
 }
 
-.portfolio-rays::after {
-    content: '';
-    position: absolute;
-    top: -200px;
-    right: 0;
-    width: 70%;
-    height: 1px;
-    background: linear-gradient(90deg, rgba(0, 255, 255, 0) 0%, rgba(0, 255, 255, 0.3) 60%, rgba(255, 215, 0, 0.5) 90%, rgba(255, 215, 0, 0) 100%);
+.card-content {
+    position: relative;
+    z-index: 2;
 }
 
-#portfolio.is-visible .portfolio-rays {
+/* Interacción Hover: Conexión Rayos (Controlado por JS classes en #portfolio) */
+#portfolio.hover-card-0 .portfolio-ray.ray-0,
+#portfolio.hover-card-1 .portfolio-ray.ray-1,
+#portfolio.hover-card-2 .portfolio-ray.ray-2 {
     opacity: 1;
-    transform: translateY(-50%) scaleX(1);
+    stroke-width: 4px;
+    filter: blur(2px) drop-shadow(0 0 10px rgba(0,255,255,0.8));
+    stroke: url(#ray-grad-hover);
 }
 
-/* Text styles */
+/* Textos de la card */
 .portfolio-card h3 {
     font-family: monospace;
     color: #a1a1aa;
@@ -148,7 +184,7 @@
 }
 
 .portfolio-card:hover h3 {
-    color: #ffd700;
+    color: #00ffff; /* Brillo cyan */
 }
 
 .portfolio-card p {
@@ -156,4 +192,32 @@
     font-size: 1.05rem;
     line-height: 1.6;
     margin: 0;
+}
+
+/* Partículas muy sutiles */
+#portfolio-particles {
+    opacity: 0;
+    transition: opacity 2s ease;
+}
+
+#portfolio.step-1-viking #portfolio-particles {
+    opacity: 1;
+}
+
+.portfolio-particle {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: #00ffff;
+    border-radius: 50%;
+    opacity: 0;
+    box-shadow: 0 0 5px #00ffff;
+    animation: floatUp 8s infinite linear;
+}
+
+@keyframes floatUp {
+    0% { transform: translateY(0) scale(0); opacity: 0; }
+    20% { transform: translateY(-20px) scale(1); opacity: 0.4; }
+    80% { transform: translateY(-80px) scale(1); opacity: 0.4; }
+    100% { transform: translateY(-100px) scale(0); opacity: 0; }
 }

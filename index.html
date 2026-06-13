@@ -328,32 +328,68 @@
         </div>
     </div>
 
-    <div id="portfolio" class="relative w-full min-h-screen bg-[#030303] z-40 flex items-center border-t border-zinc-900/50 overflow-hidden">
+    <div id="portfolio" class="relative w-full h-[300vh] bg-[#030303] z-40 border-t border-zinc-900/50">
+        <div class="sticky top-0 w-full h-screen overflow-hidden flex items-center">
         
-        <!-- Rayos de luz conectando la izquierda con la derecha -->
-        <div class="portfolio-rays"></div>
+        <!-- Rayos de luz generados por JS -->
+        <svg id="portfolio-rays-svg" class="absolute inset-0 w-full h-full z-[5] pointer-events-none">
+            <defs>
+                <linearGradient id="ray-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#00ffff" stop-opacity="0.8" />
+                    <stop offset="50%" stop-color="#ffd700" stop-opacity="0.5" />
+                    <stop offset="100%" stop-color="#ffd700" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="ray-grad-hover" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#00ffff" stop-opacity="1" />
+                    <stop offset="60%" stop-color="#ffd700" stop-opacity="0.8" />
+                    <stop offset="100%" stop-color="#ffd700" stop-opacity="0" />
+                </linearGradient>
+            </defs>
+        </svg>
+
+        <!-- Partículas de energía -->
+        <div id="portfolio-particles" class="absolute inset-0 w-full h-full z-[1] pointer-events-none"></div>
 
         <div class="portfolio-container">
             <!-- Cards (Izquierda) -->
-            <div class="portfolio-cards-wrapper">
-                <div class="portfolio-card">
-                    <h3>[ 01. DESARROLLO AI ]</h3>
-                    <p>Sistemas autónomos, integración de LLMs y automatización inteligente para flujos de trabajo premium.</p>
+            <div class="portfolio-cards-wrapper z-[20]">
+                <div class="portfolio-card" data-index="0">
+                    <div class="card-shimmer"></div>
+                    <div class="card-content">
+                        <h3>[ 01. DESARROLLO AI ]</h3>
+                        <p>Sistemas autónomos, integración de LLMs y automatización inteligente para flujos de trabajo premium.</p>
+                    </div>
                 </div>
-                <div class="portfolio-card">
-                    <h3>[ 02. DISEÑO INMERSIVO ]</h3>
-                    <p>Interfaces gráficas y modelado 3D interactivo con tecnologías web avanzadas (WebGL, Three.js).</p>
+                <div class="portfolio-card" data-index="1">
+                    <div class="card-shimmer"></div>
+                    <div class="card-content">
+                        <h3>[ 02. DISEÑO INMERSIVO ]</h3>
+                        <p>Interfaces gráficas y modelado 3D interactivo con tecnologías web avanzadas (WebGL, Three.js).</p>
+                    </div>
                 </div>
-                <div class="portfolio-card">
-                    <h3>[ 03. ARQUITECTURA CLOUD ]</h3>
-                    <p>Infraestructura escalable y segura, garantizando rendimiento absoluto en ecosistemas complejos.</p>
+                <div class="portfolio-card" data-index="2">
+                    <div class="card-shimmer"></div>
+                    <div class="card-content">
+                        <h3>[ 03. ARQUITECTURA CLOUD ]</h3>
+                        <p>Infraestructura escalable y segura, garantizando rendimiento absoluto en ecosistemas complejos.</p>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- Vikingo 3/4 (Derecha) con fallback -->
-        <img src="assets/viking-profile-3-4.png" onerror="this.onerror=null; this.src='assets/hero-final-frame2.png'" class="portfolio-viking" alt="Viking Profile" />
+        <!-- Vikingo 3/4 (Derecha) -->
+        <div class="portfolio-viking-wrapper">
+            <img src="assets/viking-profile-3-4.jpeg" onerror="this.onerror=null; this.src='assets/hero-final-frame2.png'" class="portfolio-viking-img" alt="Viking Profile" />
+            <!-- Origen del Ojo (Posicionado con CSS Variables) -->
+            <div id="portfolio-eye-origin">
+                <div class="eye-glow"></div>
+            </div>
+        </div>
 
+        <!-- Capa de depuración -->
+        <div id="portfolio-debug" class="absolute inset-0 pointer-events-none z-[100] hidden"></div>
+        
+        </div> <!-- Cierra Sticky -->
     </div>
 
     <script>
