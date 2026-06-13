@@ -1,14 +1,16 @@
 <!DOCTYPE html>
 <html lang="es" class="scroll-smooth">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VIKINGIA LATAM — Premium Creative Studio</title>
-    
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700;900&display=swap"
+        rel="stylesheet">
 
     <script>
         tailwind.config = {
@@ -24,90 +26,229 @@
     </script>
 
     <style>
-        body { background-color: #030303; overflow-x: hidden; margin: 0; }
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #030303; }
-        ::-webkit-scrollbar-thumb { background: #222; border-radius: 3px; }
-        
+        body {
+            background-color: #030303;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #030303;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #222;
+            border-radius: 3px;
+        }
+
         .neon-text-cyan {
             color: #00E5FF;
             text-shadow: 0 0 10px rgba(0, 229, 255, 0.8), 0 0 25px rgba(0, 229, 255, 0.4);
         }
+
         .metallic-text {
             background: linear-gradient(135deg, #FFFFFF 0%, #E2C799 50%, #B89B6C 100%);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
+
         .btn-viking-outline {
             border: 1.5px solid rgba(226, 199, 153, 0.35);
             background: rgba(0, 0, 0, 0.4);
             backdrop-filter: blur(8px);
             transition: all 0.4s ease;
         }
+
         .btn-viking-outline:hover {
             border-color: #D4AF37;
             box-shadow: 0 0 20px rgba(212, 175, 55, 0.25);
             transform: translateY(-2px);
         }
 
-        #energy-interaction-hotspot { pointer-events: none; }
-        body.post-hero-active #energy-interaction-hotspot { pointer-events: auto; cursor: crosshair; }
+        #energy-interaction-hotspot {
+            pointer-events: none;
+        }
 
-        /* ======== DUAL-IMAGE CURSOR REVEAL ======== */
+        body.post-hero-active #energy-interaction-hotspot {
+            pointer-events: auto;
+            cursor: crosshair;
+        }
 
-        /* Capa inferior: imagen brillante (siempre visible) */
+        /* Capa base brillante (flujos de energía de todo el cuerpo) */
         #glow-layer {
             pointer-events: none;
-            /* Aumentamos brillo y saturación para que la luz capte mejor y resalte más */
             filter: brightness(1.15) contrast(1.1) saturate(1.2);
         }
 
-        /* Capa superior: imagen oscura con agujero bajo el cursor */
+        /* Capa media oscura (con agujero linterna controlado por JS) */
         #dark-layer {
             pointer-events: none;
-            /* La máscara define qué parte de esta imagen ES visible.
-               Usamos un gradiente multipaso para simular dispersión de luz real (foco intenso en el centro, halo suave alrededor). */
-            -webkit-mask-image: radial-gradient(
-                circle var(--hole-r, 0px) at var(--mx, 50%) var(--my, 50%),
-                transparent 0%,
-                rgba(0,0,0,0.3) 25%,
-                rgba(0,0,0,0.7) 60%,
-                rgba(0,0,0,0.9) 85%,
-                black 100%
-            );
-            mask-image: radial-gradient(
-                circle var(--hole-r, 0px) at var(--mx, 50%) var(--my, 50%),
-                transparent 0%,
-                rgba(0,0,0,0.3) 25%,
-                rgba(0,0,0,0.7) 60%,
-                rgba(0,0,0,0.9) 85%,
-                black 100%
-            );
-            /* Activo solo en post-hero — antes mostramos la imagen oscura completa sin agujero */
+            filter: brightness(0.75) contrast(1.1);
+            -webkit-mask-image: radial-gradient(circle var(--hole-r, 0px) at var(--mx, 50%) var(--my, 50%),
+                    transparent 0%,
+                    rgba(0, 0, 0, 0.3) 25%,
+                    rgba(0, 0, 0, 0.7) 60%,
+                    rgba(0, 0, 0, 0.9) 85%,
+                    black 100%);
+            mask-image: radial-gradient(circle var(--hole-r, 0px) at var(--mx, 50%) var(--my, 50%),
+                    transparent 0%,
+                    rgba(0, 0, 0, 0.3) 25%,
+                    rgba(0, 0, 0, 0.7) 60%,
+                    rgba(0, 0, 0, 0.9) 85%,
+                    black 100%);
         }
 
-        /* Cuando NO hay mouse encima, mostrar imagen oscura completa */
         #dark-layer.no-cursor {
-            -webkit-mask-image: none;
-            mask-image: none;
+            -webkit-mask-image: none !important;
+            mask-image: none !important;
         }
+
+        :root {
+            /* ========================================================
+               CALIBRACIÓN INDIVIDUAL DE OJOS (Modifica para alinear)
+               ======================================================== */
+            --eye-lx: 47.57%; 
+            --eye-ly: 27.43%;
+            
+            --eye-rx: 54.63%; 
+            --eye-ry: 27.30%;
+
+            /* ========================================================
+               LÍMITES DEL CUERPO (Para no iluminar el fondo negro ni la cara)
+               ======================================================== */
+            --body-left: 25%;  /* El cuerpo empieza en el 25% de la pantalla */
+            --body-right: 75%; /* El cuerpo termina en el 75% de la pantalla */
+            --body-top: 45%;   /* Bajado al 45% para que la linterna SOLO funcione del cuello para abajo, nunca en la frente */
+        }
+
+        /* Capa superior: Ojos latiendo estilo Iron Man */
+        #glow-layer-eyes {
+            pointer-events: none;
+            filter: brightness(1.15) contrast(1.1) saturate(1.2);
+            opacity: 0;
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+
+            /* Máscara puramente redonda y más pequeña */
+            -webkit-mask-image:
+                radial-gradient(circle 8px at var(--eye-lx) var(--eye-ly), black 0%, rgba(0, 0, 0, 0.7) 40%, transparent 60%),
+                radial-gradient(circle 8px at var(--eye-rx) var(--eye-ry), black 0%, rgba(0, 0, 0, 0.7) 40%, transparent 60%);
+            mask-image:
+                radial-gradient(circle 8px at var(--eye-lx) var(--eye-ly), black 0%, rgba(0, 0, 0, 0.7) 40%, transparent 60%),
+                radial-gradient(circle 8px at var(--eye-rx) var(--eye-ry), black 0%, rgba(0, 0, 0, 0.7) 40%, transparent 60%);
+        }
+
+        .lens-flare {
+            position: absolute;
+            transform: translate(-50%, -50%) scale(0.5);
+            /* Forma aproximada de la cuenca ocular para que la luz nazca desde el ojo real */
+            width: 30px;
+            height: 15px;
+            background: #ffffff;
+            border-radius: 50%; /* Crea una elipse */
+            pointer-events: none;
+            opacity: 0;
+            mix-blend-mode: screen;
+            /* Transición suave para apagado */
+            transition: opacity 1s ease-out, transform 1s ease-out, filter 1s ease-out, box-shadow 1s ease-out;
+
+            /* Base tenue */
+            filter: blur(2px);
+            box-shadow: 
+                0 0 10px rgba(255, 255, 255, 0.8),
+                0 0 20px rgba(255, 255, 255, 0.4);
+        }
+
+        /* (Rayos eliminados por ser antinaturales) */
+
+        #lens-flare-left {
+            left: var(--eye-lx);
+            top: var(--eye-ly);
+        }
+
+        #lens-flare-right {
+            left: var(--eye-rx);
+            top: var(--eye-ry);
+        }
+
+        #glow-layer-eyes.power-on {
+            opacity: 1;
+            animation: arcReactorPulse 2.5s infinite alternate ease-in-out;
+        }
+
+        .lens-flare.power-on {
+            opacity: 1;
+            /* Acumula intensidad replicando el brillo del frame 00:05 del video */
+            animation: heroGlowBuild 2s forwards ease-in-out;
+        }
+
+
+
+        @keyframes arcReactorPulse {
+            /* Solo modulamos brillo/saturación para no romper las transiciones de opacidad */
+            0% { filter: brightness(1) saturate(1.1); }
+            100% { filter: brightness(1.5) saturate(1.4); }
+        }
+
+        @keyframes heroGlowBuild {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5);
+                box-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+                filter: blur(2px) brightness(1);
+            }
+            15% { 
+                /* Estado inicial tenue (luz suave) */
+                opacity: 0.8;
+                transform: translate(-50%, -50%) scale(1);
+                box-shadow: 
+                    0 0 15px rgba(255, 255, 255, 0.8),
+                    0 0 30px rgba(255, 255, 255, 0.4);
+                filter: blur(3px) brightness(1.2);
+            }
+            100% { 
+                /* Resplandor masivo atmosférico como en el frame 00:05 */
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.3);
+                box-shadow: 
+                    0 0 20px rgba(255, 255, 255, 1),
+                    0 0 60px rgba(255, 255, 255, 0.9),
+                    0 0 120px rgba(255, 255, 255, 0.6),
+                    0 0 200px rgba(255, 255, 255, 0.2);
+                filter: blur(4px) brightness(2);
+            }
+        }
+
+
+
     </style>
 </head>
+
 <body class="text-white selection:bg-viking-gold selection:text-black font-sans">
 
-    <div id="loader" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black transition-opacity duration-1000 ease-in-out">
+    <div id="loader"
+        class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black transition-opacity duration-1000 ease-in-out">
         <div class="flex flex-col items-center">
-            <div class="w-10 h-10 border-2 border-viking-gold/20 border-t-viking-gold rounded-full animate-spin mb-4"></div>
+            <div class="w-10 h-10 border-2 border-viking-gold/20 border-t-viking-gold rounded-full animate-spin mb-4">
+            </div>
             <div id="loader-text" class="text-[10px] tracking-[0.4em] text-viking-champagne uppercase font-light">
                 Renderizando Motor... 0%
             </div>
         </div>
     </div>
 
-    <header id="main-nav" class="fixed top-0 left-0 w-full z-50 px-8 py-6 flex justify-between items-center opacity-0 pointer-events-none transition-opacity duration-500">
+    <header id="main-nav"
+        class="fixed top-0 left-0 w-full z-50 px-8 py-6 flex justify-between items-center opacity-0 pointer-events-none transition-opacity duration-500">
         <div class="text-viking-champagne">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v20M4 6l8-4 8 4M4 12l8-4 8 4"/></svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M12 2v20M4 6l8-4 8 4M4 12l8-4 8 4" />
+            </svg>
         </div>
-        <nav class="hidden md:flex space-x-12 text-[10px] tracking-[0.3em] text-gray-400 uppercase font-medium pointer-events-auto">
+        <nav
+            class="hidden md:flex space-x-12 text-[10px] tracking-[0.3em] text-gray-400 uppercase font-medium pointer-events-auto">
             <a href="#" class="text-viking-gold border-b border-viking-gold pb-1">Inicio</a>
             <a href="#portfolio" class="hover:text-viking-gold transition-colors">Portfolio</a>
             <a href="#" class="hover:text-viking-gold transition-colors">Servicios</a>
@@ -119,41 +260,64 @@
 
     <div id="scroll-wrapper" class="relative w-full h-[400vh] bg-black">
         <div class="sticky top-0 left-0 w-full h-screen overflow-hidden">
-            
-            <canvas id="hero-canvas" class="absolute inset-0 w-full h-full object-cover z-0"></canvas>
-            <img id="bridge-image" src="https://raw.githubusercontent.com/mgecelewicz/vikingialatam/main/hero-final-frame.jpeg?v=20260611-3" class="absolute inset-0 w-full h-full object-cover z-10 opacity-0 pointer-events-none" crossorigin="anonymous" />
 
-            <div id="scrolldown-indicator" class="absolute bottom-12 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 transition-opacity duration-300">
-                <svg class="w-5 h-5 text-gray-500 animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 4v16m0 0l-4-4m4 4l4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span class="text-[9px] tracking-[0.4em] uppercase text-gray-500 font-light">Desliza para explorar</span>
+            <canvas id="hero-canvas" class="absolute inset-0 w-full h-full object-cover z-0"></canvas>
+            <img id="bridge-image"
+                src="https://raw.githubusercontent.com/mgecelewicz/vikingialatam/main/hero-final-frame.jpeg?v=20260611-3"
+                class="absolute inset-0 w-full h-full object-cover z-10 opacity-0 pointer-events-none"
+                crossorigin="anonymous" />
+
+            <div id="scrolldown-indicator"
+                class="absolute bottom-12 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 transition-opacity duration-300">
+                <svg class="w-5 h-5 text-gray-500 animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.5">
+                    <path d="M12 4v16m0 0l-4-4m4 4l4-4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span class="text-[9px] tracking-[0.4em] uppercase text-gray-500 font-light">Desliza para
+                    explorar</span>
             </div>
 
-            <div id="post-hero-ui" class="absolute inset-0 z-30 flex flex-col items-center justify-center px-4 text-center opacity-0 pointer-events-none transform translate-y-8 transition-transform duration-500">
-                <h1 class="text-4xl sm:text-6xl md:text-[5rem] lg:text-[5.5rem] font-bold tracking-[0.25em] uppercase leading-none mb-6 drop-shadow-2xl">
-                    <span class="metallic-text">VIKING</span><span class="neon-text-cyan font-extrabold">IA</span><span class="metallic-text">LATAM</span>
+            <div id="post-hero-ui"
+                class="absolute inset-0 z-30 flex flex-col items-center justify-center px-4 text-center opacity-0 pointer-events-none transform translate-y-8 transition-transform duration-500">
+                <h1
+                    class="text-4xl sm:text-6xl md:text-[5rem] lg:text-[5.5rem] font-bold tracking-[0.25em] uppercase leading-none mb-6 drop-shadow-2xl">
+                    <span class="metallic-text">VIKING</span><span class="neon-text-cyan font-extrabold">IA</span><span
+                        class="metallic-text">LATAM</span>
                 </h1>
-                <p class="text-[10px] sm:text-xs md:text-sm tracking-[0.3em] text-gray-300 uppercase max-w-xl leading-relaxed font-light drop-shadow-md">
+                <p
+                    class="text-[10px] sm:text-xs md:text-sm tracking-[0.3em] text-gray-300 uppercase max-w-xl leading-relaxed font-light drop-shadow-md">
                     Dirección creativa, contenido visual y motion con IA
                 </p>
-                <a href="#portfolio" class="relative z-[60] mt-10 px-8 py-3 rounded-md btn-viking-outline text-[10px] tracking-[0.25em] uppercase flex items-center gap-3 text-viking-champagne group font-medium pointer-events-auto">
+                <a href="#portfolio"
+                    class="relative z-[60] mt-10 px-8 py-3 rounded-md btn-viking-outline text-[10px] tracking-[0.25em] uppercase flex items-center gap-3 text-viking-champagne group font-medium pointer-events-auto">
                     Ver Portfolio
-                    <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300 text-viking-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300 text-viking-gold"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                            d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                    </svg>
                 </a>
             </div>
 
             <div id="energy-subject-layer" class="absolute inset-0 w-full z-[15] opacity-0 pointer-events-none">
 
-                <!-- CAPA INFERIOR: imagen brillante con ojos y flujos de energía (siempre visible) -->
-                <img id="glow-layer"
-                     src="assets/glow_effect_v3.jpg"
-                     class="absolute inset-0 w-full h-full object-cover"
-                     alt="" />
+                <!-- CAPA INFERIOR (BASE LUZ): imagen brillante (siempre visible debajo) -->
+                <img id="glow-layer" src="assets/glow_layer_hd.png" class="absolute inset-0 w-full h-full object-cover"
+                    alt="" />
+                
 
-                <!-- CAPA SUPERIOR: imagen oscura/natural — tiene un agujero bajo el cursor que revela la imagen brillante -->
-                <img id="dark-layer"
-                     src="assets/hero-final-frame2.png"
-                     class="absolute inset-0 w-full h-full object-cover no-cursor"
-                     alt="" />
+
+                <!-- CAPA MEDIA (OSCURA): imagen oscura con agujero revelador -->
+                <img id="dark-layer" src="assets/hero-final-frame2.png"
+                    class="absolute inset-0 w-full h-full object-cover no-cursor" alt="" />
+
+                <!-- CAPA SUPERIOR (OJOS): Pulso focalizado de Iron Man -->
+                <img id="glow-layer-eyes" src="assets/glow_layer_hd.png"
+                    class="absolute inset-0 w-full h-full object-cover" alt="" />
+
+                <!-- EFECTO LENS FLARE ROBÓTICO (IZQUIERDO Y DERECHO) -->
+                <div id="lens-flare-left" class="lens-flare"></div>
+                <div id="lens-flare-right" class="lens-flare"></div>
 
                 <!-- Hotspot de interacción (recibe los eventos de mouse) -->
                 <div id="energy-interaction-hotspot" class="absolute inset-0"></div>
@@ -163,16 +327,19 @@
         </div>
     </div>
 
-    <div id="portfolio" class="relative w-full min-h-screen bg-[#030303] z-40 flex flex-col items-center justify-center border-t border-zinc-900/50">
+    <div id="portfolio"
+        class="relative w-full min-h-screen bg-[#030303] z-40 flex flex-col items-center justify-center border-t border-zinc-900/50">
         <div class="p-8 border border-zinc-800 bg-zinc-950/50 rounded-lg text-center backdrop-blur-sm">
-            <span class="block text-viking-gold font-mono text-xs tracking-widest uppercase mb-2">[ CONTENEDOR FASE 4 ]</span>
-            <p class="text-zinc-500 font-mono text-[10px] tracking-widest uppercase">TODO: Insertar viking-profile-3-4.png cuando exista.</p>
+            <span class="block text-viking-gold font-mono text-xs tracking-widest uppercase mb-2">[ CONTENEDOR FASE 4
+                ]</span>
+            <p class="text-zinc-500 font-mono text-[10px] tracking-widest uppercase">TODO: Insertar
+                viking-profile-3-4.png cuando exista.</p>
         </div>
     </div>
 
     <script>
         document.addEventListener("DOMContentLoaded", () => {
-            
+
             const canvas = document.getElementById("hero-canvas");
             const ctx = canvas.getContext("2d", { alpha: false });
             const bridgeImg = document.getElementById("bridge-image");
@@ -192,7 +359,6 @@
                 return new Promise(async (resolve) => {
                     try {
                         loaderText.innerText = `Descargando Buffer...`;
-                        // Carga en RAM primero para evitar saltos de red al extraer
                         const res = await fetch("https://raw.githubusercontent.com/mgecelewicz/vikingialatam/main/FINAL%20final.mp4?v=20260611-3");
                         const blob = await res.blob();
                         const vidUrl = URL.createObjectURL(blob);
@@ -202,40 +368,40 @@
                         tempVid.src = vidUrl;
 
                         tempVid.addEventListener('loadeddata', async () => {
-                            const fps = 30; // Aumentado a 30fps para no saltear el frame de la explosión
+                            const fps = 30;
                             const duration = tempVid.duration || 6;
                             const totalFrames = Math.floor(duration * fps);
-                            
+
                             const targetHeight = Math.min(tempVid.videoHeight, 720);
                             const scale = targetHeight / tempVid.videoHeight;
                             canvas.width = Math.floor(tempVid.videoWidth * scale);
                             canvas.height = Math.floor(tempVid.videoHeight * scale);
 
-                            const offCtx = Object.assign(document.createElement('canvas'), {width: canvas.width, height: canvas.height}).getContext('2d', {alpha: false});
+                            const offCtx = Object.assign(document.createElement('canvas'), { width: canvas.width, height: canvas.height }).getContext('2d', { alpha: false });
 
                             for (let i = 0; i < totalFrames; i++) {
                                 tempVid.currentTime = i / fps;
-                                await new Promise(r => tempVid.addEventListener('seeked', r, {once: true}));
+                                await new Promise(r => tempVid.addEventListener('seeked', r, { once: true }));
                                 offCtx.drawImage(tempVid, 0, 0, canvas.width, canvas.height);
-                                try { frames.push(await createImageBitmap(offCtx.canvas)); } 
-                                catch(e) { 
+                                try { frames.push(await createImageBitmap(offCtx.canvas)); }
+                                catch (e) {
                                     const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height;
-                                    c.getContext('2d', {alpha:false}).drawImage(offCtx.canvas, 0, 0); frames.push(c); 
+                                    c.getContext('2d', { alpha: false }).drawImage(offCtx.canvas, 0, 0); frames.push(c);
                                 }
-                                loaderText.innerText = `Procesando... ${Math.floor((i/totalFrames)*100)}%`;
+                                loaderText.innerText = `Procesando... ${Math.floor((i / totalFrames) * 100)}%`;
                             }
                             resolve();
                         });
                     } catch (err) {
                         console.error(err);
-                        resolve(); // Fallback silencioso
+                        resolve();
                     }
                 });
             }
 
             extractVideoFrames().then(() => {
                 loader.classList.add("opacity-0"); setTimeout(() => loader.style.display = "none", 1000);
-                if(frames.length > 0) ctx.drawImage(frames[0], 0, 0, canvas.width, canvas.height);
+                if (frames.length > 0) ctx.drawImage(frames[0], 0, 0, canvas.width, canvas.height);
                 updateMotor();
             });
 
@@ -247,21 +413,21 @@
             const energyLayer = document.getElementById("energy-subject-layer");
 
             function updateMotor() {
-                currentScroll += (targetScroll - currentScroll) * 0.08; // LERP Fluido
+                currentScroll += (targetScroll - currentScroll) * 0.08;
                 let targetFrame = 0;
 
                 if (currentScroll <= heroEnd) {
                     if (currentPhase !== "HERO") {
                         currentPhase = "HERO"; document.body.classList.remove('post-hero-active');
                         nav.style.opacity = 0; nav.style.pointerEvents = "none";
-                        postHeroUI.style.opacity = 0; postHeroUI.style.transform = `translateY(30px)`; 
+                        postHeroUI.style.opacity = 0; postHeroUI.style.transform = `translateY(30px)`;
                         bridgeImg.style.opacity = 0; energyLayer.style.opacity = 0;
                     }
                     targetFrame = Math.floor((currentScroll / heroEnd) * (frames.length - 1));
                     scrolldown.style.opacity = Math.max(0, 1 - (currentScroll / 0.1));
                 } else if (currentScroll <= handoffEnd) {
                     if (currentPhase !== "HANDOFF") { currentPhase = "HANDOFF"; document.body.classList.remove('post-hero-active'); scrolldown.style.opacity = 0; }
-                    targetFrame = frames.length - 1; 
+                    targetFrame = frames.length - 1;
                     const blend = (currentScroll - heroEnd) / (handoffEnd - heroEnd);
                     bridgeImg.style.opacity = blend;
                     energyLayer.style.opacity = blend;
@@ -276,45 +442,85 @@
                 currentFrameIndex += (targetFrame - currentFrameIndex) * 0.2;
                 let drawIndex = Math.max(0, Math.min(frames.length - 1, Math.floor(currentFrameIndex)));
                 if (frames.length > 0) ctx.drawImage(frames[drawIndex], 0, 0, canvas.width, canvas.height);
-                
+
                 requestAnimationFrame(updateMotor);
             }
 
-            // =============================================
-            // CURSOR REVEAL: Doble capa con agujero CSS
-            // =============================================
             const darkLayer = document.getElementById('dark-layer');
-            const eHotspot  = document.getElementById('energy-interaction-hotspot');
+            const glowLayerEyes = document.getElementById('glow-layer-eyes');
+            const flareLeft = document.getElementById('lens-flare-left');
+            const flareRight = document.getElementById('lens-flare-right');
+            const eHotspot = document.getElementById('energy-interaction-hotspot');
 
-            // Radio del agujero (ampliado a 90px pero con caída suave de luz)
             const HOLE_RADIUS = 90;
             let currentRadius = 0;
-            let targetRadius  = 0;
+            let targetRadius = 0;
 
             eHotspot.addEventListener('mousemove', (e) => {
                 if (!document.body.classList.contains('post-hero-active')) return;
 
                 const rect = eHotspot.getBoundingClientRect();
+                const rectWidth = rect.width;
+                const rectHeight = rect.height;
                 const x = e.clientX - rect.left;
                 const y = e.clientY - rect.top;
 
-                darkLayer.style.setProperty('--mx', `${x}px`);
-                darkLayer.style.setProperty('--my', `${y}px`);
-                targetRadius = HOLE_RADIUS;
+                const rootStyles = getComputedStyle(document.documentElement);
+                const parsePct = (val) => parseFloat(val) / 100;
+
+                const lx = rectWidth * parsePct(rootStyles.getPropertyValue('--eye-lx'));
+                const ly = rectHeight * parsePct(rootStyles.getPropertyValue('--eye-ly'));
+                const rx = rectWidth * parsePct(rootStyles.getPropertyValue('--eye-rx'));
+                const ry = rectHeight * parsePct(rootStyles.getPropertyValue('--eye-ry'));
+
+                const bodyL = rectWidth * parsePct(rootStyles.getPropertyValue('--body-left') || '25%');
+                const bodyR = rectWidth * parsePct(rootStyles.getPropertyValue('--body-right') || '75%');
+                const bodyT = rectHeight * parsePct(rootStyles.getPropertyValue('--body-top') || '20%');
+
+                const distL = Math.hypot(x - lx, y - ly);
+                const distR = Math.hypot(x - rx, y - ry);
+
+                const isOverBody = (x > bodyL && x < bodyR && y > bodyT);
+
+                // Si estamos MUY cerca de un ojo (radio de 40px)
+                if (distL < 40 || distR < 40) {
+                    targetRadius = 0;
+                    // Solo encendemos los puntos CSS puros, desactivamos la capa de imagen para no mezclar luces
+                    flareLeft.classList.add('power-on');
+                    flareRight.classList.add('power-on');
+                    glowLayerEyes.classList.remove('power-on');
+                } else if (isOverBody) {
+                    targetRadius = HOLE_RADIUS;
+                    glowLayerEyes.classList.remove('power-on');
+                    flareLeft.classList.remove('power-on');
+                    flareRight.classList.remove('power-on');
+
+                    darkLayer.style.setProperty('--mx', `${x}px`);
+                    darkLayer.style.setProperty('--my', `${y}px`);
+                } else {
+                    targetRadius = 0;
+                    glowLayerEyes.classList.remove('power-on');
+                    flareLeft.classList.remove('power-on');
+                    flareRight.classList.remove('power-on');
+                }
+
                 darkLayer.classList.remove('no-cursor');
             });
 
             eHotspot.addEventListener('mouseleave', () => {
                 targetRadius = 0;
+                glowLayerEyes.classList.remove('power-on');
+                flareLeft.classList.remove('power-on');
+                flareRight.classList.remove('power-on');
             });
 
-            // rAF loop: LERP suave del radio del agujero
+            // rAF loop: LERP suave del radio de la linterna
             function revealLoop() {
                 currentRadius += (targetRadius - currentRadius) * 0.14;
 
                 if (currentRadius < 0.5) {
                     currentRadius = 0;
-                    darkLayer.classList.add('no-cursor');      // sin agujero: imagen oscura completa
+                    darkLayer.classList.add('no-cursor');
                 } else {
                     darkLayer.classList.remove('no-cursor');
                     darkLayer.style.setProperty('--hole-r', `${currentRadius}px`);
@@ -327,4 +533,5 @@
         });
     </script>
 </body>
+
 </html>
