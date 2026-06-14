@@ -289,7 +289,7 @@
                     class="text-[10px] sm:text-xs md:text-sm tracking-[0.3em] text-gray-300 uppercase max-w-xl leading-relaxed font-light drop-shadow-md">
                     Dirección creativa, contenido visual y motion con IA
                 </p>
-                <a href="#portfolio"
+                <a href="#portfolio" id="btn-ver-portfolio"
                     class="relative z-[60] mt-10 px-8 py-3 rounded-md btn-viking-outline text-[10px] tracking-[0.25em] uppercase flex items-center gap-3 text-viking-champagne group font-medium pointer-events-auto">
                     Ver Portfolio
                     <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300 text-viking-gold"
@@ -350,28 +350,43 @@
         <!-- Partículas de energía -->
         <div id="portfolio-particles" class="absolute inset-0 w-full h-full z-[1] pointer-events-none"></div>
 
-        <div class="portfolio-container">
-            <!-- Cards (Izquierda) -->
-            <div class="portfolio-cards-wrapper z-[20]">
+        <div class="portfolio-container relative z-[20] w-full max-w-[600px] pl-4 md:pl-16">
+            <!-- Cards (Izquierda) - Grid de 6 -->
+            <div class="portfolio-cards-wrapper grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="portfolio-card" data-index="0">
                     <div class="card-shimmer"></div>
                     <div class="card-content">
-                        <h3>[ 01. DESARROLLO AI ]</h3>
-                        <p>Sistemas autónomos, integración de LLMs y automatización inteligente para flujos de trabajo premium.</p>
+                        <h3>[ 01. MARCA & ESTRATEGIA ]</h3>
                     </div>
                 </div>
                 <div class="portfolio-card" data-index="1">
                     <div class="card-shimmer"></div>
                     <div class="card-content">
-                        <h3>[ 02. DISEÑO INMERSIVO ]</h3>
-                        <p>Interfaces gráficas y modelado 3D interactivo con tecnologías web avanzadas (WebGL, Three.js).</p>
+                        <h3>[ 02. DESARROLLO WEB ]</h3>
                     </div>
                 </div>
                 <div class="portfolio-card" data-index="2">
                     <div class="card-shimmer"></div>
                     <div class="card-content">
-                        <h3>[ 03. ARQUITECTURA CLOUD ]</h3>
-                        <p>Infraestructura escalable y segura, garantizando rendimiento absoluto en ecosistemas complejos.</p>
+                        <h3>[ 03. EXPERIENCIAS INTERACTIVAS ]</h3>
+                    </div>
+                </div>
+                <div class="portfolio-card" data-index="3">
+                    <div class="card-shimmer"></div>
+                    <div class="card-content">
+                        <h3>[ 04. MOTION & ANIMACIÓN ]</h3>
+                    </div>
+                </div>
+                <div class="portfolio-card" data-index="4">
+                    <div class="card-shimmer"></div>
+                    <div class="card-content">
+                        <h3>[ 05. TECNOLOGÍA & INNOVACIÓN ]</h3>
+                    </div>
+                </div>
+                <div class="portfolio-card" data-index="5">
+                    <div class="card-shimmer"></div>
+                    <div class="card-content">
+                        <h3>[ 06. CONTENT & CAMPAIGNS ]</h3>
                     </div>
                 </div>
             </div>
@@ -390,6 +405,20 @@
         <div id="portfolio-debug" class="absolute inset-0 pointer-events-none z-[100] hidden"></div>
         
         </div> <!-- Cierra Sticky -->
+    </div>
+
+    <!-- PORTAL OVERLAY (Regla: Capa independiente) -->
+    <div id="ia-portal-overlay" class="fixed inset-0 z-[80] pointer-events-none flex flex-col items-center justify-center px-4 text-center opacity-0" style="will-change: opacity;">
+        <h1 class="text-4xl sm:text-6xl md:text-[5rem] lg:text-[5.5rem] font-bold tracking-[0.25em] uppercase leading-none mb-6 drop-shadow-2xl flex items-center justify-center origin-center">
+            <span class="metallic-text portal-fade" style="will-change: opacity;">VIKING</span><span id="ia-portal-zoom" class="neon-text-cyan font-extrabold mx-1 relative z-10" style="will-change: transform, filter, text-shadow;">IA</span><span class="metallic-text portal-fade" style="will-change: opacity;">LATAM</span>
+        </h1>
+        <!-- Fantasmas para empujar el h1 a la misma posición Y que el Hero UI -->
+        <p class="text-[10px] sm:text-xs md:text-sm tracking-[0.3em] uppercase max-w-xl leading-relaxed font-light opacity-0">
+            Dirección creativa, contenido visual y motion con IA
+        </p>
+        <div class="mt-10 px-8 py-3 text-[10px] tracking-[0.25em] uppercase flex items-center gap-3 opacity-0">
+            Ver Portfolio <svg class="w-4 h-4"></svg>
+        </div>
     </div>
 
     <script>
