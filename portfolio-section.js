@@ -15,15 +15,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const cards = document.querySelectorAll(".portfolio-card");
         const svgRays = document.getElementById("portfolio-rays-svg");
         const particlesContainer = document.getElementById("portfolio-particles");
-        const debugContainer = document.getElementById("portfolio-debug");
 
-        let debugPanel = null;
-        if(DEBUG_PORTFOLIO && debugContainer) {
-            debugContainer.classList.remove('hidden');
-            debugPanel = document.createElement('div');
-            debugPanel.className = 'debug-panel';
-            document.body.appendChild(debugPanel);
-        }
+        // Regla 5: Cero panel visible.
+
 
         // FUNCIONES HELPER (Regla 4)
         const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
@@ -37,11 +31,27 @@ document.addEventListener("DOMContentLoaded", () => {
         let targetProgress = 0;
         let isNearViewport = false;
 
-        const portalOverlay = document.getElementById("ia-portal-overlay");
-        const portalZoomText = document.getElementById("ia-portal-zoom");
-        const portalFades = document.querySelectorAll(".portal-fade");
+        const portalTransition = document.getElementById("ia-portal-transition");
+        const wormholeLayer = document.getElementById("wormhole-layer");
+        const iaCloneAnchor = document.getElementById("ia-clone-anchor");
+        const iaPortalAnchor = document.getElementById("ia-portal-anchor");
         const postHeroUi = document.getElementById("post-hero-ui");
         const btnVerPortfolio = document.getElementById("btn-ver-portfolio");
+        const vikingZoomImg = document.getElementById("viking-zoom-img");
+
+        let cloneLocked = false;
+        function updateIaClone() {
+            if (!iaPortalAnchor || !iaCloneAnchor || cloneLocked) return;
+            const rect = iaPortalAnchor.getBoundingClientRect();
+            iaCloneAnchor.style.left = rect.left + 'px';
+            iaCloneAnchor.style.top = rect.top + 'px';
+            iaCloneAnchor.style.width = rect.width + 'px';
+            iaCloneAnchor.style.height = rect.height + 'px';
+            
+            const comp = window.getComputedStyle(iaPortalAnchor);
+            iaCloneAnchor.style.fontSize = comp.fontSize;
+            iaCloneAnchor.style.lineHeight = comp.lineHeight;
+        }
 
         // AUTO-SCROLL CINEMÁTICO (Reglas 5 y 6)
         function cinematicScrollTo(targetY, duration) {
@@ -135,52 +145,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             });
 
-            // MODO CALIBRACIÓN (Regla 5)
-            if(DEBUG_PORTFOLIO && debugContainer) {
-                debugContainer.innerHTML = ''; 
-                
-                // Bounding Box Vikingo
-                const vwRect = vikingImg.getBoundingClientRect();
-                const vwBox = document.createElement('div');
-                vwBox.style.left = (vwRect.left - stickyRect.left) + 'px';
-                vwBox.style.top = (vwRect.top - stickyRect.top) + 'px';
-                vwBox.style.width = vwRect.width + 'px';
-                vwBox.style.height = vwRect.height + 'px';
-                vwBox.style.border = '1px dashed lime';
-                vwBox.style.position = 'absolute';
-                vwBox.innerHTML = '<span style="color:lime; font-size:9px; position:absolute; top:-12px;">Viking Box</span>';
-                debugContainer.appendChild(vwBox);
-
-                // Origen Ojo
-                const eBox = document.createElement('div');
-                eBox.style.left = x1 + 'px';
-                eBox.style.top = y1 + 'px';
-                eBox.style.width = '10px';
-                eBox.style.height = '10px';
-                eBox.style.background = 'cyan';
-                eBox.style.borderRadius = '50%';
-                eBox.style.position = 'absolute';
-                eBox.style.transform = 'translate(-50%, -50%)';
-                eBox.innerHTML = '<span style="color:cyan; font-size:10px; margin-left:12px;">Ojo</span>';
-                debugContainer.appendChild(eBox);
-
-                // Destinos
-                cards.forEach((card, i) => {
-                    const cRect = card.getBoundingClientRect();
-                    const rx2 = cRect.right - stickyRect.left;
-                    const ry2 = cRect.top - stickyRect.top + (cRect.height/2);
-                    const tgt = document.createElement('div');
-                    tgt.style.left = rx2 + 'px';
-                    tgt.style.top = ry2 + 'px';
-                    tgt.style.width = '8px';
-                    tgt.style.height = '8px';
-                    tgt.style.background = 'yellow';
-                    tgt.style.position = 'absolute';
-                    tgt.style.transform = 'translate(-50%, -50%)';
-                    tgt.innerHTML = `<span style="color:yellow; font-size:9px; margin-left:10px;">Target ${i}</span>`;
-                    debugContainer.appendChild(tgt);
-                });
-            }
+            // Calibración estática de orígenes basados en la imagen "left" (60% width)
+            portfolio.style.setProperty('--eye-zoom-origin-x', '75%');
+            portfolio.style.setProperty('--eye-zoom-origin-y', '38%');
+            portfolio.style.setProperty('--eye-origin-x', '45%'); 
+            portfolio.style.setProperty('--eye-origin-y', '38%'); 
         }
 
         // EVENTO SCROLL - UNIFICADO
@@ -210,86 +179,98 @@ document.addEventListener("DOMContentLoaded", () => {
                 
                 if(Math.abs(targetProgress - currentProgress) > 0.0005) {
                     
-                    // --- TIMELINE COREOGRAFÍA UNIFICADA --- //
+                    // --- TIMELINE COREOGRAFÍA CINEMÁTICA --- //
 
-                    // FASE PORTAL (0.00 - 0.33)
-                    if (currentProgress > 0.02 && currentProgress < 0.40) {
+                    // FASE 1, 2 y 3: PORTAL Y WORMHOLE (0.00 - 0.50)
+                    if (currentProgress > 0.05 && currentProgress < 0.50) {
                         if (postHeroUi) postHeroUi.style.setProperty('visibility', 'hidden', 'important');
-                        if (portalOverlay) portalOverlay.style.opacity = 1;
-
-                        const scale = mapRange(currentProgress, 0.10, 0.33, 1, 60);
-                        const blurAmt = mapRange(currentProgress, 0.15, 0.33, 0, 10);
-                        const tunnelFade = mapRange(currentProgress, 0.28, 0.33, 1, 0);
-                        const wordsFade = mapRange(currentProgress, 0.05, 0.15, 1, 0);
-                        
-                        portalFades.forEach(el => el.style.opacity = wordsFade);
-                        
-                        if (portalZoomText) {
-                            portalZoomText.style.transform = `scale(${scale})`;
-                            portalZoomText.style.filter = `blur(${blurAmt}px)`;
-                            portalZoomText.style.opacity = tunnelFade;
+                        if (portalTransition) {
+                            portalTransition.style.opacity = 1;
+                            // Oscurecer para tragar el Hero y luego disolver para revelar al Vikingo
+                            const bgDark = currentProgress < 0.35 
+                                ? mapRange(currentProgress, 0.10, 0.25, 0, 1) 
+                                : mapRange(currentProgress, 0.40, 0.50, 1, 0);
+                            portalTransition.style.backgroundColor = `rgba(0, 0, 0, ${bgDark})`;
                         }
-                        if(!portalOverlay.classList.contains('portal-active')) portalOverlay.classList.add('portal-active');
+                        
+                        cloneLocked = true; 
+                        
+                        // IA Text Zooming
+                        if (currentProgress < 0.35) {
+                            const scale = mapRange(currentProgress, 0.15, 0.35, 1, 200);
+                            const blurAmt = mapRange(currentProgress, 0.15, 0.35, 0, 10);
+                            const tunnelFade = mapRange(currentProgress, 0.22, 0.30, 1, 0); 
+                            if (iaCloneAnchor) {
+                                iaCloneAnchor.style.transform = `scale(${scale})`;
+                                iaCloneAnchor.style.filter = `blur(${blurAmt}px)`;
+                                iaCloneAnchor.style.opacity = tunnelFade;
+                            }
+                        } else {
+                            if (iaCloneAnchor) iaCloneAnchor.style.opacity = 0;
+                        }
+                        
+                        if(!portalTransition.classList.contains('portal-active')) portalTransition.classList.add('portal-active');
                     } else {
-                        if (currentProgress <= 0.02) {
+                        cloneLocked = false;
+                        if (currentProgress <= 0.05) {
                             if (postHeroUi) postHeroUi.style.visibility = 'visible';
-                            if (portalOverlay) portalOverlay.style.opacity = 0;
-                        } else if (currentProgress >= 0.40) {
-                            if (portalOverlay) portalOverlay.style.opacity = 0;
+                            if (portalTransition) {
+                                portalTransition.style.opacity = 0;
+                                portalTransition.style.backgroundColor = 'rgba(0, 0, 0, 0)';
+                            }
+                            updateIaClone();
+                        } else if (currentProgress >= 0.50) {
+                            if (portalTransition) {
+                                portalTransition.style.opacity = 0;
+                            }
                         }
-                        if(portalOverlay && portalOverlay.classList.contains('portal-active')) portalOverlay.classList.remove('portal-active');
+                        if(portalTransition && portalTransition.classList.contains('portal-active')) portalTransition.classList.remove('portal-active');
                     }
 
-                    // FASE VIKINGO (Revelado a través del portal)
-                    const vikingOp = mapRange(currentProgress, 0.20, 0.35, 0, 0.85);
-                    const vikingX = mapRange(currentProgress, 0.20, 0.35, 80, 0);
-                    const vikingGlow = mapRange(currentProgress, 0.25, 0.45, 0, 1);
-                    
-                    // FASE ÓPTICA (Ojos y láseres)
-                    const eyeOp = mapRange(currentProgress, 0.35, 0.45, 0, 1);
-                    const eyeScale = mapRange(currentProgress, 0.35, 0.45, 0, 1.5);
-                    const raysOff = mapRange(currentProgress, 0.40, 0.55, 2000, 0);
+                    // FASE 3: ZOOM OUT VIKINGO (Match cut desde la oscuridad) (0.35 - 0.70)
+                    // Fusión de físicas: salimos del negro de las letras directo al ojo.
+                    if (vikingZoomImg) {
+                        // Inicia enorme (escala 20 o más), bajando hasta 1
+                        const vScale = mapRange(currentProgress, 0.35, 0.70, 25, 1);
+                        // Aparece paulatinamente desde el negro mientras achica
+                        const vOp = mapRange(currentProgress, 0.35, 0.50, 0, 1);
+                        // Motion blur de velocidad para dar realismo a la frenada
+                        const vBlur = mapRange(currentProgress, 0.35, 0.60, 20, 0);
 
-                    // FASE CARDS (Aparición UI)
-                    const cardsOp = mapRange(currentProgress, 0.55, 0.75, 0, 1);
-                    const cardsY = mapRange(currentProgress, 0.55, 0.75, 40, 0);
+                        vikingZoomImg.style.transform = `scale(${vScale})`;
+                        vikingZoomImg.style.opacity = vOp;
+                        vikingZoomImg.style.filter = `blur(${vBlur}px)`;
+                    }
 
-                    // APLICACIÓN DOM
-                    portfolio.style.setProperty('--viking-opacity', vikingOp);
-                    portfolio.style.setProperty('--viking-x', vikingX + 'px');
-                    portfolio.style.setProperty('--viking-glow', vikingGlow);
+                    // FASE 5: IGNICIÓN DE OJOS (0.70 - 0.85)
+                    const eyeOp = mapRange(currentProgress, 0.70, 0.85, 0, 1);
+                    const eyeScale = mapRange(currentProgress, 0.70, 0.85, 0, 1.5);
+                    const vikingGlow = mapRange(currentProgress, 0.70, 0.85, 0, 1);
                     portfolio.style.setProperty('--eye-opacity', eyeOp);
                     portfolio.style.setProperty('--eye-scale', eyeScale);
+                    portfolio.style.setProperty('--viking-glow', vikingGlow);
+
+                    // FASE 6: PROYECCIÓN DE CARDS (0.85 - 1.00)
+                    const raysOff = mapRange(currentProgress, 0.85, 0.95, 2000, 0);
+                    const cardsOp = mapRange(currentProgress, 0.85, 1.00, 0, 1);
+                    const cardsY = mapRange(currentProgress, 0.85, 1.00, 40, 0);
+
+                    // APLICACIÓN DOM (CSS Variables)
+                    // (vikingOp se re-calcula para las partículas que dependen de esta variable)
+                    const vikingOpVars = mapRange(currentProgress, 0.35, 0.50, 0, 1);
+                    portfolio.style.setProperty('--viking-opacity', vikingOpVars);
                     portfolio.style.setProperty('--rays-offset', raysOff);
                     portfolio.style.setProperty('--cards-opacity', cardsOp);
                     portfolio.style.setProperty('--cards-y', cardsY + 'px');
 
                     // MODO INTERACTIVO
-                    if(currentProgress >= 0.75) {
+                    if(currentProgress >= 0.95) {
                         if(!portfolio.classList.contains("portfolio-interactive")) portfolio.classList.add("portfolio-interactive");
                     } else {
                         if(portfolio.classList.contains("portfolio-interactive")) portfolio.classList.remove("portfolio-interactive");
                     }
 
                     updateVectors();
-                }
-
-                // UI Debug
-                if(DEBUG_PORTFOLIO && debugPanel) {
-                    let phase = "[ Fase 0 ] Acercamiento Portal";
-                    if(currentProgress > 0.10) phase = "[ Fase 1 ] Túnel IA (Portal activo)";
-                    if(currentProgress > 0.25) phase = "[ Fase 2 ] Revelación Vikingo";
-                    if(currentProgress > 0.35) phase = "[ Fase 3 ] Láseres Conectando";
-                    if(currentProgress > 0.55) phase = "[ Fase 4 ] Despliegue Portfolio";
-                    if(currentProgress > 0.75) phase = "[ Fase 5 ] Modo Interactivo";
-                    
-                    debugPanel.innerHTML = `
-                        <b>TIMELINE UNIFICADA (DEBUG)</b><br>
-                        <hr style="border-color:cyan; margin:5px 0;">
-                        Progreso LERP : ${(currentProgress).toFixed(4)}<br>
-                        Progreso META : ${(targetProgress).toFixed(4)}<br>
-                        Estado        : ${phase}<br>
-                    `;
                 }
             }
             requestAnimationFrame(portfolioMotor);

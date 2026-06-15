@@ -15,31 +15,10 @@
     --cards-y: 40px;
 }
 
-.portfolio-viking-wrapper {
-    position: absolute;
-    right: -5%;
-    bottom: 0;
-    height: 95vh;
-    max-height: 1000px;
-    width: 50%;
-    z-index: 2;
-    pointer-events: none;
-}
-
-/* Scrubbed by LERP: No CSS transition on transform/opacity to avoid double smoothing */
-.portfolio-viking-img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    object-position: bottom right;
-    -webkit-mask-image: linear-gradient(to top, transparent 0%, black 15%);
-    mask-image: linear-gradient(to top, transparent 0%, black 15%);
-    
-    /* Controlado por LERP Timeline */
-    opacity: var(--viking-opacity);
-    transform: translateX(var(--viking-x));
-    filter: drop-shadow(-10px 0 20px rgba(255, 215, 0, calc(var(--viking-glow) * 0.15))) 
-            drop-shadow(0 0 40px rgba(255, 215, 0, calc(var(--viking-glow) * 0.1))); 
+/* El Vikingo en layout izquierdo */
+#viking-zoom-img {
+    -webkit-mask-image: linear-gradient(to right, black 60%, transparent 100%);
+    mask-image: linear-gradient(to right, black 60%, transparent 100%);
 }
 
 #portfolio-eye-origin {
@@ -196,32 +175,16 @@
     100% { transform: translateY(-100px) scale(0); opacity: 0; }
 }
 
-/* Debug panel */
-.debug-panel {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    background: rgba(0,0,0,0.85);
-    border: 1px solid cyan;
-    border-radius: 4px;
-    color: cyan;
-    font-family: monospace;
-    font-size: 11px;
-    padding: 15px;
-    line-height: 1.5;
-    z-index: 9999;
-    pointer-events: none;
-    box-shadow: 0 0 20px rgba(0,255,255,0.2);
+
+
+/* IA Portal Clone */
+#ia-clone-anchor {
+    white-space: nowrap;
+    /* Para que el zoom parezca atravesar, lo centramos */
+    transform-origin: center center;
 }
 
-/* Efecto de Zoom de Túnel Portal */
-#ia-portal-zoom {
-    display: inline-block;
-    transition: none; /* Controlado estrictamente por JS LERP */
-}
-
-/* El resplandor se vuelve loco durante el túnel */
-#ia-portal-overlay.portal-active #ia-portal-zoom {
-    text-shadow: 0 0 40px #00ffff, 0 0 80px #00ffff, 0 0 150px #00ffff, 0 0 300px rgba(0,255,255,0.8);
+#ia-portal-transition.portal-active #ia-clone-anchor {
+    text-shadow: 0 0 50px #00ffff, 0 0 100px #00ffff, 0 0 200px #00ffff, 0 0 400px rgba(0,255,255,0.8);
 }
 

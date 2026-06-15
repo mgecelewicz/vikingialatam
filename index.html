@@ -282,7 +282,7 @@
                 class="absolute inset-0 z-30 flex flex-col items-center justify-center px-4 text-center opacity-0 pointer-events-none transform translate-y-8 transition-transform duration-500">
                 <h1
                     class="text-4xl sm:text-6xl md:text-[5rem] lg:text-[5.5rem] font-bold tracking-[0.25em] uppercase leading-none mb-6 drop-shadow-2xl">
-                    <span class="metallic-text">VIKING</span><span class="neon-text-cyan font-extrabold">IA</span><span
+                    <span class="metallic-text">VIKING</span><span id="ia-portal-anchor" class="neon-text-cyan font-extrabold">IA</span><span
                         class="metallic-text">LATAM</span>
                 </h1>
                 <p
@@ -350,9 +350,18 @@
         <!-- Partículas de energía -->
         <div id="portfolio-particles" class="absolute inset-0 w-full h-full z-[1] pointer-events-none"></div>
 
-        <div class="portfolio-container relative z-[20] w-full max-w-[600px] pl-4 md:pl-16">
-            <!-- Cards (Izquierda) - Grid de 6 -->
-            <div class="portfolio-cards-wrapper grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Vikingo 3/4 (Izquierda - Full Scene) -->
+        <div class="portfolio-viking absolute inset-0 w-[60%] h-full z-[10] overflow-hidden pointer-events-none">
+            <img src="assets/viking-profile-3-4.jpeg" onerror="this.onerror=null; this.src='assets/hero-final-frame2.png'" class="w-full h-full object-cover object-left origin-[var(--eye-zoom-origin-x)_var(--eye-zoom-origin-y)]" style="transform: scale(15); will-change: transform, opacity, filter;" id="viking-zoom-img" alt="Viking Profile" />
+            <!-- Origen del Ojo (Posicionado con CSS Variables) -->
+            <div id="portfolio-eye-origin">
+                <div class="eye-glow"></div>
+            </div>
+        </div>
+
+        <div class="portfolio-container relative z-[20] w-full h-full flex items-center justify-end">
+            <!-- Cards (Derecha) - Grid de 6 -->
+            <div class="portfolio-cards-wrapper grid grid-cols-1 md:grid-cols-2 gap-4 max-w-[500px] w-full mr-4 md:mr-24 opacity-0 pointer-events-none" style="will-change: opacity, transform; transform: translateY(40px);">
                 <div class="portfolio-card" data-index="0">
                     <div class="card-shimmer"></div>
                     <div class="card-content">
@@ -391,34 +400,14 @@
                 </div>
             </div>
         </div>
-
-        <!-- Vikingo 3/4 (Derecha) -->
-        <div class="portfolio-viking-wrapper">
-            <img src="assets/viking-profile-3-4.jpeg" onerror="this.onerror=null; this.src='assets/hero-final-frame2.png'" class="portfolio-viking-img" alt="Viking Profile" />
-            <!-- Origen del Ojo (Posicionado con CSS Variables) -->
-            <div id="portfolio-eye-origin">
-                <div class="eye-glow"></div>
-            </div>
-        </div>
-
-        <!-- Capa de depuración -->
-        <div id="portfolio-debug" class="absolute inset-0 pointer-events-none z-[100] hidden"></div>
         
         </div> <!-- Cierra Sticky -->
     </div>
 
-    <!-- PORTAL OVERLAY (Regla: Capa independiente) -->
-    <div id="ia-portal-overlay" class="fixed inset-0 z-[80] pointer-events-none flex flex-col items-center justify-center px-4 text-center opacity-0" style="will-change: opacity;">
-        <h1 class="text-4xl sm:text-6xl md:text-[5rem] lg:text-[5.5rem] font-bold tracking-[0.25em] uppercase leading-none mb-6 drop-shadow-2xl flex items-center justify-center origin-center">
-            <span class="metallic-text portal-fade" style="will-change: opacity;">VIKING</span><span id="ia-portal-zoom" class="neon-text-cyan font-extrabold mx-1 relative z-10" style="will-change: transform, filter, text-shadow;">IA</span><span class="metallic-text portal-fade" style="will-change: opacity;">LATAM</span>
-        </h1>
-        <!-- Fantasmas para empujar el h1 a la misma posición Y que el Hero UI -->
-        <p class="text-[10px] sm:text-xs md:text-sm tracking-[0.3em] uppercase max-w-xl leading-relaxed font-light opacity-0">
-            Dirección creativa, contenido visual y motion con IA
-        </p>
-        <div class="mt-10 px-8 py-3 text-[10px] tracking-[0.25em] uppercase flex items-center gap-3 opacity-0">
-            Ver Portfolio <svg class="w-4 h-4"></svg>
-        </div>
+    <!-- IA PORTAL TRANSITION (Regla: Capa independiente) -->
+    <div id="ia-portal-transition" class="fixed inset-0 z-[80] pointer-events-none opacity-0" style="will-change: opacity, background-color;">
+        <!-- IA Clone Layer -->
+        <span id="ia-clone-anchor" class="neon-text-cyan font-extrabold absolute flex items-center justify-center m-0 p-0 leading-none" style="transform-origin: center center; will-change: transform, opacity, text-shadow; font-size: inherit; font-family: inherit;">IA</span>
     </div>
 
     <script>
