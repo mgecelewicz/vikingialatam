@@ -1,7 +1,15 @@
 /* portfolio-section.css — Pure Timeline Driven */
 
+:root {
+    /* Mapeos de origen requeridos */
+    --ia-portal-origin-x: 75%;
+    --ia-portal-origin-y: 60%;
+    --viking-eye-origin-x: 45%;
+    --viking-eye-origin-y: 38%;
+}
+
 #portfolio {
-    /* Calibración de origen del ojo del vikingo */
+    /* Calibración base de fallback para los vectores de las cards (origen en layout derecho) */
     --eye-origin-x: 55%;
     --eye-origin-y: 35%;
 
@@ -17,9 +25,11 @@
 #viking-zoom-img {
     -webkit-mask-image: linear-gradient(to right, black 60%, transparent 100%);
     mask-image: linear-gradient(to right, black 60%, transparent 100%);
+    /* El origen se configura por JS pero establecemos un fallback */
+    transform-origin: var(--eye-zoom-origin-x, var(--viking-eye-origin-x)) var(--eye-zoom-origin-y, var(--viking-eye-origin-y));
 }
 
-/* Punto de origen del ojo */
+/* Punto de origen del ojo físico para los rayos svg */
 #portfolio-eye-origin {
     position: absolute;
     left: var(--eye-origin-x);
@@ -51,10 +61,10 @@
     background: transparent;
 }
 
-/* IA Clone anchor: base styling */
+/* IA Clone anchor: utiliza variables CSS para apuntar al hueco transparente */
 #ia-clone-anchor {
     white-space: nowrap;
-    transform-origin: center center;
+    transform-origin: var(--ia-portal-origin-x) var(--ia-portal-origin-y);
 }
 
 /* ========= RAYOS SVG ========= */

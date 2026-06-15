@@ -1,10 +1,7 @@
 // portfolio-section.js — Pure Timeline Engine (Reversible, Gap-Free)
-// NO flags, NO locks, NO class toggling for main states.
-// Every visual property is a pure function of progress (0–1).
 
 document.addEventListener("DOMContentLoaded", () => {
     try {
-        // ========= DOM REFS =========
         const portfolio = document.getElementById("portfolio");
         if (!portfolio) return;
 
@@ -14,28 +11,28 @@ document.addEventListener("DOMContentLoaded", () => {
         const cardsWrapper = document.getElementById("portfolio-cards-wrapper");
         const svgRays = document.getElementById("portfolio-rays-svg");
         const particlesContainer = document.getElementById("portfolio-particles");
-        const portalTransition = document.getElementById("ia-portal-transition");
         const wormholeCanvas = document.getElementById("wormhole-canvas");
         const iaCloneAnchor = document.getElementById("ia-clone-anchor");
         const iaPortalAnchor = document.getElementById("ia-portal-anchor");
         const postHeroUi = document.getElementById("post-hero-ui");
         const btnVerPortfolio = document.getElementById("btn-ver-portfolio");
 
-        // ========= HELPERS =========
         const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
-        const mapRange = (v, a, b, c, d) => {
-            const t = clamp((v - a) / (b - a), 0, 1);
-            return c + (d - c) * t;
-        };
+        const mapRange = (v, a, b, c, d) => c + (d - c) * clamp((v - a) / (b - a), 0, 1);
 
-        // ========= LERP MOTOR =========
         let currentProgress = 0;
         let targetProgress = 0;
         let isNearViewport = false;
 
-        // ========= WORMHOLE CANVAS RENDERER =========
         const whCtx = wormholeCanvas ? wormholeCanvas.getContext("2d") : null;
         let whW = 0, whH = 0;
+        let rootStyles;
+        
+        function getVar(name, fallback) {
+            if(!rootStyles) rootStyles = getComputedStyle(document.documentElement);
+            const val = rootStyles.getPropertyValue(name);
+            return val ? parseFloat(val) / 100 : fallback;
+        }
 
         function resizeWormhole() {
             if (!wormholeCanvas) return;
@@ -47,43 +44,31 @@ document.addEventListener("DOMContentLoaded", () => {
         resizeWormhole();
         window.addEventListener("resize", resizeWormhole);
 
-        // Persistent streaks — generated once, animated every frame
-        const NUM_STREAKS = 80;
+        const NUM_STREAKS = 150;
         const streaks = [];
         for (let i = 0; i < NUM_STREAKS; i++) {
             const angle = Math.random() * Math.PI * 2;
-            const speed = 0.3 + Math.random() * 1.2;
-            const hue = Math.random() < 0.6 ? (180 + Math.random() * 20) : (40 + Math.random() * 15); // cyan or gold
-            const lightness = 50 + Math.random() * 30;
-            const baseLen = 40 + Math.random() * 120;
+            const speed = 0.5 + Math.random() * 2.5;
+            const hue = Math.random() < 0.6 ? (180 + Math.random() * 20) : (40 + Math.random() * 15);
+            const lightness = 50 + Math.random() * 50;
+            const baseLen = 50 + Math.random() * 200;
             streaks.push({ angle, speed, hue, lightness, baseLen, dist: Math.random() });
         }
 
+        // Dibuja puramente las estelas. NO hay pantalla negra ni flash blanco plano.
         function drawWormhole(intensity) {
-            // intensity: 0 = invisible, 1 = full tunnel
             if (!whCtx || intensity <= 0.001) {
                 if (wormholeCanvas) wormholeCanvas.style.opacity = 0;
                 return;
             }
             wormholeCanvas.style.opacity = 1;
 
-            const cx = whW / 2;
-            const cy = whH / 2;
-            const maxR = Math.hypot(cx, cy);
+            const cx = whW * getVar('--viking-eye-origin-x', 0.45);
+            const cy = whH * getVar('--viking-eye-origin-y', 0.38);
+            const maxR = Math.hypot(Math.max(cx, whW - cx), Math.max(cy, whH - cy));
 
             whCtx.clearRect(0, 0, whW, whH);
 
-            // Deep dark vignette center — never flat, always radial
-            const vignette = whCtx.createRadialGradient(cx, cy, 0, cx, cy, maxR);
-            vignette.addColorStop(0, `rgba(0, 0, 0, ${0.95 * intensity})`);
-            vignette.addColorStop(0.25, `rgba(2, 8, 15, ${0.9 * intensity})`);
-            vignette.addColorStop(0.5, `rgba(0, 15, 20, ${0.7 * intensity})`);
-            vignette.addColorStop(0.75, `rgba(0, 10, 15, ${0.4 * intensity})`);
-            vignette.addColorStop(1, `rgba(0, 0, 0, ${0.1 * intensity})`);
-            whCtx.fillStyle = vignette;
-            whCtx.fillRect(0, 0, whW, whH);
-
-            // Speed streaks radiating from center
             const now = performance.now() * 0.001;
             whCtx.save();
             whCtx.translate(cx, cy);
@@ -91,10 +76,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
             for (let i = 0; i < NUM_STREAKS; i++) {
                 const s = streaks[i];
-                const phase = (s.dist + now * s.speed * 0.3) % 1;
-                const r0 = phase * maxR * 0.2;
+                const phase = (s.dist + now * s.speed * 0.4) % 1;
+                const r0 = phase * maxR * 0.15;
                 const r1 = r0 + s.baseLen * intensity * (0.5 + phase * 0.5);
-                const alpha = intensity * (1 - phase) * 0.6;
+                
+                const alpha = intensity * (1 - phase) * 0.8;
 
                 if (alpha < 0.01) continue;
 
@@ -105,30 +91,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 const grad = whCtx.createLinearGradient(x0, y0, x1, y1);
                 grad.addColorStop(0, `hsla(${s.hue}, 90%, ${s.lightness}%, 0)`);
-                grad.addColorStop(0.3, `hsla(${s.hue}, 90%, ${s.lightness}%, ${alpha})`);
+                grad.addColorStop(0.3, `hsla(${s.hue}, 100%, ${s.lightness}%, ${alpha})`);
                 grad.addColorStop(1, `hsla(${s.hue}, 90%, ${s.lightness}%, 0)`);
 
                 whCtx.strokeStyle = grad;
-                whCtx.lineWidth = 1 + intensity * 1.5;
+                whCtx.lineWidth = 1 + intensity * 3;
                 whCtx.beginPath();
                 whCtx.moveTo(x0, y0);
                 whCtx.lineTo(x1, y1);
                 whCtx.stroke();
             }
 
-            // Central energy glow
-            const coreGrad = whCtx.createRadialGradient(0, 0, 0, 0, 0, 60 * intensity);
-            coreGrad.addColorStop(0, `rgba(0, 229, 255, ${0.4 * intensity})`);
-            coreGrad.addColorStop(0.5, `rgba(0, 180, 220, ${0.15 * intensity})`);
-            coreGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
-            whCtx.globalCompositeOperation = "screen";
-            whCtx.fillStyle = coreGrad;
-            whCtx.fillRect(-80, -80, 160, 160);
-
             whCtx.restore();
         }
 
-        // ========= IA CLONE SYNC =========
         function syncIaClone() {
             if (!iaPortalAnchor || !iaCloneAnchor) return;
             const rect = iaPortalAnchor.getBoundingClientRect();
@@ -141,7 +117,6 @@ document.addEventListener("DOMContentLoaded", () => {
             iaCloneAnchor.style.lineHeight = comp.lineHeight;
         }
 
-        // ========= CINEMATIC SCROLL =========
         function cinematicScrollTo(targetY, duration) {
             const startY = window.scrollY;
             const distance = targetY - startY;
@@ -168,7 +143,6 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         }
 
-        // ========= PARTICLES =========
         if (particlesContainer) {
             for (let i = 0; i < 40; i++) {
                 const p = document.createElement("div");
@@ -181,7 +155,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
-        // ========= RAYS SVG =========
         const rays = [];
         cards.forEach((card, i) => {
             const ns = "http://www.w3.org/2000/svg";
@@ -191,16 +164,13 @@ document.addEventListener("DOMContentLoaded", () => {
             rays.push(line);
 
             card.addEventListener("mouseenter", () => {
-                if (portfolio.classList.contains("portfolio-interactive")) {
-                    portfolio.classList.add("hover-card-" + i);
-                }
+                if (portfolio.classList.contains("portfolio-interactive")) portfolio.classList.add("hover-card-" + i);
             });
             card.addEventListener("mouseleave", () => {
                 portfolio.classList.remove("hover-card-" + i);
             });
         });
 
-        // ========= VECTOR CALC (Eye → Card) =========
         function updateVectors() {
             if (!eyeOrigin || cards.length === 0 || !portfolio) return;
             const stickyContainer = portfolio.querySelector(".sticky");
@@ -221,14 +191,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     rays[i].setAttribute("y2", y2);
                 }
             });
-
-            portfolio.style.setProperty("--eye-zoom-origin-x", "75%");
-            portfolio.style.setProperty("--eye-zoom-origin-y", "38%");
-            portfolio.style.setProperty("--eye-origin-x", "45%");
-            portfolio.style.setProperty("--eye-origin-y", "38%");
+            rootStyles = getComputedStyle(document.documentElement);
         }
 
-        // ========= SCROLL EVENT =========
         window.addEventListener("scroll", () => {
             const portRect = portfolio.getBoundingClientRect();
             const wHeight = window.innerHeight;
@@ -242,83 +207,51 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         window.addEventListener("resize", () => {
+            resizeWormhole();
             if (isNearViewport) updateVectors();
         });
 
-        // ====================================================================
-        //  PURE TIMELINE FUNCTION — applyTimeline(p)
-        //  Every property is computed from p. No branching, no flags.
-        //  Overlapping ranges ensure NO visual gaps.
-        //
-        //  0.00–0.20 : Hero final + IA visible
-        //  0.10–0.40 : IA zoom-in + wormhole starts
-        //  0.25–0.55 : Wormhole tunnel active (canvas)
-        //  0.35–0.70 : Viking zoom-out from eye
-        //  0.55–0.80 : Viking settles + eye ignition
-        //  0.70–1.00 : Cards + rays appear
-        // ====================================================================
         function applyTimeline(p) {
-
-            // --- LAYER 1: POST-HERO UI visibility ---
-            // Visible when p < 0.10, hidden during transition
+            // LAYER 1: UI Post-Hero 
             const postHeroOpacity = mapRange(p, 0.02, 0.12, 1, 0);
             if (postHeroUi) {
                 postHeroUi.style.setProperty("visibility", postHeroOpacity > 0.01 ? "visible" : "hidden", "important");
+                postHeroUi.style.opacity = postHeroOpacity;
             }
 
-            // --- LAYER 2: PORTAL OVERLAY (container) ---
-            // Active from p=0.05 to p=0.65 (covers IA zoom + wormhole + handoff to viking)
-            const portalOpacity = p < 0.35
-                ? mapRange(p, 0.05, 0.15, 0, 1)
-                : mapRange(p, 0.50, 0.65, 1, 0);
-            if (portalTransition) {
-                portalTransition.style.opacity = clamp(portalOpacity, 0, 1);
-            }
-
-            // --- LAYER 2a: IA CLONE (inside portal) ---
-            // Syncs to real IA text position when p < 0.08
-            if (p < 0.08) {
-                syncIaClone();
-            }
-            // Zoom from scale 1 → 200 between p=0.10 → 0.35
-            const iaScale = mapRange(p, 0.10, 0.35, 1, 200);
-            const iaBlur = mapRange(p, 0.10, 0.35, 0, 12);
-            const iaOpacity = mapRange(p, 0.20, 0.32, 1, 0);
-            // Glow intensifies as it zooms
-            const iaGlow = mapRange(p, 0.10, 0.25, 0, 1);
+            // LAYER 2: IA CLONE ZOOM IN
+            if (p < 0.08) syncIaClone();
+            const iaScale = mapRange(p, 0.05, 0.30, 1, 300);
+            // La letra se vuelve invisible suavemente para no estorbar
+            const iaOpacity = mapRange(p, 0.15, 0.25, 1, 0);
 
             if (iaCloneAnchor) {
                 iaCloneAnchor.style.transform = "scale(" + iaScale + ")";
-                iaCloneAnchor.style.filter = "blur(" + iaBlur + "px)";
                 iaCloneAnchor.style.opacity = clamp(iaOpacity, 0, 1);
-                const glowPx = iaGlow * 200;
-                iaCloneAnchor.style.textShadow = iaGlow > 0.01
-                    ? "0 0 " + (glowPx * 0.25) + "px #00ffff, 0 0 " + (glowPx * 0.5) + "px #00ffff, 0 0 " + glowPx + "px rgba(0,255,255,0.8)"
-                    : "none";
             }
 
-            // --- LAYER 2b: WORMHOLE CANVAS (inside portal) ---
-            // Tunnel visible from p=0.20 → 0.55
-            const whIntensity = p < 0.38
-                ? mapRange(p, 0.20, 0.30, 0, 1)
-                : mapRange(p, 0.42, 0.55, 1, 0);
+            // LAYER 3: WORMHOLE STREAKS
+            // Se intensifican mientras pasamos por la letra y se solapan con el vikingo
+            const whIntensity = p < 0.40 
+                ? mapRange(p, 0.10, 0.25, 0, 1) 
+                : mapRange(p, 0.40, 0.55, 1, 0);
+
             drawWormhole(clamp(whIntensity, 0, 1));
 
-            // --- LAYER 3: VIKING ZOOM-OUT ---
-            // Fades in from scale 20 → 1 across p=0.35 → 0.70
-            // Overlaps with wormhole (0.35–0.55) to avoid gaps
-            const vScale = mapRange(p, 0.35, 0.70, 20, 1);
-            const vOpacity = mapRange(p, 0.35, 0.50, 0, 1);
-            const vBlur = mapRange(p, 0.35, 0.60, 18, 0);
+            // LAYER 4: VIKING ZOOM OUT
+            // Aparece superponiéndose al túnel. Brightness arranca en 0 (negro pupila) para matar la saturación extrema.
+            const vScale = mapRange(p, 0.30, 0.70, 25, 1);
+            const vOpacity = mapRange(p, 0.30, 0.45, 0, 1);
+            const vBlur = mapRange(p, 0.30, 0.60, 20, 0);
+            const vBrightness = mapRange(p, 0.30, 0.50, 0, 1);
 
             if (vikingZoomImg) {
                 vikingZoomImg.style.transform = "scale(" + vScale + ")";
                 vikingZoomImg.style.opacity = clamp(vOpacity, 0, 1);
-                vikingZoomImg.style.filter = "blur(" + vBlur + "px)";
+                vikingZoomImg.style.filter = "blur(" + vBlur + "px) brightness(" + vBrightness + ")";
             }
 
-            // --- LAYER 4: EYE IGNITION ---
-            // Visible from p=0.60 → 0.80
+            // LAYER 5: EYE IGNITION
             const eyeOp = mapRange(p, 0.60, 0.80, 0, 1);
             const eyeScale = mapRange(p, 0.60, 0.80, 0, 1.5);
             const vikingGlow = mapRange(p, 0.60, 0.80, 0, 1);
@@ -326,8 +259,7 @@ document.addEventListener("DOMContentLoaded", () => {
             portfolio.style.setProperty("--eye-scale", eyeScale);
             portfolio.style.setProperty("--viking-glow", vikingGlow);
 
-            // --- LAYER 5: CARDS + RAYS ---
-            // Visible from p=0.70 → 1.00
+            // LAYER 6: CARDS
             const cardsOp = mapRange(p, 0.70, 0.95, 0, 1);
             const cardsY = mapRange(p, 0.70, 0.95, 40, 0);
             const raysOff = mapRange(p, 0.75, 0.95, 2000, 0);
@@ -341,32 +273,21 @@ document.addEventListener("DOMContentLoaded", () => {
             portfolio.style.setProperty("--viking-opacity", clamp(vOpacity, 0, 1));
             portfolio.style.setProperty("--rays-offset", raysOff);
 
-            // --- INTERACTIVE MODE (only affects hover transitions on cards) ---
             if (p >= 0.95) {
-                if (!portfolio.classList.contains("portfolio-interactive")) {
-                    portfolio.classList.add("portfolio-interactive");
-                }
+                if (!portfolio.classList.contains("portfolio-interactive")) portfolio.classList.add("portfolio-interactive");
             } else {
-                if (portfolio.classList.contains("portfolio-interactive")) {
-                    portfolio.classList.remove("portfolio-interactive");
-                }
+                if (portfolio.classList.contains("portfolio-interactive")) portfolio.classList.remove("portfolio-interactive");
             }
-
-            updateVectors();
         }
 
-        // ========= MOTOR LOOP =========
         function portfolioMotor() {
             if (isNearViewport) {
                 currentProgress += (targetProgress - currentProgress) * 0.08;
-
-                // Always apply timeline — even tiny deltas — for perfect reversibility
                 applyTimeline(currentProgress);
             }
             requestAnimationFrame(portfolioMotor);
         }
 
-        // ========= KICKSTART =========
         setTimeout(() => {
             syncIaClone();
             updateVectors();
@@ -376,6 +297,6 @@ document.addEventListener("DOMContentLoaded", () => {
         requestAnimationFrame(portfolioMotor);
 
     } catch (err) {
-        console.error("Portfolio Section Engine Exception:", err);
+        console.error("Portfolio Engine Exception:", err);
     }
 });
