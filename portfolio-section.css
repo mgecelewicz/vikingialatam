@@ -1,31 +1,31 @@
-/* portfolio-section.css */
+/* portfolio-section.css — Pure Timeline Driven */
+
 #portfolio {
-    /* MODO CALIBRACIÓN: Ajustar estos valores para sincronizar el ojo */
-    --eye-origin-x: 55%; 
+    /* Calibración de origen del ojo del vikingo */
+    --eye-origin-x: 55%;
     --eye-origin-y: 35%;
-    
-    /* Variables del Motor LERP de Scroll (Inicialización Base) */
+
+    /* Variables del Motor LERP de Scroll (estado inicial) */
     --viking-opacity: 0;
-    --viking-x: 80px;
     --viking-glow: 0;
     --eye-opacity: 0;
     --eye-scale: 0;
     --rays-offset: 2000;
-    --cards-opacity: 0;
-    --cards-y: 40px;
 }
 
-/* El Vikingo en layout izquierdo */
+/* Vikingo 3/4: máscara de fade lateral */
 #viking-zoom-img {
     -webkit-mask-image: linear-gradient(to right, black 60%, transparent 100%);
     mask-image: linear-gradient(to right, black 60%, transparent 100%);
 }
 
+/* Punto de origen del ojo */
 #portfolio-eye-origin {
     position: absolute;
     left: var(--eye-origin-x);
     top: var(--eye-origin-y);
-    width: 0; height: 0;
+    width: 0;
+    height: 0;
 }
 
 .eye-glow {
@@ -35,41 +35,47 @@
     background: #ffffff;
     border-radius: 50%;
     mix-blend-mode: screen;
-    
-    /* Controlado por LERP Timeline */
     opacity: var(--eye-opacity);
     transform: translate(-50%, -50%) scale(var(--eye-scale));
-    
-    /* Efecto perenne */
     filter: blur(2px);
     box-shadow: 0 0 10px rgba(0, 255, 255, 0.8), 0 0 25px rgba(0, 255, 255, 0.4);
 }
 
-/* Rayos SVG */
+/* ========= PORTAL TRANSITION ========= */
+#ia-portal-transition {
+    background: transparent !important;
+}
+
+/* Wormhole canvas: nunca fondo plano */
+#wormhole-canvas {
+    background: transparent;
+}
+
+/* IA Clone anchor: base styling */
+#ia-clone-anchor {
+    white-space: nowrap;
+    transform-origin: center center;
+}
+
+/* ========= RAYOS SVG ========= */
 .portfolio-ray {
     stroke: url(#ray-grad);
     stroke-width: 1.5px;
     stroke-linecap: round;
-    stroke-dasharray: 2000; 
-    
-    /* Controlado por LERP Timeline */
-    stroke-dashoffset: var(--rays-offset); 
-    
-    /* Default base render opacity once they start drawing */
-    opacity: 0.5; 
-    
-    /* CSS transition sólo para cambios de estado (Hover) */
+    stroke-dasharray: 2000;
+    stroke-dashoffset: var(--rays-offset);
+    opacity: 0.5;
     transition: stroke-width 0.4s ease, filter 0.4s ease, opacity 0.4s ease;
     filter: blur(1px);
 }
 
+/* ========= CARDS ========= */
 .portfolio-cards-wrapper {
     position: relative;
     width: 100%;
-    z-index: 20; 
+    z-index: 20;
 }
 
-/* Base Card - Scrubbed by LERP */
 .portfolio-card {
     position: relative;
     background: rgba(15, 15, 15, 0.4);
@@ -81,29 +87,20 @@
     color: white;
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
     cursor: default;
-    overflow: hidden; 
-    
-    /* Estado bloqueado hasta llegar a fase 5 */
+    overflow: hidden;
     pointer-events: none;
-    
-    /* Controlado por LERP Timeline */
-    opacity: var(--cards-opacity);
-    transform: translateY(var(--cards-y));
-    
-    /* Transiciones sólo para Hover, ignoramos transform durante Scrubbing */
     transition: border-color 0.4s ease, background 0.4s ease, box-shadow 0.4s ease;
 }
 
-/* Cuando LERP termina (>0.85), devolvemos las transiciones para el Hover */
+/* Modo interactivo: cuando cards están completamente visibles */
 #portfolio.portfolio-interactive .portfolio-card {
     pointer-events: auto;
     cursor: pointer;
-    transition: border-color 0.4s ease, background 0.4s ease, box-shadow 0.4s ease, transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); 
+    transition: border-color 0.4s ease, background 0.4s ease, box-shadow 0.4s ease, transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 #portfolio.portfolio-interactive .portfolio-card:hover {
-    /* var(--cards-y) debería ser 0px en esta fase, así que el hover levanta -8px netos */
-    transform: translateY(calc(var(--cards-y) - 8px));
+    transform: translateY(-8px);
     background: rgba(30, 30, 30, 0.6);
     border-color: rgba(0, 255, 255, 0.5);
     box-shadow: 0 30px 60px rgba(0, 255, 255, 0.1);
@@ -129,7 +126,7 @@
     z-index: 2;
 }
 
-/* Rayos intensificados por Hover de JS */
+/* Hover intensifica rayos */
 #portfolio.hover-card-0 .portfolio-ray.ray-0,
 #portfolio.hover-card-1 .portfolio-ray.ray-1,
 #portfolio.hover-card-2 .portfolio-ray.ray-2 {
@@ -144,18 +141,18 @@
     color: #a1a1aa;
     font-size: 0.8rem;
     letter-spacing: 0.15em;
-    margin-bottom: 0; /* Solo título, no margin */
+    margin-bottom: 0;
     text-transform: uppercase;
     transition: color 0.3s ease;
 }
 
 #portfolio.portfolio-interactive .portfolio-card:hover h3 {
-    color: #00ffff; 
+    color: #00ffff;
 }
 
-/* Partículas ancladas a la opacidad del vikingo */
+/* ========= PARTÍCULAS ========= */
 #portfolio-particles {
-    opacity: calc(var(--viking-opacity)); 
+    opacity: var(--viking-opacity);
 }
 
 .portfolio-particle {
@@ -174,17 +171,3 @@
     80% { transform: translateY(-80px) scale(1); opacity: 0.4; }
     100% { transform: translateY(-100px) scale(0); opacity: 0; }
 }
-
-
-
-/* IA Portal Clone */
-#ia-clone-anchor {
-    white-space: nowrap;
-    /* Para que el zoom parezca atravesar, lo centramos */
-    transform-origin: center center;
-}
-
-#ia-portal-transition.portal-active #ia-clone-anchor {
-    text-shadow: 0 0 50px #00ffff, 0 0 100px #00ffff, 0 0 200px #00ffff, 0 0 400px rgba(0,255,255,0.8);
-}
-

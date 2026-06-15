@@ -352,7 +352,7 @@
 
         <!-- Vikingo 3/4 (Izquierda - Full Scene) -->
         <div class="portfolio-viking absolute inset-0 w-[60%] h-full z-[10] overflow-hidden pointer-events-none">
-            <img src="assets/viking-profile-3-4.jpeg" onerror="this.onerror=null; this.src='assets/hero-final-frame2.png'" class="w-full h-full object-cover object-left origin-[var(--eye-zoom-origin-x)_var(--eye-zoom-origin-y)]" style="transform: scale(15); will-change: transform, opacity, filter;" id="viking-zoom-img" alt="Viking Profile" />
+            <img src="assets/viking-profile-3-4.jpeg" onerror="this.onerror=null; this.src='assets/hero-final-frame2.png'" class="w-full h-full object-cover object-left origin-[var(--eye-zoom-origin-x)_var(--eye-zoom-origin-y)]" style="will-change: transform, opacity, filter; opacity: 0; transform: scale(20);" id="viking-zoom-img" alt="Viking Profile" />
             <!-- Origen del Ojo (Posicionado con CSS Variables) -->
             <div id="portfolio-eye-origin">
                 <div class="eye-glow"></div>
@@ -361,7 +361,7 @@
 
         <div class="portfolio-container relative z-[20] w-full h-full flex items-center justify-end">
             <!-- Cards (Derecha) - Grid de 6 -->
-            <div class="portfolio-cards-wrapper grid grid-cols-1 md:grid-cols-2 gap-4 max-w-[500px] w-full mr-4 md:mr-24 opacity-0 pointer-events-none" style="will-change: opacity, transform; transform: translateY(40px);">
+            <div id="portfolio-cards-wrapper" class="portfolio-cards-wrapper grid grid-cols-1 md:grid-cols-2 gap-4 max-w-[500px] w-full mr-4 md:mr-24" style="will-change: opacity, transform; opacity: 0; transform: translateY(40px);">
                 <div class="portfolio-card" data-index="0">
                     <div class="card-shimmer"></div>
                     <div class="card-content">
@@ -404,8 +404,10 @@
         </div> <!-- Cierra Sticky -->
     </div>
 
-    <!-- IA PORTAL TRANSITION (Regla: Capa independiente) -->
-    <div id="ia-portal-transition" class="fixed inset-0 z-[80] pointer-events-none opacity-0" style="will-change: opacity, background-color;">
+    <!-- IA PORTAL TRANSITION (Regla: Capa independiente, nunca fondo plano) -->
+    <div id="ia-portal-transition" class="fixed inset-0 z-[80] pointer-events-none" style="will-change: opacity; opacity: 0;">
+        <!-- Wormhole Canvas (túnel con profundidad, streaks, nunca plano) -->
+        <canvas id="wormhole-canvas" class="absolute inset-0 w-full h-full" style="will-change: transform, opacity; opacity: 0;"></canvas>
         <!-- IA Clone Layer -->
         <span id="ia-clone-anchor" class="neon-text-cyan font-extrabold absolute flex items-center justify-center m-0 p-0 leading-none" style="transform-origin: center center; will-change: transform, opacity, text-shadow; font-size: inherit; font-family: inherit;">IA</span>
     </div>
