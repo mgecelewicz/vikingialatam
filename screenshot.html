@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Screenshot Helper</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        viking: {
+                            gold: '#D4AF37',
+                            dark: '#0a0a0a',
+                            champagne: '#F7E7CE'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+        body { font-family: 'Inter', sans-serif; background: #000; overflow: hidden; margin: 0; padding: 0; }
+        .btn-viking-outline {
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            background: rgba(10, 10, 10, 0.6);
+            backdrop-filter: blur(8px);
+        }
+    </style>
+</head>
+<body class="text-white selection:bg-viking-gold selection:text-black font-sans">
+
+    <!-- NAV MENU -->
+    <header id="main-nav" class="fixed top-0 left-0 w-full z-50 px-8 py-6 flex justify-between items-center opacity-100 pointer-events-auto">
+        <div class="text-viking-champagne">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M12 2v20M4 6l8-4 8 4M4 12l8-4 8 4" />
+            </svg>
+        </div>
+        <nav class="hidden md:flex space-x-12 text-[10px] tracking-[0.3em] text-gray-400 uppercase font-medium">
+            <a href="#" class="text-viking-gold border-b border-viking-gold pb-1">Inicio</a>
+            <a href="#" class="hover:text-viking-gold transition-colors">Portfolio</a>
+            <a href="#" class="hover:text-viking-gold transition-colors">Servicios</a>
+            <a href="#" class="hover:text-viking-gold transition-colors">Sobre Mí</a>
+            <a href="#" class="hover:text-viking-gold transition-colors">Contacto</a>
+        </nav>
+        <div class="w-6 hidden md:block"></div>
+    </header>
+
+    <!-- BACKGROUND IMAGE -->
+    <div class="absolute inset-0 w-full h-full">
+        <!-- Exact image that hero uses at steady state -->
+        <img src="assets/true-hero-final.jpg" class="absolute inset-0 w-full h-full object-cover object-[50%_10%] z-10" />
+    </div>
+
+    <!-- UI TEXT -->
+    <div id="post-hero-ui" class="absolute inset-0 z-30 flex flex-col items-center justify-center px-4 text-center opacity-100">
+        <h1 id="hero-sync-title" class="font-bold tracking-[0.25em] uppercase leading-none drop-shadow-2xl">
+            <span class="metallic-text">VIKING</span><span class="neon-text-cyan font-extrabold">IA</span><span class="metallic-text">LATAM</span>
+        </h1>
+        <p id="hero-sync-subtitle" class="tracking-[0.3em] text-gray-300 uppercase max-w-xl leading-relaxed font-light drop-shadow-md">
+            Dirección creativa, contenido visual y motion con IA
+        </p>
+        <a href="#" id="btn-ver-portfolio" class="relative z-[60] rounded-md btn-viking-outline tracking-[0.25em] uppercase flex items-center justify-center gap-3 text-viking-champagne group font-medium">
+            <span>Ver Portfolio</span>
+            <svg class="group-hover:translate-x-1 transition-transform duration-300 text-viking-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+            </svg>
+        </a>
+    </div>
+
+    <script>
+        function syncHeroUIText() {
+            const title = document.getElementById('hero-sync-title');
+            const subtitle = document.getElementById('hero-sync-subtitle');
+            const btn = document.getElementById('btn-ver-portfolio');
+            
+            const scale = Math.max(window.innerWidth / 1920, window.innerHeight / 1080);
+            const excessHeight = Math.max(0, (1080 * scale) - window.innerHeight);
+            const shiftDown = excessHeight * 0.4;
+            
+            if (title) {
+                title.style.fontSize = (88 * scale) + 'px';
+                title.style.marginBottom = (24 * scale) + 'px';
+                title.style.marginTop = shiftDown + 'px';
+            }
+            if (subtitle) {
+                subtitle.style.fontSize = (14 * scale) + 'px';
+            }
+            if (btn) {
+                btn.style.fontSize = (10 * scale) + 'px';
+                btn.style.marginTop = (40 * scale) + 'px';
+                btn.style.padding = `${12 * scale}px ${32 * scale}px`;
+                const svg = btn.querySelector('svg');
+                if (svg) {
+                    svg.style.width = (16 * scale) + 'px';
+                    svg.style.height = (16 * scale) + 'px';
+                }
+            }
+        }
+        
+        window.addEventListener("resize", syncHeroUIText);
+        syncHeroUIText();
+    </script>
+</body>
+</html>

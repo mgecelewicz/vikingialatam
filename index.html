@@ -81,7 +81,14 @@
         /* Capa base brillante (flujos de energía de todo el cuerpo) */
         #glow-layer {
             pointer-events: none;
-            filter: brightness(1.15) contrast(1.1) saturate(1.2);
+            /* Efecto Galaxia: Menos saturación (evita el rojo), más brillo (blanco estelar) y un ligero tinte frío */
+            filter: brightness(1.5) contrast(1.2) saturate(0.8) hue-rotate(20deg);
+            animation: energyFlowPulse 4s infinite alternate ease-in-out;
+        }
+
+        @keyframes energyFlowPulse {
+            0% { filter: brightness(1.4) contrast(1.1) saturate(0.7) hue-rotate(20deg); }
+            100% { filter: brightness(2.4) contrast(1.2) saturate(0.4) hue-rotate(40deg) drop-shadow(0 0 15px rgba(150, 220, 255, 0.4)); }
         }
 
         /* Capa media oscura (con agujero linterna controlado por JS) */
@@ -112,23 +119,23 @@
                CALIBRACIÓN INDIVIDUAL DE OJOS (Modifica para alinear)
                ======================================================== */
             --eye-lx: 47.57%; 
-            --eye-ly: 27.43%;
+            --eye-ly: 28.50%;
             
             --eye-rx: 54.63%; 
-            --eye-ry: 27.30%;
+            --eye-ry: 28.40%;
 
             /* ========================================================
-               LÍMITES DEL CUERPO (Para no iluminar el fondo negro ni la cara)
+               LÍMITES DEL CUERPO (Para no iluminar el fondo negro vacío)
                ======================================================== */
             --body-left: 25%;  /* El cuerpo empieza en el 25% de la pantalla */
             --body-right: 75%; /* El cuerpo termina en el 75% de la pantalla */
-            --body-top: 45%;   /* Bajado al 45% para que la linterna SOLO funcione del cuello para abajo, nunca en la frente */
+            --body-top: 5%;    /* Subido al 5% para que la linterna funcione en toda la frente y cabeza */
         }
 
-        /* Capa superior: Ojos latiendo estilo Iron Man */
         #glow-layer-eyes {
             pointer-events: none;
-            filter: brightness(1.15) contrast(1.1) saturate(1.2);
+            /* Efecto Galaxia Base */
+            filter: brightness(1.4) contrast(1.1) saturate(0.7) hue-rotate(20deg);
             opacity: 0;
             transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
 
@@ -144,25 +151,23 @@
         .lens-flare {
             position: absolute;
             transform: translate(-50%, -50%) scale(0.5);
-            /* Forma aproximada de la cuenca ocular para que la luz nazca desde el ojo real */
-            width: 30px;
-            height: 15px;
+            /* Forma del núcleo de la luz */
+            width: 25px;
+            height: 12px;
             background: #ffffff;
-            border-radius: 50%; /* Crea una elipse */
+            border-radius: 50%;
             pointer-events: none;
             opacity: 0;
             mix-blend-mode: screen;
-            /* Transición suave para apagado */
+            /* Transición suave */
             transition: opacity 1s ease-out, transform 1s ease-out, filter 1s ease-out, box-shadow 1s ease-out;
 
             /* Base tenue */
             filter: blur(2px);
             box-shadow: 
-                0 0 10px rgba(255, 255, 255, 0.8),
-                0 0 20px rgba(255, 255, 255, 0.4);
+                0 0 10px 2px rgba(255, 255, 255, 0.9),
+                0 0 20px 5px rgba(255, 255, 255, 0.4);
         }
-
-        /* (Rayos eliminados por ser antinaturales) */
 
         #lens-flare-left {
             left: var(--eye-lx);
@@ -181,16 +186,13 @@
 
         .lens-flare.power-on {
             opacity: 1;
-            /* Acumula intensidad replicando el brillo del frame 00:05 del video */
-            animation: heroGlowBuild 2s forwards ease-in-out;
+            /* Acumula intensidad replicando el encandilamiento del sol */
+            animation: heroGlowBuild 2.5s forwards ease-out;
         }
 
-
-
         @keyframes arcReactorPulse {
-            /* Solo modulamos brillo/saturación para no romper las transiciones de opacidad */
-            0% { filter: brightness(1) saturate(1.1); }
-            100% { filter: brightness(1.5) saturate(1.4); }
+            0% { filter: brightness(1.4) contrast(1.1) saturate(0.7) hue-rotate(20deg); }
+            100% { filter: brightness(2.4) contrast(1.2) saturate(0.4) hue-rotate(40deg) drop-shadow(0 0 15px rgba(150, 220, 255, 0.4)); }
         }
 
         @keyframes heroGlowBuild {
@@ -200,32 +202,32 @@
                 box-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
                 filter: blur(2px) brightness(1);
             }
-            15% { 
-                /* Estado inicial tenue (luz suave) */
-                opacity: 0.8;
-                transform: translate(-50%, -50%) scale(1);
+            20% { 
+                /* Encendido rápido inicial */
+                opacity: 0.9;
+                transform: translate(-50%, -50%) scale(1.2);
                 box-shadow: 
-                    0 0 15px rgba(255, 255, 255, 0.8),
-                    0 0 30px rgba(255, 255, 255, 0.4);
-                filter: blur(3px) brightness(1.2);
+                    0 0 20px 5px rgba(255, 255, 255, 1),
+                    0 0 40px 15px rgba(255, 240, 220, 0.6);
+                filter: blur(4px) brightness(1.5);
             }
             100% { 
-                /* Resplandor masivo atmosférico como en el frame 00:05 */
+                /* Efecto hiperrealista (Bloom fotográfico controlado) */
                 opacity: 1;
-                transform: translate(-50%, -50%) scale(1.3);
+                transform: translate(-50%, -50%) scale(1.6);
                 box-shadow: 
-                    0 0 20px rgba(255, 255, 255, 1),
-                    0 0 60px rgba(255, 255, 255, 0.9),
-                    0 0 120px rgba(255, 255, 255, 0.6),
-                    0 0 200px rgba(255, 255, 255, 0.2);
-                filter: blur(4px) brightness(2);
+                    0 0 25px 5px rgba(255, 255, 255, 1),        /* Núcleo blanco */
+                    0 0 50px 15px rgba(255, 240, 220, 0.8),     /* Halo interno cálido */
+                    0 0 100px 30px rgba(255, 220, 150, 0.4),    /* Sangrado medio dorado */
+                    0 0 180px 60px rgba(255, 180, 80, 0.15);    /* Sangrado ambiental sutil */
+                filter: blur(4px) brightness(1.8) contrast(1.1);
             }
         }
 
 
 
     </style>    <!-- PORTFOLIO SECTION STYLES -->
-    <link rel="stylesheet" href="portfolio-section.css">
+    <link rel="stylesheet" href="portfolio-section.css?v=final18">
 </head>
 
 <body class="text-white selection:bg-viking-gold selection:text-black font-sans">
@@ -259,14 +261,12 @@
         <div class="w-6 hidden md:block"></div>
     </header>
 
-    <div id="scroll-wrapper" class="relative w-full h-[400vh] bg-black">
+    <div id="scroll-wrapper" class="relative w-full h-[750vh] bg-black">
         <div class="sticky top-0 left-0 w-full h-screen overflow-hidden">
 
-            <canvas id="hero-canvas" class="absolute inset-0 w-full h-full object-cover z-0"></canvas>
-            <img id="bridge-image"
-                src="https://raw.githubusercontent.com/mgecelewicz/vikingialatam/main/hero-final-frame.jpeg?v=20260611-3"
-                class="absolute inset-0 w-full h-full object-cover z-10 opacity-0 pointer-events-none"
-                crossorigin="anonymous" />
+            <video id="hero-video" src="assets/FINAL_scrub.mp4?v=2" playsinline muted preload="auto" class="absolute inset-0 w-full h-full object-cover object-[50%_10%] z-0"></video>
+            <!-- Capa de imagen puente HD estática (se muestra en la pausa antes del segundo video) -->
+            <img id="bridge-image" src="assets/true-hero-final.jpg" class="absolute inset-0 w-full h-full object-cover object-[50%_10%] z-[12] opacity-0 pointer-events-none transition-opacity duration-[2000ms] ease-in-out" />
 
             <div id="scrolldown-indicator"
                 class="absolute bottom-12 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 transition-opacity duration-300">
@@ -280,19 +280,19 @@
 
             <div id="post-hero-ui"
                 class="absolute inset-0 z-30 flex flex-col items-center justify-center px-4 text-center opacity-0 pointer-events-none transform translate-y-8 transition-transform duration-500">
-                <h1
-                    class="text-4xl sm:text-6xl md:text-[5rem] lg:text-[5.5rem] font-bold tracking-[0.25em] uppercase leading-none mb-6 drop-shadow-2xl">
+                <h1 id="hero-sync-title"
+                    class="font-bold tracking-[0.25em] uppercase leading-none drop-shadow-2xl">
                     <span class="metallic-text">VIKING</span><span id="ia-portal-anchor" class="neon-text-cyan font-extrabold">IA</span><span
                         class="metallic-text">LATAM</span>
                 </h1>
-                <p
-                    class="text-[10px] sm:text-xs md:text-sm tracking-[0.3em] text-gray-300 uppercase max-w-xl leading-relaxed font-light drop-shadow-md">
+                <p id="hero-sync-subtitle"
+                    class="tracking-[0.3em] text-gray-300 uppercase max-w-xl leading-relaxed font-light drop-shadow-md">
                     Dirección creativa, contenido visual y motion con IA
                 </p>
                 <a href="#portfolio" id="btn-ver-portfolio"
-                    class="relative z-[60] mt-10 px-8 py-3 rounded-md btn-viking-outline text-[10px] tracking-[0.25em] uppercase flex items-center gap-3 text-viking-champagne group font-medium pointer-events-auto">
-                    Ver Portfolio
-                    <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300 text-viking-gold"
+                    class="relative z-[60] rounded-md btn-viking-outline tracking-[0.25em] uppercase flex items-center justify-center gap-3 text-viking-champagne group font-medium pointer-events-auto">
+                    <span>Ver Portfolio</span>
+                    <svg class="group-hover:translate-x-1 transition-transform duration-300 text-viking-gold"
                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
                             d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
@@ -300,226 +300,263 @@
                 </a>
             </div>
 
+            <!-- Efecto linterna interactiva (Se sobrepone) -->
             <div id="energy-subject-layer" class="absolute inset-0 w-full z-[15] opacity-0 pointer-events-none">
-
-                <!-- CAPA INFERIOR (BASE LUZ): imagen brillante (siempre visible debajo) -->
-                <img id="glow-layer" src="assets/glow_layer_hd.png" class="absolute inset-0 w-full h-full object-cover"
-                    alt="" />
-                
-
-
-                <!-- CAPA MEDIA (OSCURA): imagen oscura con agujero revelador -->
-                <img id="dark-layer" src="assets/hero-final-frame2.png"
-                    class="absolute inset-0 w-full h-full object-cover no-cursor" alt="" />
-
-                <!-- CAPA SUPERIOR (OJOS): Pulso focalizado de Iron Man -->
-                <img id="glow-layer-eyes" src="assets/glow_layer_hd.png"
-                    class="absolute inset-0 w-full h-full object-cover" alt="" />
-
-                <!-- EFECTO LENS FLARE ROBÓTICO (IZQUIERDO Y DERECHO) -->
+                <img id="glow-layer" src="assets/true-hero-final.jpg" class="absolute inset-0 w-full h-full object-cover object-[50%_10%]" alt="" />
+                <img id="dark-layer" src="assets/true-hero-final.jpg" class="absolute inset-0 w-full h-full object-cover object-[50%_10%] no-cursor" alt="" />
+                <img id="glow-layer-eyes" src="assets/true-hero-final.jpg" class="absolute inset-0 w-full h-full object-cover object-[50%_10%]" alt="" />
                 <div id="lens-flare-left" class="lens-flare"></div>
                 <div id="lens-flare-right" class="lens-flare"></div>
-
-                <!-- Hotspot de interacción (recibe los eventos de mouse) -->
                 <div id="energy-interaction-hotspot" class="absolute inset-0"></div>
             </div>
 
-
-        </div>
-    </div>
-
-    <div id="portfolio" class="relative w-full h-[300vh] bg-[#030303] z-40 border-t border-zinc-900/50">
-        <div class="sticky top-0 w-full h-screen overflow-hidden flex items-center">
-        
-        <!-- Rayos de luz generados por JS -->
-        <svg id="portfolio-rays-svg" class="absolute inset-0 w-full h-full z-[5] pointer-events-none">
-            <defs>
-                <linearGradient id="ray-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#00ffff" stop-opacity="0.8" />
-                    <stop offset="50%" stop-color="#ffd700" stop-opacity="0.5" />
-                    <stop offset="100%" stop-color="#ffd700" stop-opacity="0" />
-                </linearGradient>
-                <linearGradient id="ray-grad-hover" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#00ffff" stop-opacity="1" />
-                    <stop offset="60%" stop-color="#ffd700" stop-opacity="0.8" />
-                    <stop offset="100%" stop-color="#ffd700" stop-opacity="0" />
-                </linearGradient>
-            </defs>
-        </svg>
-
-        <!-- Partículas de energía -->
-        <div id="portfolio-particles" class="absolute inset-0 w-full h-full z-[1] pointer-events-none"></div>
-
-        <!-- Vikingo 3/4 (Izquierda - Full Scene) -->
-        <div class="portfolio-viking absolute inset-0 w-[60%] h-full z-[10] pointer-events-none">
-            <img src="assets/viking-profile-3-4.jpeg" onerror="this.onerror=null; this.src='assets/hero-final-frame2.png'" class="w-full h-full object-cover object-left origin-[var(--eye-zoom-origin-x)_var(--eye-zoom-origin-y)]" style="will-change: transform, opacity, filter; opacity: 0; transform: scale(20);" id="viking-zoom-img" alt="Viking Profile" />
-            <!-- Origen del Ojo (Posicionado con CSS Variables) -->
-            <div id="portfolio-eye-origin">
-                <div class="eye-glow"></div>
+            <!-- CONTENEDOR HERO 2 - Transición (INICIALMENTE OCULTO) -->
+            <div id="hero2-bridge-container" class="absolute inset-0 w-full h-full pointer-events-none opacity-0 z-20" style="transition: opacity 0.3s ease;">
+                <video id="hero2-transition-video" src="assets/TRANS_scrub.mp4?v=1" playsinline muted preload="auto" class="absolute inset-0 w-full h-full object-cover object-[50%_10%]"></video>
             </div>
-        </div>
 
-        <div class="portfolio-container relative z-[20] w-full h-full flex items-center justify-end">
-            <!-- Cards (Derecha) - Grid de 6 -->
-            <div id="portfolio-cards-wrapper" class="portfolio-cards-wrapper grid grid-cols-1 md:grid-cols-2 gap-4 max-w-[500px] w-full mr-4 md:mr-24" style="will-change: opacity, transform; opacity: 0; transform: translateY(40px);">
-                <div class="portfolio-card" data-index="0">
-                    <div class="card-shimmer"></div>
-                    <div class="card-content">
-                        <h3>[ 01. MARCA & ESTRATEGIA ]</h3>
-                    </div>
+            <!-- === ELEMENTOS DEL PORTFOLIO 3D MERGEADOS AQUÍ === -->
+            <div id="portfolio" class="absolute inset-0 w-full h-full pointer-events-none z-[40]" style="opacity: 0;">
+                <!-- Rayos de luz generados por JS -->
+                <svg id="portfolio-rays-svg" class="absolute inset-0 w-full h-full z-[5] pointer-events-none">
+                    <defs>
+                        <radialGradient id="ray-grad-cone" cx="30%" cy="32%" r="70%" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9" />
+                            <stop offset="10%" stop-color="#00ffff" stop-opacity="0.6" />
+                            <stop offset="50%" stop-color="#0088ff" stop-opacity="0.1" />
+                            <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+                        </radialGradient>
+                        <linearGradient id="ray-grad-hover" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#00ffff" stop-opacity="1" />
+                            <stop offset="60%" stop-color="#ffd700" stop-opacity="0.8" />
+                            <stop offset="100%" stop-color="#ffd700" stop-opacity="0" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+
+                <!-- Partículas de energía -->
+                <div id="portfolio-particles" class="absolute inset-0 w-full h-full z-[1] pointer-events-none"></div>
+
+                <!-- Origen del Ojo (Posicionado con CSS Variables) -->
+                <div id="portfolio-eye-origin">
+                    <div class="eye-glow"></div>
                 </div>
-                <div class="portfolio-card" data-index="1">
-                    <div class="card-shimmer"></div>
-                    <div class="card-content">
-                        <h3>[ 02. DESARROLLO WEB ]</h3>
-                    </div>
-                </div>
-                <div class="portfolio-card" data-index="2">
-                    <div class="card-shimmer"></div>
-                    <div class="card-content">
-                        <h3>[ 03. EXPERIENCIAS INTERACTIVAS ]</h3>
-                    </div>
-                </div>
-                <div class="portfolio-card" data-index="3">
-                    <div class="card-shimmer"></div>
-                    <div class="card-content">
-                        <h3>[ 04. MOTION & ANIMACIÓN ]</h3>
-                    </div>
-                </div>
-                <div class="portfolio-card" data-index="4">
-                    <div class="card-shimmer"></div>
-                    <div class="card-content">
-                        <h3>[ 05. TECNOLOGÍA & INNOVACIÓN ]</h3>
-                    </div>
-                </div>
-                <div class="portfolio-card" data-index="5">
-                    <div class="card-shimmer"></div>
-                    <div class="card-content">
-                        <h3>[ 06. CONTENT & CAMPAIGNS ]</h3>
+
+                <div class="portfolio-container relative w-full h-full flex items-center justify-end pointer-events-none">
+                    <!-- Cards (Derecha) - Grid Holográfico 3D -->
+                    <div id="portfolio-cards-wrapper" class="portfolio-cards-wrapper grid grid-cols-1 md:grid-cols-3 gap-6 max-w-[1250px] w-full mr-4 md:mr-12 lg:mr-24 perspective-1500" style="will-change: opacity, transform; opacity: 0; transform: translateY(40px);">
+                        
+                        <!-- CARD 1 -->
+                        <div class="portfolio-card group cursor-pointer pointer-events-auto" data-index="0">
+                            <div class="card-holographic-frame"></div>
+                            <div class="card-top-edge">
+                                <span class="edge-line"></span>
+                                <span class="edge-text"><span class="edge-dot"></span>MARCA & ESTRATEGIA</span>
+                                <span class="edge-line"></span>
+                            </div>
+                            <div class="card-image-box">
+                                <img src="assets/viking_ship_sea_1781971283131.png" class="card-thumb-img" alt="Rebranding">
+                                <div class="card-thumb-glow"></div>
+                            </div>
+                            <div class="card-text-box">
+                                <h3 class="card-title">Rebranding empresarial</h3>
+                                <p class="card-subtitle">Identidad · Posicionamiento · Estrategia</p>
+                                <div class="card-action"><span>VER CASO COMPLETO</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+                            </div>
+                        </div>
+
+                        <!-- CARD 2 -->
+                        <div class="portfolio-card group cursor-pointer pointer-events-auto mt-0 md:mt-12" data-index="1">
+                            <div class="card-holographic-frame"></div>
+                            <div class="card-top-edge">
+                                <span class="edge-line"></span>
+                                <span class="edge-text"><span class="edge-dot"></span>DESARROLLO WEB</span>
+                                <span class="edge-line"></span>
+                            </div>
+                            <div class="card-image-box">
+                                <img src="assets/tech_laptop_ui_1781971293842.png" class="card-thumb-img" alt="Desarrollo Web">
+                                <div class="card-thumb-glow"></div>
+                            </div>
+                            <div class="card-text-box">
+                                <h3 class="card-title">Plataformas a medida</h3>
+                                <p class="card-subtitle">Diseño · Desarrollo · Escalabilidad</p>
+                                <div class="card-action"><span>VER CASO COMPLETO</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+                            </div>
+                        </div>
+
+                        <!-- CARD 3 -->
+                        <div class="portfolio-card group cursor-pointer pointer-events-auto" data-index="2">
+                            <div class="card-holographic-frame"></div>
+                            <div class="card-top-edge">
+                                <span class="edge-line"></span>
+                                <span class="edge-text"><span class="edge-dot"></span>EXPERIENCIAS INTERACTIVAS</span>
+                                <span class="edge-line"></span>
+                            </div>
+                            <div class="card-image-box">
+                                <img src="assets/glowing_3d_portal_1781971313014.png" class="card-thumb-img" alt="Interactivas">
+                                <div class="card-thumb-glow"></div>
+                            </div>
+                            <div class="card-text-box">
+                                <h3 class="card-title">Experiencias inmersivas</h3>
+                                <p class="card-subtitle">Interacción · 3D · Realidad extendida</p>
+                                <div class="card-action"><span>VER CASO COMPLETO</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+                            </div>
+                        </div>
+
+                        <!-- CARD 4 -->
+                        <div class="portfolio-card group cursor-pointer pointer-events-auto" data-index="3">
+                            <div class="card-holographic-frame"></div>
+                            <div class="card-top-edge">
+                                <span class="edge-line"></span>
+                                <span class="edge-text"><span class="edge-dot"></span>MOTION & ANIMACIÓN</span>
+                                <span class="edge-line"></span>
+                            </div>
+                            <div class="card-image-box">
+                                <img src="assets/golden_horse_constellation_1781971323702.png" class="card-thumb-img" alt="Motion">
+                                <div class="card-thumb-glow"></div>
+                            </div>
+                            <div class="card-text-box">
+                                <h3 class="card-title">Narrativas en movimiento</h3>
+                                <p class="card-subtitle">Animación · Motion Graphics · Storytelling</p>
+                                <div class="card-action"><span>VER CASO COMPLETO</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+                            </div>
+                        </div>
+
+                        <!-- CARD 5 -->
+                        <div class="portfolio-card group cursor-pointer pointer-events-auto mt-0 md:mt-12" data-index="4">
+                            <div class="card-holographic-frame"></div>
+                            <div class="card-top-edge">
+                                <span class="edge-line"></span>
+                                <span class="edge-text"><span class="edge-dot"></span>TECNOLOGÍA & INNOVACIÓN</span>
+                                <span class="edge-line"></span>
+                            </div>
+                            <div class="card-image-box">
+                                <img src="assets/holographic_data_globe_1781971334406.png" class="card-thumb-img" alt="Tecnología">
+                                <div class="card-thumb-glow"></div>
+                            </div>
+                            <div class="card-text-box">
+                                <h3 class="card-title">Soluciones inteligentes</h3>
+                                <p class="card-subtitle">Automatización · IA · Integraciones</p>
+                                <div class="card-action"><span>VER CASO COMPLETO</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+                            </div>
+                        </div>
+
+                        <!-- CARD 6 -->
+                        <div class="portfolio-card group cursor-pointer pointer-events-auto" data-index="5">
+                            <div class="card-holographic-frame"></div>
+                            <div class="card-top-edge">
+                                <span class="edge-line"></span>
+                                <span class="edge-text"><span class="edge-dot"></span>CONTENT & CAMPAIGNS</span>
+                                <span class="edge-line"></span>
+                            </div>
+                            <div class="card-image-box">
+                                <img src="assets/viking_warrior_shield_1781971346707.png" class="card-thumb-img" alt="Content">
+                                <div class="card-thumb-glow"></div>
+                            </div>
+                            <div class="card-text-box">
+                                <h3 class="card-title">Campañas que impactan</h3>
+                                <p class="card-subtitle">Creatividad · Contenido · Resultados</p>
+                                <div class="card-action"><span>VER CASO COMPLETO</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+                            </div>
+                        </div>
+
                     </div>
                 </div>
             </div>
+
         </div>
-        
-        </div> <!-- Cierra Sticky -->
     </div>
 
-    <!-- IA PORTAL TRANSITION (Regla: Capa independiente, nunca fondo plano) -->
-    <div id="ia-portal-transition" class="fixed inset-0 z-[80] pointer-events-none" style="will-change: opacity; opacity: 0;">
-        <!-- Wormhole Canvas (túnel con profundidad, streaks, nunca plano) -->
-        <canvas id="wormhole-canvas" class="absolute inset-0 w-full h-full" style="will-change: transform, opacity; opacity: 0;"></canvas>
-        <!-- IA Clone Layer -->
-        <span id="ia-clone-anchor" class="neon-text-cyan font-extrabold absolute flex items-center justify-center m-0 p-0 leading-none" style="will-change: transform, opacity, text-shadow; font-size: inherit; font-family: inherit;">IA</span>
-    </div>
+
 
     <script>
         document.addEventListener("DOMContentLoaded", () => {
-
-            const canvas = document.getElementById("hero-canvas");
-            const ctx = canvas.getContext("2d", { alpha: false });
-            const bridgeImg = document.getElementById("bridge-image");
+            const heroVideo = document.getElementById("hero-video");
             const scrolldown = document.getElementById("scrolldown-indicator");
             const nav = document.getElementById("main-nav");
             const postHeroUI = document.getElementById("post-hero-ui");
             const loader = document.getElementById("loader");
-            const loaderText = document.getElementById("loader-text");
+            const bridgeImg = document.getElementById("bridge-image");
+            const energyLayer = document.getElementById("energy-subject-layer");
+            
+            const heroEnd = 0.4;
+            const handoffEnd = 0.6;
+            const postHeroStart = 0.7;
 
-            let frames = [];
-            let targetScroll = 0, currentScroll = 0;
-            let currentFrameIndex = 0;
+            let currentScroll = 0;
+            let targetScroll = 0;
+            let smoothedTime = 0;
+            let lastSeekTime = -1;
             let currentPhase = "INIT";
-            const heroEnd = 0.75, handoffEnd = 0.85, postHeroStart = 0.85;
-
-            async function extractVideoFrames() {
-                return new Promise(async (resolve) => {
-                    try {
-                        loaderText.innerText = `Descargando Buffer...`;
-                        const res = await fetch("https://raw.githubusercontent.com/mgecelewicz/vikingialatam/main/FINAL%20final.mp4?v=20260611-3");
-                        const blob = await res.blob();
-                        const vidUrl = URL.createObjectURL(blob);
-
-                        const tempVid = document.createElement('video');
-                        tempVid.muted = true; tempVid.playsInline = true; tempVid.crossOrigin = 'anonymous';
-                        tempVid.src = vidUrl;
-
-                        tempVid.addEventListener('loadeddata', async () => {
-                            const fps = 30;
-                            const duration = tempVid.duration || 6;
-                            const totalFrames = Math.floor(duration * fps);
-
-                            const targetHeight = Math.min(tempVid.videoHeight, 720);
-                            const scale = targetHeight / tempVid.videoHeight;
-                            canvas.width = Math.floor(tempVid.videoWidth * scale);
-                            canvas.height = Math.floor(tempVid.videoHeight * scale);
-
-                            const offCtx = Object.assign(document.createElement('canvas'), { width: canvas.width, height: canvas.height }).getContext('2d', { alpha: false });
-
-                            for (let i = 0; i < totalFrames; i++) {
-                                tempVid.currentTime = i / fps;
-                                await new Promise(r => tempVid.addEventListener('seeked', r, { once: true }));
-                                offCtx.drawImage(tempVid, 0, 0, canvas.width, canvas.height);
-                                try { frames.push(await createImageBitmap(offCtx.canvas)); }
-                                catch (e) {
-                                    const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height;
-                                    c.getContext('2d', { alpha: false }).drawImage(offCtx.canvas, 0, 0); frames.push(c);
-                                }
-                                loaderText.innerText = `Procesando... ${Math.floor((i / totalFrames) * 100)}%`;
-                            }
-                            resolve();
-                        });
-                    } catch (err) {
-                        console.error(err);
-                        resolve();
-                    }
-                });
-            }
-
-            extractVideoFrames().then(() => {
-                loader.classList.add("opacity-0"); setTimeout(() => loader.style.display = "none", 1000);
-                if (frames.length > 0) ctx.drawImage(frames[0], 0, 0, canvas.width, canvas.height);
-                updateMotor();
-            });
+            let motorStarted = false;
 
             window.addEventListener("scroll", () => {
-                const wrapper = document.getElementById("scroll-wrapper");
-                targetScroll = Math.max(0, Math.min(1, (window.scrollY - wrapper.offsetTop) / (wrapper.scrollHeight - window.innerHeight)));
+                let scrollPos = document.documentElement.scrollTop || document.body.scrollTop;
+                // Hero 1 abarca 200vh
+                targetScroll = Math.min(scrollPos / (window.innerHeight * 2), 1);
             });
 
-            const energyLayer = document.getElementById("energy-subject-layer");
-
             function updateMotor() {
-                currentScroll += (targetScroll - currentScroll) * 0.08;
-                let targetFrame = 0;
+                // Interpolación suave del scroll
+                currentScroll += (targetScroll - currentScroll) * 0.12;
+
+                const videoDuration = heroVideo.duration || 8.0;
+                let targetTime = 0;
 
                 if (currentScroll <= heroEnd) {
                     if (currentPhase !== "HERO") {
                         currentPhase = "HERO"; document.body.classList.remove('post-hero-active');
                         nav.style.opacity = 0; nav.style.pointerEvents = "none";
                         postHeroUI.style.opacity = 0; postHeroUI.style.transform = `translateY(30px)`;
-                        bridgeImg.style.opacity = 0; energyLayer.style.opacity = 0;
+                        bridgeImg.style.opacity = 0; if (energyLayer) energyLayer.style.opacity = 0;
                     }
-                    targetFrame = Math.floor((currentScroll / heroEnd) * (frames.length - 1));
+                    targetTime = (currentScroll / heroEnd) * videoDuration;
                     scrolldown.style.opacity = Math.max(0, 1 - (currentScroll / 0.1));
                 } else if (currentScroll <= handoffEnd) {
                     if (currentPhase !== "HANDOFF") { currentPhase = "HANDOFF"; document.body.classList.remove('post-hero-active'); scrolldown.style.opacity = 0; }
-                    targetFrame = frames.length - 1;
+                    targetTime = videoDuration;
                     const blend = (currentScroll - heroEnd) / (handoffEnd - heroEnd);
                     bridgeImg.style.opacity = blend;
-                    energyLayer.style.opacity = blend;
+                    if (energyLayer) energyLayer.style.opacity = blend;
                 } else {
-                    if (currentPhase !== "POST_HERO") { currentPhase = "POST_HERO"; bridgeImg.style.opacity = 1; energyLayer.style.opacity = 1; document.body.classList.add('post-hero-active'); }
-                    targetFrame = frames.length - 1;
+                    if (currentPhase !== "POST_HERO") { currentPhase = "POST_HERO"; bridgeImg.style.opacity = 1; if (energyLayer) energyLayer.style.opacity = 1; document.body.classList.add('post-hero-active'); }
+                    targetTime = videoDuration;
                     let uiProgress = Math.max(0, Math.min(1, ((currentScroll - postHeroStart) / (1 - postHeroStart)) * 2));
-                    nav.style.opacity = uiProgress; nav.style.pointerEvents = uiProgress > 0.5 ? "auto" : "none";
-                    postHeroUI.style.opacity = uiProgress; postHeroUI.style.transform = `translateY(${(1 - uiProgress) * 30}px)`;
+                    
+                    const portUiOpRaw = getComputedStyle(document.documentElement).getPropertyValue('--port-ui-opacity');
+                    const portUiOp = portUiOpRaw ? parseFloat(portUiOpRaw) : 1;
+                    const finalUiOp = Math.min(uiProgress, portUiOp);
+
+                    nav.style.opacity = finalUiOp;
+                    nav.style.pointerEvents = finalUiOp > 0.5 ? "auto" : "none";
+                    nav.style.transform = `translateY(var(--nav-offset-y, 0px))`;
+                    postHeroUI.style.opacity = finalUiOp;
+                    postHeroUI.style.transform = `scale(var(--hero-ui-scale, 1)) translateY(calc(${(1 - finalUiOp) * 30}px + var(--hero-ui-offset-y, 0px)))`;
                 }
 
-                currentFrameIndex += (targetFrame - currentFrameIndex) * 0.2;
-                let drawIndex = Math.max(0, Math.min(frames.length - 1, Math.floor(currentFrameIndex)));
-                if (frames.length > 0) ctx.drawImage(frames[drawIndex], 0, 0, canvas.width, canvas.height);
+                // Interpolación suave del tiempo del video
+                smoothedTime += (targetTime - smoothedTime) * 0.18;
+                const seekTime = Math.round(smoothedTime * 24) / 24;
+                if (seekTime !== lastSeekTime) {
+                    heroVideo.currentTime = seekTime;
+                    lastSeekTime = seekTime;
+                }
 
                 requestAnimationFrame(updateMotor);
             }
+
+            function startMotor() {
+                if (motorStarted) return;
+                motorStarted = true;
+                loader.classList.add("opacity-0");
+                setTimeout(() => loader.style.display = "none", 800);
+                window.hero1Loaded = true;
+                requestAnimationFrame(updateMotor);
+            }
+
+            // Arranque del motor cuando el video esté listo
+            heroVideo.addEventListener('loadedmetadata', startMotor);
+            if (heroVideo.readyState >= 1) startMotor();
 
             const darkLayer = document.getElementById('dark-layer');
             const glowLayerEyes = document.getElementById('glow-layer-eyes');
@@ -530,6 +567,38 @@
             const HOLE_RADIUS = 90;
             let currentRadius = 0;
             let targetRadius = 0;
+
+            // --- CÁLCULO DINÁMICO DE OJOS (Resuelve desalineación en 16:10 / Laptops) ---
+            function syncEyePositions() {
+                const rootStyles = document.documentElement.style;
+                // Coordenadas exactas de los píxeles más brillantes de las pupilas (1920x1080)
+                const baseL = {x: 920 / 1920, y: 318 / 1080}; // Ojo izquierdo ajustado
+                const baseR = {x: 1052 / 1920, y: 318 / 1080}; // Ojo derecho ajustado
+                
+                // Lógica exacta de object-cover
+                const scale = Math.max(window.innerWidth / 1920, window.innerHeight / 1080);
+                const vWidth = 1920 * scale;
+                const vHeight = 1080 * scale;
+                
+                // Lógica exacta de object-position: 50% 10%
+                const offsetX = -(vWidth - window.innerWidth) / 2;
+                const excessHeight = Math.max(0, vHeight - window.innerHeight);
+                const offsetY = -(excessHeight * 0.10);
+                
+                // Coordenadas reales en la pantalla del usuario
+                const screenLx = (baseL.x * vWidth) + offsetX;
+                const screenLy = (baseL.y * vHeight) + offsetY;
+                const screenRx = (baseR.x * vWidth) + offsetX;
+                const screenRy = (baseR.y * vHeight) + offsetY;
+                
+                // Actualizar CSS Variables
+                rootStyles.setProperty('--eye-lx', `${(screenLx / window.innerWidth) * 100}%`);
+                rootStyles.setProperty('--eye-ly', `${(screenLy / window.innerHeight) * 100}%`);
+                rootStyles.setProperty('--eye-rx', `${(screenRx / window.innerWidth) * 100}%`);
+                rootStyles.setProperty('--eye-ry', `${(screenRy / window.innerHeight) * 100}%`);
+            }
+            window.addEventListener('resize', syncEyePositions);
+            syncEyePositions();
 
             eHotspot.addEventListener('mousemove', (e) => {
                 if (!document.body.classList.contains('post-hero-active')) return;
@@ -607,8 +676,41 @@
             revealLoop();
         });
     </script>
-    <!-- PORTFOLIO SECTION LOGIC -->
-    <script src="portfolio-section.js" defer></script>
-</body>
+    <!-- Portfolio 3D Cards Engine -->
+    <script src="portfolio-section.js?v=final30" defer></script>
 
+    <!-- Modal de Proyecto -->
+    <div id="project-modal" class="fixed inset-0 z-[100] flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-500">
+        <!-- Overlay -->
+        <div id="modal-overlay" class="absolute inset-0 bg-black/80 backdrop-blur-md"></div>
+        
+        <!-- Contenedor Modal -->
+        <div class="relative w-[90%] max-w-4xl bg-[#0a0f18]/90 border border-viking-cyan/30 rounded-xl overflow-hidden shadow-[0_0_50px_rgba(0,191,255,0.2)] transform scale-95 transition-transform duration-500" id="modal-content-box">
+            <!-- Botón Cerrar -->
+            <button id="modal-close-btn" class="absolute top-4 right-4 text-white hover:text-viking-cyan z-10 transition-colors bg-black/50 p-2 rounded-full backdrop-blur-sm border border-white/10">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 h-full">
+                <!-- Imagen/Media -->
+                <div class="relative h-64 md:h-auto overflow-hidden bg-black">
+                    <img id="modal-img" src="" alt="Project Preview" class="absolute inset-0 w-full h-full object-cover opacity-80" />
+                    <!-- Efecto overlay holográfico -->
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#0a0f18] to-transparent md:bg-gradient-to-r md:from-transparent md:to-[#0a0f18]"></div>
+                </div>
+                
+                <!-- Info -->
+                <div class="p-8 md:p-12 flex flex-col justify-center">
+                    <div class="inline-block px-3 py-1 bg-viking-cyan/20 border border-viking-cyan/50 text-viking-cyan text-xs tracking-widest uppercase rounded-full w-max mb-4" id="modal-category">Categoría</div>
+                    <h3 id="modal-title" class="text-3xl md:text-4xl font-bold text-white mb-4">Título del Proyecto</h3>
+                    <p id="modal-desc" class="text-gray-400 leading-relaxed mb-8">Descripción detallada del proyecto. Aquí podrás explicar de qué trata, qué tecnologías se usaron y cuál fue el resultado final para el cliente.</p>
+                    <a href="#" id="modal-link" class="inline-flex items-center gap-2 text-viking-cyan font-medium hover:text-white transition-colors w-max group">
+                        <span>Ver Proyecto Completo</span>
+                        <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
 </html>

@@ -1,148 +1,341 @@
-// portfolio-section.js — Pure Timeline Engine (Reversible, Gap-Free)
+// portfolio-section.js — Video Bridge & Portfolio Logic
 
 document.addEventListener("DOMContentLoaded", () => {
     try {
         const portfolio = document.getElementById("portfolio");
-        if (!portfolio) return;
 
-        const vikingZoomImg = document.getElementById("viking-zoom-img");
         const eyeOrigin = document.getElementById("portfolio-eye-origin");
         const cards = document.querySelectorAll(".portfolio-card");
         const cardsWrapper = document.getElementById("portfolio-cards-wrapper");
         const svgRays = document.getElementById("portfolio-rays-svg");
         const particlesContainer = document.getElementById("portfolio-particles");
-        const wormholeCanvas = document.getElementById("wormhole-canvas");
-        const iaCloneAnchor = document.getElementById("ia-clone-anchor");
-        const iaPortalAnchor = document.getElementById("ia-portal-anchor");
-        const postHeroUi = document.getElementById("post-hero-ui");
-        const btnVerPortfolio = document.getElementById("btn-ver-portfolio");
 
         const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
         const mapRange = (v, a, b, c, d) => c + (d - c) * clamp((v - a) / (b - a), 0, 1);
 
-        let currentProgress = 0;
-        let targetProgress = 0;
-        let isNearViewport = false;
-
-        const whCtx = wormholeCanvas ? wormholeCanvas.getContext("2d") : null;
-        let whW = 0, whH = 0;
-        let rootStyles;
+        // --- TRANSITION VIDEO ENGINE RESTORED ---
+        const wrapper = document.getElementById("scroll-wrapper");
+        const bridgeContainer = document.getElementById("hero2-bridge-container");
+        const nav = document.getElementById("main-nav");
+        const postHeroUI = document.getElementById("post-hero-ui");
         
-        function getVar(name, fallback) {
-            if(!rootStyles) rootStyles = getComputedStyle(document.documentElement);
-            const val = rootStyles.getPropertyValue(name);
-            return val ? parseFloat(val) / 100 : fallback;
-        }
+        const transVideoElement = document.getElementById("hero2-transition-video");
+        let transCurrentScroll = 0;
+        let transTargetScroll = 0;
+        let transLoaded = false;
+        let transVideoDuration = 8.01;
+        let lastTransSeekTime = -1;
 
-        function resizeWormhole() {
-            if (!wormholeCanvas) return;
-            whW = window.innerWidth;
-            whH = window.innerHeight;
-            wormholeCanvas.width = whW;
-            wormholeCanvas.height = whH;
-        }
-        resizeWormhole();
-        window.addEventListener("resize", resizeWormhole);
-
-        const NUM_STREAKS = 150;
-        const streaks = [];
-        for (let i = 0; i < NUM_STREAKS; i++) {
-            const angle = Math.random() * Math.PI * 2;
-            const speed = 0.5 + Math.random() * 2.5;
-            const hue = Math.random() < 0.6 ? (180 + Math.random() * 20) : (40 + Math.random() * 15);
-            const lightness = 50 + Math.random() * 50;
-            const baseLen = 50 + Math.random() * 200;
-            streaks.push({ angle, speed, hue, lightness, baseLen, dist: Math.random() });
-        }
-
-        // Dibuja puramente las estelas. NO hay pantalla negra ni flash blanco plano.
-        function drawWormhole(intensity) {
-            if (!whCtx || intensity <= 0.001) {
-                if (wormholeCanvas) wormholeCanvas.style.opacity = 0;
-                return;
+        if (transVideoElement) {
+            transVideoElement.addEventListener('loadedmetadata', () => {
+                let d = transVideoElement.duration;
+                if (!d || d === Infinity || isNaN(d)) d = 8.01;
+                transVideoDuration = d;
+                transLoaded = true;
+                console.log("[Trans] Video cargado nativo. Dur:", transVideoDuration);
+            });
+            if (transVideoElement.readyState >= 1) {
+                let d = transVideoElement.duration;
+                if (!d || d === Infinity || isNaN(d)) d = 8.01;
+                transVideoDuration = d;
+                transLoaded = true;
             }
-            wormholeCanvas.style.opacity = 1;
+        }
 
-            const cx = whW * getVar('--viking-eye-origin-x', 0.45);
-            const cy = whH * getVar('--viking-eye-origin-y', 0.38);
-            const maxR = Math.hypot(Math.max(cx, whW - cx), Math.max(cy, whH - cy));
+        // --- PORTFOLIO ENGINE ---
+        let portCurrentProgress = 0;
+        let portTargetProgress = 0;
+        let isPortNearViewport = false;
+        
+        const rays = [];
+        cards.forEach((card, i) => {
+            const ns = "http://www.w3.org/2000/svg";
+            const polygon = document.createElementNS(ns, "polygon");
+            polygon.setAttribute("class", "portfolio-ray ray-" + i);
+            if (svgRays) svgRays.appendChild(polygon);
+            rays.push(polygon);
 
-            whCtx.clearRect(0, 0, whW, whH);
+            card.addEventListener("mouseenter", () => {
+                if (portfolio.classList.contains("portfolio-interactive")) portfolio.classList.add("hover-card-" + i);
+            });
+            card.addEventListener("mouseleave", () => {
+                portfolio.classList.remove("hover-card-" + i);
+            });
+        });
 
-            const now = performance.now() * 0.001;
-            whCtx.save();
-            whCtx.translate(cx, cy);
-            whCtx.globalCompositeOperation = "screen";
+        function updateVectors() {
+            if (!eyeOrigin || cards.length === 0 || !portfolio) return;
+            const stickyContainer = document.querySelector("#scroll-wrapper .sticky");
+            if (!stickyContainer) return;
+            const stickyRect = stickyContainer.getBoundingClientRect();
+            const eyeRect = eyeOrigin.getBoundingClientRect();
+            const x1 = eyeRect.left - stickyRect.left + eyeRect.width / 2;
+            const y1 = eyeRect.top - stickyRect.top + eyeRect.height / 2;
 
-            for (let i = 0; i < NUM_STREAKS; i++) {
-                const s = streaks[i];
-                const phase = (s.dist + now * s.speed * 0.4) % 1;
-                const r0 = phase * maxR * 0.15;
-                const r1 = r0 + s.baseLen * intensity * (0.5 + phase * 0.5);
+            cards.forEach((card, i) => {
+                const cardRect = card.getBoundingClientRect();
+                const pad = 15; // Un poco de padding para que la luz envuelva la tarjeta
+                const cL = cardRect.left - stickyRect.left - pad;
+                const cR = cardRect.right - stickyRect.left + pad;
+                const cT = cardRect.top - stickyRect.top - pad;
+                const cB = cardRect.bottom - stickyRect.top + pad;
                 
-                const alpha = intensity * (1 - phase) * 0.8;
-
-                if (alpha < 0.01) continue;
-
-                const x0 = Math.cos(s.angle) * r0;
-                const y0 = Math.sin(s.angle) * r0;
-                const x1 = Math.cos(s.angle) * r1;
-                const y1 = Math.sin(s.angle) * r1;
-
-                const grad = whCtx.createLinearGradient(x0, y0, x1, y1);
-                grad.addColorStop(0, `hsla(${s.hue}, 90%, ${s.lightness}%, 0)`);
-                grad.addColorStop(0.3, `hsla(${s.hue}, 100%, ${s.lightness}%, ${alpha})`);
-                grad.addColorStop(1, `hsla(${s.hue}, 90%, ${s.lightness}%, 0)`);
-
-                whCtx.strokeStyle = grad;
-                whCtx.lineWidth = 1 + intensity * 3;
-                whCtx.beginPath();
-                whCtx.moveTo(x0, y0);
-                whCtx.lineTo(x1, y1);
-                whCtx.stroke();
-            }
-
-            whCtx.restore();
-        }
-
-        function syncIaClone() {
-            if (!iaPortalAnchor || !iaCloneAnchor) return;
-            const rect = iaPortalAnchor.getBoundingClientRect();
-            iaCloneAnchor.style.left = rect.left + "px";
-            iaCloneAnchor.style.top = rect.top + "px";
-            iaCloneAnchor.style.width = rect.width + "px";
-            iaCloneAnchor.style.height = rect.height + "px";
-            const comp = window.getComputedStyle(iaPortalAnchor);
-            iaCloneAnchor.style.fontSize = comp.fontSize;
-            iaCloneAnchor.style.lineHeight = comp.lineHeight;
-        }
-
-        function cinematicScrollTo(targetY, duration) {
-            const startY = window.scrollY;
-            const distance = targetY - startY;
-            let startTime = null;
-            function anim(ts) {
-                if (!startTime) startTime = ts;
-                const elapsed = ts - startTime;
-                const p = Math.min(elapsed / duration, 1);
-                const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-                window.scrollTo(0, startY + distance * ease);
-                if (elapsed < duration) requestAnimationFrame(anim);
-            }
-            requestAnimationFrame(anim);
-        }
-
-        if (btnVerPortfolio) {
-            btnVerPortfolio.addEventListener("click", (e) => {
-                e.preventDefault();
-                const portRect = portfolio.getBoundingClientRect();
-                const wHeight = window.innerHeight;
-                const totalScrollArea = portfolio.scrollHeight - wHeight;
-                const targetY = window.scrollY + portRect.top - (wHeight - 0.8 * (wHeight + totalScrollArea));
-                cinematicScrollTo(targetY, 2500);
+                if (rays[i]) {
+                    // Crea un cono (frustum) de luz desde el ojo hacia las 4 esquinas de la tarjeta
+                    rays[i].setAttribute("points", `${x1},${y1} ${cL},${cT} ${cR},${cT} ${cR},${cB} ${cL},${cB}`);
+                }
             });
         }
 
+        window.addEventListener("scroll", () => {
+            const wHeight = window.innerHeight;
+
+            if (wrapper) {
+                const wrapperRect = wrapper.getBoundingClientRect();
+                const scrollIntoWrapper = -wrapperRect.top;
+                
+                // Hero 1 (200vh) | PAUSE (50vh) | Acomodación Fade (50vh) | Video Zoom (200vh) | Portfolio (150vh)
+                const heroEndOffset = 2.0 * wHeight;
+                const pauseScrollArea = 0.5 * wHeight;
+                const fadeScrollArea = 0.5 * wHeight;
+                const transScrollArea = 2.0 * wHeight; 
+                // La altura de scrolleo disponible final es (7.5vh - 1vh viewport) - 5vh = 1.5vh
+                const portScrollArea = 1.5 * wHeight; 
+                // Suma total = 7.5vh
+                
+                const startVideoOffset = heroEndOffset + pauseScrollArea;
+                const endVideoOffset = startVideoOffset + fadeScrollArea + transScrollArea;
+
+                // 1. Fase de Pausa Estática
+                if (scrollIntoWrapper >= heroEndOffset && scrollIntoWrapper < startVideoOffset) {
+                    transTargetScroll = 0; portTargetProgress = 0;
+                    if (bridgeContainer) bridgeContainer.style.opacity = 0;
+                    document.documentElement.style.setProperty('--crossfade-opacity', 0);
+                    if (nav) nav.classList.remove("crossfade-active");
+                    if (postHeroUI) postHeroUI.classList.remove("crossfade-active");
+                    const bridgeImg = document.getElementById("bridge-image");
+                    const energyLayer = document.getElementById("energy-subject-layer");
+                    if (bridgeImg) bridgeImg.style.opacity = 1;
+                    if (energyLayer) energyLayer.style.opacity = 1;
+                    isPortNearViewport = false;
+                }
+                // 2. Fase de Transición y Video Zoom
+                else if (scrollIntoWrapper >= startVideoOffset && scrollIntoWrapper < endVideoOffset) {
+                    const totalProgress = (scrollIntoWrapper - startVideoOffset) / (fadeScrollArea + transScrollArea);
+                    transTargetScroll = clamp(totalProgress, 0, 1);
+                    portTargetProgress = 0;
+                    isPortNearViewport = false;
+                    
+                    const crossfadeProgress = Math.min(1, totalProgress * 5);
+                    if (bridgeContainer) bridgeContainer.style.opacity = crossfadeProgress;
+                    const bridgeImg = document.getElementById("bridge-image");
+                    if (bridgeImg) bridgeImg.style.opacity = 1 - crossfadeProgress;
+                    
+                    let endFadeProgress = 0;
+                    if (totalProgress > 0.9) endFadeProgress = (totalProgress - 0.9) * 10;
+                    document.documentElement.style.setProperty('--crossfade-opacity', endFadeProgress);
+                    if (nav) nav.classList.toggle("crossfade-active", endFadeProgress === 0);
+                    if (postHeroUI) postHeroUI.classList.toggle("crossfade-active", endFadeProgress === 0);
+                    const energyLayer = document.getElementById("energy-subject-layer");
+                    if (energyLayer) energyLayer.style.opacity = 1 - endFadeProgress;
+                } 
+                // 3. Fase Portfolio (Video pausado al final, pantallas 3D entran)
+                else if (scrollIntoWrapper >= endVideoOffset) {
+                    transTargetScroll = 1; // Video anclado al final
+                    isPortNearViewport = true; // Activa animaciones de portfolio
+                    
+                    if (bridgeContainer) bridgeContainer.style.opacity = 1;
+                    document.documentElement.style.setProperty('--crossfade-opacity', 1);
+                    if (nav) nav.classList.remove("crossfade-active");
+                    if (postHeroUI) postHeroUI.classList.remove("crossfade-active");
+                    const bridgeImg = document.getElementById("bridge-image");
+                    const energyLayer = document.getElementById("energy-subject-layer");
+                    if (bridgeImg) bridgeImg.style.opacity = 0;
+                    if (energyLayer) energyLayer.style.opacity = 0;
+                    
+                    const portScroll = scrollIntoWrapper - endVideoOffset;
+                    portTargetProgress = clamp(portScroll / portScrollArea, 0, 1);
+                } 
+                // 0. Fase Hero 1
+                else {
+                    transTargetScroll = 0; portTargetProgress = 0; isPortNearViewport = false;
+                    if (bridgeContainer) bridgeContainer.style.opacity = 0;
+                    if (nav) nav.classList.remove("crossfade-active");
+                    if (postHeroUI) postHeroUI.classList.remove("crossfade-active");
+                }
+            }
+        });
+
+        window.addEventListener("resize", () => {
+            if (isPortNearViewport) updateVectors();
+            syncHeroUIText();
+        });
+
+        function syncHeroUIText() {
+            const title = document.getElementById('hero-sync-title');
+            const subtitle = document.getElementById('hero-sync-subtitle');
+            const btn = document.getElementById('btn-ver-portfolio');
+            
+            // Calculamos el mismo scale que hace object-cover para 1920x1080
+            const scale = Math.max(window.innerWidth / 1920, window.innerHeight / 1080);
+            
+            // Calculamos el desplazamiento vertical causado por object-position: 50% 10%
+            // El video dibujado tiene un height de (1080 * scale). El exceso es ese height menos el viewport.
+            // 50% 50% recorta la mitad del exceso arriba y la mitad abajo.
+            // 50% 10% recorta solo el 10% del exceso arriba.
+            // Por lo tanto, todo el contenido del video baja un (50% - 10%) = 40% del exceso.
+            const excessHeight = Math.max(0, (1080 * scale) - window.innerHeight);
+            const shiftDown = excessHeight * 0.4;
+            
+            // Escalamos los textos para que coincidan EXACTO con el texto horneado en el video de 1920x1080
+            if (title) {
+                title.style.fontSize = (88 * scale) + 'px';
+                title.style.marginBottom = (24 * scale) + 'px';
+                // Aplicamos el shiftDown para que el texto baje junto con el video
+                title.style.marginTop = shiftDown + 'px';
+            }
+            if (subtitle) {
+                subtitle.style.fontSize = (14 * scale) + 'px';
+            }
+            if (btn) {
+                btn.style.fontSize = (10 * scale) + 'px';
+                btn.style.marginTop = (40 * scale) + 'px';
+                btn.style.padding = `${12 * scale}px ${32 * scale}px`;
+                const svg = btn.querySelector('svg');
+                if (svg) {
+                    svg.style.width = (16 * scale) + 'px';
+                    svg.style.height = (16 * scale) + 'px';
+                }
+            }
+        }
+        
+        // Ejecutar inmediatamente
+        syncHeroUIText();
+
+        function applyTransTimeline(p) {
+            if (!transLoaded || !transVideoElement) return;
+            
+            let targetTime = p * transVideoDuration;
+            targetTime = Math.max(0, Math.min(transVideoDuration - 0.05, targetTime));
+            
+            transCurrentScroll += (p - transCurrentScroll) * 0.18;
+            let smoothedTargetTime = transCurrentScroll * transVideoDuration;
+            smoothedTargetTime = Math.max(0, Math.min(transVideoDuration - 0.05, smoothedTargetTime));
+            
+            const seekTime = Math.round(smoothedTargetTime * 24) / 24;
+            
+            if (seekTime !== lastTransSeekTime) {
+                transVideoElement.currentTime = seekTime;
+                lastTransSeekTime = seekTime;
+            }
+        }
+
+
+        function applyPortTimeline(p) {
+            // El portfolio inicia con el vikingo 3/4 ya estable porque el video conectó ahí.
+            // Solo animamos la ignición del ojo y la entrada elegante de las cards.
+            
+            // Hacemos aparecer el portfolio completo (con sus partículas) de golpe o con un pequeño fade.
+            if (portfolio) {
+                portfolio.style.opacity = clamp(p * 5, 0, 1);
+            }
+
+            // Fade out the hero UI (VikingIA LATAM text)
+            const uiOp = mapRange(p, 0.0, 0.20, 1, 0);
+            document.documentElement.style.setProperty("--port-ui-opacity", uiOp);
+
+            const eyeOp = mapRange(p, 0.0, 0.30, 0, 1);
+            const eyeScale = mapRange(p, 0.0, 0.30, 0, 1.5);
+            const vikingGlow = mapRange(p, 0.0, 0.30, 0, 1);
+            portfolio.style.setProperty("--eye-opacity", eyeOp);
+            portfolio.style.setProperty("--eye-scale", eyeScale);
+            portfolio.style.setProperty("--viking-glow", vikingGlow);
+
+            const cardsOp = mapRange(p, 0.20, 0.60, 0, 1);
+            const cardsY = mapRange(p, 0.20, 0.60, 100, 0);
+            const raysOff = mapRange(p, 0.30, 0.70, 2000, 0);
+
+            if (cardsWrapper) {
+                cardsWrapper.style.opacity = clamp(cardsOp, 0, 1);
+                // Mantenemos la rotación 3D fuerte mientras animamos la entrada vertical
+                cardsWrapper.style.transform = "translateY(" + cardsY + "px) rotateY(-38deg) rotateX(12deg)";
+                cardsWrapper.style.pointerEvents = cardsOp > 0.5 ? "auto" : "none";
+            }
+
+            portfolio.style.setProperty("--rays-offset", raysOff);
+
+            if (p >= 0.70) {
+                if (!portfolio.classList.contains("portfolio-interactive")) portfolio.classList.add("portfolio-interactive");
+            } else {
+                if (portfolio.classList.contains("portfolio-interactive")) portfolio.classList.remove("portfolio-interactive");
+            }
+        }
+
+        // --- BOTÓN VER PORTFOLIO (Auto-Scroll Cinemático) ---
+        const btnVerPortfolio = document.getElementById("btn-ver-portfolio");
+        if (btnVerPortfolio) {
+            btnVerPortfolio.addEventListener("click", (e) => {
+                e.preventDefault();
+                if (!wrapper) return;
+                
+                // CRÍTICO: Quitar el smooth scroll nativo de Tailwind para que no congele el JS
+                document.documentElement.classList.remove('scroll-smooth');
+                
+                const wHeight = window.innerHeight;
+                const heroEndOffset = 3 * wHeight;
+                const pauseScrollArea = 0.5 * wHeight;
+                const fadeScrollArea = 0.5 * wHeight;
+                const transScrollArea = 2.5 * wHeight;
+                
+                const startVideoOffset = heroEndOffset + pauseScrollArea;
+                const targetScrollY = wrapper.offsetTop + startVideoOffset + fadeScrollArea + transScrollArea; 
+                
+                const startY = window.scrollY;
+                const distance = (targetScrollY + 50) - startY;
+                const duration = 2500; // 2.5 segundos (balance perfecto)
+                const startTime = performance.now();
+
+                function scrollAnimation(currentTime) {
+                    const timeElapsed = currentTime - startTime;
+                    const progress = Math.min(timeElapsed / duration, 1);
+
+                    // Easing Quad In/Out
+                    const ease = progress < 0.5 
+                        ? 2 * progress * progress 
+                        : -1 + (4 - 2 * progress) * progress;
+
+                    window.scrollTo(0, startY + distance * ease);
+
+                    if (timeElapsed < duration) {
+                        requestAnimationFrame(scrollAnimation);
+                    } else {
+                        document.documentElement.classList.add('scroll-smooth');
+                    }
+                }
+                requestAnimationFrame(scrollAnimation);
+            });
+        }
+
+        function globalMotor() {
+            if (wrapper) {
+                transCurrentScroll += (transTargetScroll - transCurrentScroll) * 0.08;
+                applyTransTimeline(transCurrentScroll);
+                
+                if (isPortNearViewport || portCurrentProgress > 0.001) {
+                    portCurrentProgress += (portTargetProgress - portCurrentProgress) * 0.1;
+                    applyPortTimeline(portCurrentProgress);
+                }
+            }
+
+            requestAnimationFrame(globalMotor);
+        }
+
+        setTimeout(() => {
+            updateVectors();
+            window.dispatchEvent(new Event("scroll"));
+        }, 150);
+
+        // Agregamos partículas
         if (particlesContainer) {
             for (let i = 0; i < 40; i++) {
                 const p = document.createElement("div");
@@ -155,146 +348,63 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
-        const rays = [];
-        cards.forEach((card, i) => {
-            const ns = "http://www.w3.org/2000/svg";
-            const line = document.createElementNS(ns, "line");
-            line.setAttribute("class", "portfolio-ray ray-" + i);
-            if (svgRays) svgRays.appendChild(line);
-            rays.push(line);
-
-            card.addEventListener("mouseenter", () => {
-                if (portfolio.classList.contains("portfolio-interactive")) portfolio.classList.add("hover-card-" + i);
-            });
-            card.addEventListener("mouseleave", () => {
-                portfolio.classList.remove("hover-card-" + i);
-            });
-        });
-
-        function updateVectors() {
-            if (!eyeOrigin || cards.length === 0 || !portfolio) return;
-            const stickyContainer = portfolio.querySelector(".sticky");
-            if (!stickyContainer) return;
-            const stickyRect = stickyContainer.getBoundingClientRect();
-            const eyeRect = eyeOrigin.getBoundingClientRect();
-            const x1 = eyeRect.left - stickyRect.left + eyeRect.width / 2;
-            const y1 = eyeRect.top - stickyRect.top + eyeRect.height / 2;
-
-            cards.forEach((card, i) => {
-                const cardRect = card.getBoundingClientRect();
-                const x2 = cardRect.right - stickyRect.left;
-                const y2 = cardRect.top - stickyRect.top + cardRect.height / 2;
-                if (rays[i]) {
-                    rays[i].setAttribute("x1", x1);
-                    rays[i].setAttribute("y1", y1);
-                    rays[i].setAttribute("x2", x2);
-                    rays[i].setAttribute("y2", y2);
+        // --- MODAL ENGINE ---
+        const modal = document.getElementById("project-modal");
+        const modalOverlay = document.getElementById("modal-overlay");
+        const modalCloseBtn = document.getElementById("modal-close-btn");
+        const modalContentBox = document.getElementById("modal-content-box");
+        
+        const modalImg = document.getElementById("modal-img");
+        const modalTitle = document.getElementById("modal-title");
+        const modalDesc = document.getElementById("modal-desc");
+        const modalCategory = document.getElementById("modal-category");
+        
+        function openModal(card) {
+            if (!modal) return;
+            // Extraer datos de la tarjeta
+            const title = card.querySelector("h3") ? card.querySelector("h3").innerText : "Proyecto VikingIA";
+            const desc = card.querySelector("p") ? card.querySelector("p").innerText : "Detalles del proyecto...";
+            const category = title.toLowerCase().includes("web") ? "Desarrollo Web" : title.toLowerCase().includes("video") ? "Producción Audiovisual" : "Inteligencia Artificial";
+            
+            // Buscar la imagen de fondo (hologram)
+            const holo = card.querySelector(".card-hologram");
+            if (holo) {
+                const bgImage = getComputedStyle(holo).backgroundImage;
+                const urlMatch = bgImage.match(/url\(['"]?(.*?)['"]?\)/i);
+                if (urlMatch && urlMatch[1]) {
+                    modalImg.src = urlMatch[1];
+                }
+            }
+            
+            modalTitle.innerText = title;
+            modalDesc.innerText = desc + " Aquí se detallarán todas las especificaciones, tecnologías usadas y resultados para el cliente. Es 100% dinámico.";
+            modalCategory.innerText = category;
+            
+            // Mostrar modal
+            modal.classList.remove("opacity-0", "pointer-events-none");
+            modalContentBox.classList.remove("scale-95");
+            modalContentBox.classList.add("scale-100");
+        }
+        
+        function closeModal() {
+            if (!modal) return;
+            modal.classList.add("opacity-0", "pointer-events-none");
+            modalContentBox.classList.remove("scale-100");
+            modalContentBox.classList.add("scale-95");
+        }
+        
+        if (modalOverlay) modalOverlay.addEventListener("click", closeModal);
+        if (modalCloseBtn) modalCloseBtn.addEventListener("click", closeModal);
+        
+        cards.forEach(card => {
+            card.addEventListener("click", () => {
+                if (portfolio.classList.contains("portfolio-interactive")) {
+                    openModal(card);
                 }
             });
-            rootStyles = getComputedStyle(document.documentElement);
-        }
-
-        window.addEventListener("scroll", () => {
-            const portRect = portfolio.getBoundingClientRect();
-            const wHeight = window.innerHeight;
-            isNearViewport = portRect.top < wHeight * 1.5 && portRect.bottom > -wHeight * 0.5;
-
-            if (isNearViewport) {
-                const totalScrollArea = portfolio.scrollHeight - wHeight;
-                const combinedRaw = (wHeight - portRect.top) / (wHeight + totalScrollArea);
-                targetProgress = clamp(combinedRaw, 0, 1);
-            }
         });
 
-        window.addEventListener("resize", () => {
-            resizeWormhole();
-            if (isNearViewport) updateVectors();
-        });
-
-        function applyTimeline(p) {
-            // LAYER 1: UI Post-Hero 
-            const postHeroOpacity = mapRange(p, 0.02, 0.12, 1, 0);
-            if (postHeroUi) {
-                postHeroUi.style.setProperty("visibility", postHeroOpacity > 0.01 ? "visible" : "hidden", "important");
-                postHeroUi.style.opacity = postHeroOpacity;
-            }
-
-            // LAYER 2: IA CLONE ZOOM IN
-            if (p < 0.08) syncIaClone();
-            const iaScale = mapRange(p, 0.05, 0.30, 1, 300);
-            // La letra se vuelve invisible suavemente para no estorbar
-            const iaOpacity = mapRange(p, 0.15, 0.25, 1, 0);
-
-            if (iaCloneAnchor) {
-                iaCloneAnchor.style.transform = "scale(" + iaScale + ")";
-                iaCloneAnchor.style.opacity = clamp(iaOpacity, 0, 1);
-            }
-
-            // LAYER 3: WORMHOLE STREAKS
-            // Se intensifican mientras pasamos por la letra y se solapan con el vikingo
-            const whIntensity = p < 0.40 
-                ? mapRange(p, 0.10, 0.25, 0, 1) 
-                : mapRange(p, 0.40, 0.55, 1, 0);
-
-            drawWormhole(clamp(whIntensity, 0, 1));
-
-            // LAYER 4: VIKING ZOOM OUT
-            // Aparece superponiéndose al túnel. Brightness arranca en 0 (negro pupila) para matar la saturación extrema.
-            const vScale = mapRange(p, 0.30, 0.70, 25, 1);
-            const vOpacity = mapRange(p, 0.30, 0.45, 0, 1);
-            const vBlur = mapRange(p, 0.30, 0.60, 20, 0);
-            const vBrightness = mapRange(p, 0.30, 0.50, 0, 1);
-
-            if (vikingZoomImg) {
-                vikingZoomImg.style.transform = "scale(" + vScale + ")";
-                vikingZoomImg.style.opacity = clamp(vOpacity, 0, 1);
-                vikingZoomImg.style.filter = "blur(" + vBlur + "px) brightness(" + vBrightness + ")";
-            }
-
-            // LAYER 5: EYE IGNITION
-            const eyeOp = mapRange(p, 0.60, 0.80, 0, 1);
-            const eyeScale = mapRange(p, 0.60, 0.80, 0, 1.5);
-            const vikingGlow = mapRange(p, 0.60, 0.80, 0, 1);
-            portfolio.style.setProperty("--eye-opacity", eyeOp);
-            portfolio.style.setProperty("--eye-scale", eyeScale);
-            portfolio.style.setProperty("--viking-glow", vikingGlow);
-
-            // LAYER 6: CARDS
-            const cardsOp = mapRange(p, 0.70, 0.95, 0, 1);
-            const cardsY = mapRange(p, 0.70, 0.95, 40, 0);
-            const raysOff = mapRange(p, 0.75, 0.95, 2000, 0);
-
-            if (cardsWrapper) {
-                cardsWrapper.style.opacity = clamp(cardsOp, 0, 1);
-                cardsWrapper.style.transform = "translateY(" + cardsY + "px)";
-                cardsWrapper.style.pointerEvents = cardsOp > 0.5 ? "auto" : "none";
-            }
-
-            portfolio.style.setProperty("--viking-opacity", clamp(vOpacity, 0, 1));
-            portfolio.style.setProperty("--rays-offset", raysOff);
-
-            if (p >= 0.95) {
-                if (!portfolio.classList.contains("portfolio-interactive")) portfolio.classList.add("portfolio-interactive");
-            } else {
-                if (portfolio.classList.contains("portfolio-interactive")) portfolio.classList.remove("portfolio-interactive");
-            }
-        }
-
-        function portfolioMotor() {
-            if (isNearViewport) {
-                currentProgress += (targetProgress - currentProgress) * 0.08;
-                applyTimeline(currentProgress);
-            }
-            requestAnimationFrame(portfolioMotor);
-        }
-
-        setTimeout(() => {
-            syncIaClone();
-            updateVectors();
-            window.dispatchEvent(new Event("scroll"));
-        }, 150);
-
-        requestAnimationFrame(portfolioMotor);
+        requestAnimationFrame(globalMotor);
 
     } catch (err) {
         console.error("Portfolio Engine Exception:", err);

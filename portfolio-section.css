@@ -1,32 +1,41 @@
 /* portfolio-section.css — Pure Timeline Driven */
 
-:root {
-    /* Mapeos de origen requeridos */
-    --ia-portal-origin-x: 75%;
-    --ia-portal-origin-y: 60%;
-    --viking-eye-origin-x: 45%;
-    --viking-eye-origin-y: 38%;
-}
-
 #portfolio {
-    /* Calibración base de fallback para los vectores de las cards (origen en layout derecho) */
-    --eye-origin-x: 55%;
-    --eye-origin-y: 35%;
+    /* Calibración base para los vectores de las cards (frame final de TRANS_scrub.mp4) */
+    --eye-origin-x: 30%;
+    --eye-origin-y: 32%;
 
     /* Variables del Motor LERP de Scroll (estado inicial) */
-    --viking-opacity: 0;
+    --viking-opacity: 1;
+    /* Ahora el vikingo arranca visible ya que el video lo deposita */
     --viking-glow: 0;
     --eye-opacity: 0;
     --eye-scale: 0;
     --rays-offset: 2000;
+
+    /* Variables de calibración de UI HTML (reseteadas a posición original) */
+    --hero-ui-scale: 1.0;
+    --hero-ui-offset-y: 0px;
+    --nav-offset-y: 0px;
+}
+
+/* Override classes para ocultar UI HTML duplicada mediante Crossfade Progresivo */
+.crossfade-active {
+    opacity: var(--crossfade-opacity, 1) !important;
+    pointer-events: none !important;
+}
+
+/* Aplicación del encuadre al video puente */
+#ia-hero2-transition-canvas {
+    transform-origin: center center;
+    /* Si está muy grande, probá achicarlo: scale(0.99) o scale(0.98) */
+    transform: scale(0.98) translate(0px, 0px);
 }
 
 /* Vikingo 3/4: máscara de fade lateral */
 #viking-zoom-img {
     -webkit-mask-image: linear-gradient(to right, black 60%, transparent 100%);
     mask-image: linear-gradient(to right, black 60%, transparent 100%);
-    /* El origen se configura por JS pero establecemos un fallback */
-    transform-origin: var(--eye-zoom-origin-x, var(--viking-eye-origin-x)) var(--eye-zoom-origin-y, var(--viking-eye-origin-y));
 }
 
 /* Punto de origen del ojo físico para los rayos svg */
@@ -51,113 +60,228 @@
     box-shadow: 0 0 10px rgba(0, 255, 255, 0.8), 0 0 25px rgba(0, 255, 255, 0.4);
 }
 
-/* ========= PORTAL TRANSITION ========= */
-#ia-portal-transition {
-    background: transparent !important;
-}
-
-/* Wormhole canvas: nunca fondo plano */
-#wormhole-canvas {
-    background: transparent;
-}
-
-/* IA Clone anchor: utiliza variables CSS para apuntar al hueco transparente */
-#ia-clone-anchor {
-    white-space: nowrap;
-    transform-origin: var(--ia-portal-origin-x) var(--ia-portal-origin-y);
-}
-
 /* ========= RAYOS SVG ========= */
-.portfolio-ray {
-    stroke: url(#ray-grad);
-    stroke-width: 1.5px;
-    stroke-linecap: round;
-    stroke-dasharray: 2000;
-    stroke-dashoffset: var(--rays-offset);
-    opacity: 0.5;
-    transition: stroke-width 0.4s ease, filter 0.4s ease, opacity 0.4s ease;
-    filter: blur(1px);
+#portfolio-rays-svg {
+    /* Esta máscara corta cualquier luz a la izquierda del ojo, garantizando que la luz no se dibuje por encima de la cara del vikingo, simulando profundidad perfecta */
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 29%, black 31%, black 100%);
+    mask-image: linear-gradient(to right, transparent 0%, transparent 29%, black 31%, black 100%);
 }
 
-/* ========= CARDS ========= */
+.portfolio-ray {
+    fill: url(#ray-grad-cone);
+    opacity: 0.15;
+    transition: filter 0.4s ease, opacity 0.4s ease;
+    filter: blur(40px); /* Desenfoque masivo para derretir los bordes geométricos */
+    mix-blend-mode: screen;
+    clip-path: circle(calc(2000px - var(--rays-offset) * 1px) at var(--eye-origin-x) var(--eye-origin-y));
+}
+
+/* ========= CARDS 3D HOLOGRÁFICAS ========= */
+.perspective-1500 {
+    perspective: 1500px;
+    transform-style: preserve-3d;
+}
+
+.portfolio-container {
+    perspective: 1200px;
+}
+
 .portfolio-cards-wrapper {
     position: relative;
     width: 100%;
     z-index: 20;
+    /* Inclinación 3D base */
+    transform-style: preserve-3d;
+    transform-origin: center right;
+    transition: opacity 0.6s ease;
 }
 
 .portfolio-card {
     position: relative;
-    background: rgba(15, 15, 15, 0.4);
+    background: #030811; /* Muy oscuro, casi negro */
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 12px;
-    padding: 1.25rem 1.5rem;
+    border: 1px solid rgba(0, 191, 255, 0.4); /* Borde cian constante */
+    border-radius: 8px;
     color: white;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), 0 0 15px rgba(0, 191, 255, 0.1);
     cursor: default;
-    overflow: hidden;
+    overflow: visible; /* Permitir que el borde superior flote */
     pointer-events: none;
-    transition: border-color 0.4s ease, background 0.4s ease, box-shadow 0.4s ease;
+    transform-style: preserve-3d;
+    transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+    padding: 1px; /* Para que el borde no tape el contenido */
 }
 
-/* Modo interactivo: cuando cards están completamente visibles */
+/* Modo interactivo */
 #portfolio.portfolio-interactive .portfolio-card {
     pointer-events: auto;
     cursor: pointer;
-    transition: border-color 0.4s ease, background 0.4s ease, box-shadow 0.4s ease, transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 #portfolio.portfolio-interactive .portfolio-card:hover {
-    transform: translateY(-8px);
-    background: rgba(30, 30, 30, 0.6);
-    border-color: rgba(0, 255, 255, 0.5);
-    box-shadow: 0 30px 60px rgba(0, 255, 255, 0.1);
+    transform: translateY(-10px) translateZ(200px) rotateY(0deg) rotateX(0deg);
+    border-color: rgba(0, 191, 255, 1);
+    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.95), 0 0 60px rgba(0, 191, 255, 0.6), inset 0 0 30px rgba(0, 191, 255, 0.3);
+    z-index: 50;
 }
 
-.card-shimmer {
+/* Esquinas (Brackets) */
+.card-holographic-frame {
+    position: absolute;
+    inset: -3px; /* Sale un poquito del borde principal */
+    pointer-events: none;
+    z-index: 5;
+    opacity: 0.7;
+    transition: opacity 0.3s;
+}
+.card-holographic-frame::before,
+.card-holographic-frame::after {
+    content: '';
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    border: 2px solid #00bfff;
+    transition: width 0.3s, height 0.3s;
+}
+.card-holographic-frame::before {
+    top: 0; left: 0;
+    border-right: none; border-bottom: none;
+}
+.card-holographic-frame::after {
+    bottom: 0; right: 0;
+    border-left: none; border-top: none;
+}
+#portfolio.portfolio-interactive .portfolio-card:hover .card-holographic-frame::before,
+#portfolio.portfolio-interactive .portfolio-card:hover .card-holographic-frame::after {
+    width: 25px; height: 25px;
+    border-color: #fff;
+    box-shadow: 0 0 10px #00bfff;
+}
+
+/* Etiqueta Superior (Línea cortada) */
+.card-top-edge {
+    position: absolute;
+    top: -10px; /* Sube por encima del borde de la carta */
+    left: 15px;
+    right: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+}
+.edge-line {
+    flex-grow: 1;
+    height: 1px;
+    background: rgba(0, 191, 255, 0.5);
+    box-shadow: 0 0 5px rgba(0, 191, 255, 0.5);
+}
+.edge-text {
+    font-family: monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    color: #a1a1aa;
+    text-transform: uppercase;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #030811; /* Oculta la línea de abajo */
+}
+.edge-dot {
+    width: 3px;
+    height: 3px;
+    background-color: #d4af37; /* Oro vikingo */
+    border-radius: 50%;
+    box-shadow: 0 0 5px #d4af37;
+}
+
+/* Caja de Imagen */
+.card-image-box {
+    position: relative;
+    width: 100%;
+    height: 130px; /* Reducido para hacer la carta más ancha/rectangular */
+    overflow: hidden;
+    border-top-left-radius: 7px;
+    border-top-right-radius: 7px;
+    border-bottom: 1px solid rgba(0, 191, 255, 0.3);
+}
+.card-thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.7;
+    transform: scale(1.02);
+    transition: transform 0.6s ease, opacity 0.6s ease;
+}
+#portfolio.portfolio-interactive .portfolio-card:hover .card-thumb-img {
+    transform: scale(1.1);
+    opacity: 1;
+}
+.card-thumb-glow {
     position: absolute;
     inset: 0;
-    background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.1) 50%, transparent 80%);
-    transform: translateX(-100%);
+    box-shadow: inset 0 0 30px rgba(0, 191, 255, 0.3);
     pointer-events: none;
-    z-index: 1;
-    transition: transform 0s;
 }
 
-#portfolio.portfolio-interactive .portfolio-card:hover .card-shimmer {
-    transform: translateX(100%);
-    transition: transform 0.8s ease-in-out;
-}
-
-.card-content {
+/* Caja de Texto Inferior */
+.card-text-box {
     position: relative;
-    z-index: 2;
+    padding: 1rem 1.25rem 1.25rem 1.25rem; /* Menos padding vertical para achatarla */
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    background: linear-gradient(to bottom, rgba(5, 12, 25, 0.9) 0%, rgba(2, 5, 10, 0.95) 100%);
+    border-bottom-left-radius: 7px;
+    border-bottom-right-radius: 7px;
 }
 
-/* Hover intensifica rayos */
-#portfolio.hover-card-0 .portfolio-ray.ray-0,
-#portfolio.hover-card-1 .portfolio-ray.ray-1,
-#portfolio.hover-card-2 .portfolio-ray.ray-2 {
+.card-title {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: #ffffff;
+    margin: 0 0 6px 0;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    transition: color 0.3s;
+}
+#portfolio.portfolio-interactive .portfolio-card:hover .card-title {
+    color: #e0f7ff;
+    text-shadow: 0 0 8px rgba(0, 191, 255, 0.4);
+}
+
+.card-subtitle {
+    font-size: 0.65rem;
+    color: #8b9bb4;
+    margin: 0 0 20px 0;
+    letter-spacing: 0.02em;
+}
+
+.card-action {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: #d4af37; /* viking-gold */
+    opacity: 0.7;
+    margin-top: auto;
+    transition: opacity 0.3s, gap 0.3s;
+}
+.card-action svg {
+    width: 12px;
+    height: 12px;
+    transition: transform 0.3s;
+}
+#portfolio.portfolio-interactive .portfolio-card:hover .card-action {
     opacity: 1;
-    stroke-width: 4px;
-    filter: blur(2px) drop-shadow(0 0 10px rgba(0,255,255,0.8));
-    stroke: url(#ray-grad-hover);
+    gap: 10px;
 }
-
-.portfolio-card h3 {
-    font-family: monospace;
-    color: #a1a1aa;
-    font-size: 0.8rem;
-    letter-spacing: 0.15em;
-    margin-bottom: 0;
-    text-transform: uppercase;
-    transition: color 0.3s ease;
-}
-
-#portfolio.portfolio-interactive .portfolio-card:hover h3 {
-    color: #00ffff;
+#portfolio.portfolio-interactive .portfolio-card:hover .card-action svg {
+    transform: translateX(3px);
 }
 
 /* ========= PARTÍCULAS ========= */
@@ -176,8 +300,23 @@
 }
 
 @keyframes floatUp {
-    0% { transform: translateY(0) scale(0); opacity: 0; }
-    20% { transform: translateY(-20px) scale(1); opacity: 0.4; }
-    80% { transform: translateY(-80px) scale(1); opacity: 0.4; }
-    100% { transform: translateY(-100px) scale(0); opacity: 0; }
+    0% {
+        transform: translateY(0) scale(0);
+        opacity: 0;
+    }
+
+    20% {
+        transform: translateY(-20px) scale(1);
+        opacity: 0.4;
+    }
+
+    80% {
+        transform: translateY(-80px) scale(1);
+        opacity: 0.4;
+    }
+
+    100% {
+        transform: translateY(-100px) scale(0);
+        opacity: 0;
+    }
 }
