@@ -400,10 +400,76 @@ document.addEventListener("DOMContentLoaded", () => {
         // --- BOTÓN VER PORTFOLIO (Auto-Scroll Cinemático) ---
         // (Lógica eliminada, ahora index.html maneja todos los anclajes de forma unificada)
 
+        function applyMobileTimeline() {
+            const mobileScrollContainer = document.getElementById("mobile-scroll-container");
+            if (!mobileScrollContainer) return;
+            
+            const rect = mobileScrollContainer.getBoundingClientRect();
+            const scrollDistance = rect.height - window.innerHeight;
+            if (scrollDistance <= 0) return;
+            
+            let progress = -rect.top / scrollDistance;
+            progress = Math.max(0, Math.min(1, progress));
+            
+            const frame = document.getElementById("mobile-hero-frame");
+            const overlay = document.getElementById("mobile-explosion-overlay");
+            const core = document.getElementById("mobile-explosion-core");
+            const textSeq = document.getElementById("mobile-text-sequence");
+            const indicator = document.getElementById("mobile-scrolldown-indicator");
+            
+            if (progress < 0.4) {
+                // Phase 1: Giro Y leve
+                const p = progress / 0.4;
+                if (frame) {
+                    frame.style.transform = `rotateY(${p * 15}deg) scale(${1 + p * 0.05})`;
+                    frame.style.opacity = 1;
+                    frame.style.filter = `blur(0px)`;
+                }
+                if (overlay) overlay.style.opacity = 0;
+                if (core) core.style.transform = "scale(0)";
+                if (textSeq) {
+                    textSeq.style.opacity = 0;
+                    textSeq.style.transform = `translateY(32px)`;
+                    textSeq.style.pointerEvents = "none";
+                }
+                if (indicator) indicator.style.opacity = 1 - (p * 2);
+            } else if (progress < 0.6) {
+                // Phase 2: Explosión breve
+                const p = (progress - 0.4) / 0.2;
+                if (frame) {
+                    frame.style.transform = `rotateY(15deg) scale(${1.05 + p * 0.15})`;
+                    frame.style.opacity = 1 - p;
+                    frame.style.filter = `blur(${p * 8}px)`;
+                }
+                if (overlay) {
+                    overlay.style.opacity = Math.sin(p * Math.PI); // Flash peaks at 0.5
+                }
+                if (core) {
+                    core.style.transform = `scale(${p * 2})`;
+                }
+                if (textSeq) {
+                    textSeq.style.opacity = p;
+                    textSeq.style.transform = `translateY(${32 * (1 - p)}px)`;
+                }
+                if (indicator) indicator.style.opacity = 0;
+            } else {
+                // Phase 3: Texto formado
+                if (frame) frame.style.opacity = 0;
+                if (overlay) overlay.style.opacity = 0;
+                if (core) core.style.transform = "scale(2)";
+                if (textSeq) {
+                    textSeq.style.opacity = 1;
+                    textSeq.style.transform = `translateY(0px)`;
+                    textSeq.style.pointerEvents = "auto";
+                }
+                if (indicator) indicator.style.opacity = 0;
+            }
+        }
+
         function globalMotor() {
-            // Si es móvil, no correr cálculos costosos de scroll/3D
             const isMobile = window.innerWidth < 1025 || window.isMobileDevice || (window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 1025);
             if (isMobile) {
+                applyMobileTimeline();
                 requestAnimationFrame(globalMotor);
                 return;
             }

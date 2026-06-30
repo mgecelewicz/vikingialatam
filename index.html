@@ -311,21 +311,53 @@
         </nav>
     </div>
 
+    <!-- === MOBILE SCROLL SEQUENCE (<= 1024px) === -->
+    <div id="mobile-scroll-container" class="relative w-full h-[250vh] md:hidden bg-[#02050a] z-40">
+        <div class="sticky top-0 left-0 w-full h-[100svh] overflow-hidden flex items-center justify-center">
+            
+            <div id="mobile-hero-frame" class="absolute inset-0 w-full h-[100svh] origin-center will-change-transform">
+                <img id="mobile-hero-img" src="assets/true-hero-final.jpg" class="absolute inset-0 w-full h-full object-cover object-[50%_15%]" alt="VikingIA Latam" />
+                <div class="absolute inset-0 bg-gradient-to-b from-[#02050a]/10 via-transparent to-[#02050a]/95"></div>
+            </div>
+
+            <div id="mobile-explosion-overlay" class="absolute inset-0 opacity-0 pointer-events-none mix-blend-screen will-change-opacity flex items-center justify-center">
+                <div class="w-[150%] h-[150%] scale-0 rounded-full bg-[radial-gradient(circle,rgba(0,191,255,0.9)_0%,rgba(212,175,55,0.8)_30%,transparent_70%)] transition-transform duration-75" id="mobile-explosion-core"></div>
+            </div>
+            
+            <div id="mobile-text-sequence" class="absolute inset-0 z-30 flex flex-col items-center justify-center px-6 text-center opacity-0 pointer-events-none transform translate-y-8 will-change-transform">
+                <h2 class="text-[26px] font-bold tracking-[0.2em] uppercase text-viking-champagne mb-4 drop-shadow-2xl">
+                    VIKING<span class="text-viking-cyan font-extrabold ml-1">IA</span> LATAM
+                </h2>
+                <h3 class="text-[10px] tracking-[0.25em] uppercase text-gray-200 mb-6 font-semibold drop-shadow-md">
+                    CREATIVIDAD · TECNOLOGÍA · ESTRATEGIA
+                </h3>
+                <p class="text-[11px] text-gray-300 max-w-[280px] mx-auto font-light leading-relaxed drop-shadow-md">
+                    Transformo ideas en experiencias que conectan.<br>Soluciones digitales de alto impacto que combinan diseño, tecnología y estrategia.
+                </p>
+            </div>
+            
+            <div id="mobile-scrolldown-indicator" class="absolute bottom-12 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 transition-opacity duration-300">
+                <svg class="w-5 h-5 text-gray-500 animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 4v16m0 0l-4-4m4 4l4-4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- === DESKTOP & PORTFOLIO WRAPPER === -->
     <div id="scroll-wrapper" class="relative w-full h-[750vh] bg-black">
         <div class="sticky top-0 left-0 w-full h-screen overflow-hidden">
 
-            <video id="hero-video" data-src="assets/FINAL_scrub.mp4?v=2" playsinline muted preload="none" class="absolute inset-0 w-full h-full object-cover object-[50%_10%] z-0"></video>
-            <!-- Mobile Hero visual reference (viking) -->
-            <img id="mobile-hero-bg" src="assets/true-hero-mobile.webp" class="absolute inset-0 w-full h-full object-contain object-bottom z-[1] md:hidden opacity-40 transition-all duration-500 active:opacity-60" alt="VikingIA Latam" />
+            <video id="hero-video" data-src="assets/FINAL_scrub.mp4?v=2" playsinline muted preload="none" class="desktop-only absolute inset-0 w-full h-full object-cover object-[50%_10%] z-0"></video>
             <!-- Capa de imagen puente HD estática (se muestra en la pausa antes del segundo video) -->
-            <img id="bridge-image" data-src-desktop="assets/true-hero-final.jpg" data-src-mobile="assets/true-hero-mobile.webp" class="absolute inset-0 w-full h-full object-cover object-[50%_10%] z-[12] opacity-0 pointer-events-none transition-opacity duration-[2000ms] ease-in-out" />
+            <img id="bridge-image" data-src-desktop="assets/true-hero-final.jpg" data-src-mobile="assets/true-hero-mobile.webp" class="desktop-only absolute inset-0 w-full h-full object-cover object-[50%_10%] z-[12] opacity-0 pointer-events-none transition-opacity duration-[2000ms] ease-in-out" />
             <!-- Base fija de la nueva cara (z-24, encima del video z-20) que aparece cuando llegamos al final del scroll -->
-            <img id="viking-open-eyes-static" data-src="assets/viking_eyes_open.jpg?v=7" class="absolute inset-0 w-full h-full object-cover object-[50%_10%] z-[24] opacity-0 pointer-events-none transition-opacity duration-500" />
+            <img id="viking-open-eyes-static" data-src="assets/viking_eyes_open.jpg?v=7" class="desktop-only absolute inset-0 w-full h-full object-cover object-[50%_10%] z-[24] opacity-0 pointer-events-none transition-opacity duration-500" />
             <!-- Imagen ojos cerrados: mismas dimensiones exactas (1920x1080) -->
-            <img id="viking-closed-eyes" src="assets/viking_eyes_closed.jpg?v=7" class="absolute inset-0 w-full h-full object-cover object-[50%_10%] z-[25] opacity-0 pointer-events-none" />
+            <img id="viking-closed-eyes" src="assets/viking_eyes_closed.jpg?v=7" class="desktop-only absolute inset-0 w-full h-full object-cover object-[50%_10%] z-[25] opacity-0 pointer-events-none" />
 
             <div id="scrolldown-indicator"
-                class="absolute bottom-12 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 transition-opacity duration-300">
+                class="desktop-only absolute bottom-12 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 transition-opacity duration-300">
                 <svg class="w-5 h-5 text-gray-500 animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                     stroke-width="1.5">
                     <path d="M12 4v16m0 0l-4-4m4 4l4-4" stroke-linecap="round" stroke-linejoin="round" />
@@ -335,10 +367,7 @@
             </div>
 
             <div id="post-hero-ui"
-                class="absolute inset-0 z-30 flex flex-col items-center justify-center px-4 text-center opacity-0 pointer-events-none transform translate-y-8 transition-transform duration-500">
-                <!-- Contenedor para intro móvil de dispersión tipográfica -->
-                <div id="mobile-intro" class="absolute inset-0 z-40 flex justify-center items-center gap-[0.1em] text-[13px] font-bold tracking-[0.3em] uppercase text-viking-champagne opacity-0 pointer-events-none select-none"></div>
-
+                class="absolute inset-0 z-30 flex flex-col items-center justify-center px-4 text-center opacity-0 pointer-events-none transform translate-y-8 transition-transform duration-500 desktop-only-flex">
                 <h1 id="hero-sync-title"
                     class="font-bold tracking-[0.25em] uppercase leading-none drop-shadow-2xl">
                     <span class="metallic-text">VIKING</span><span id="ia-portal-anchor" class="neon-text-cyan font-extrabold">IA</span><span
@@ -361,7 +390,7 @@
             </div>
 
             <!-- Efecto linterna interactiva (Se sobrepone) -->
-            <div id="energy-subject-layer" class="absolute inset-0 w-full z-[15] opacity-0 pointer-events-none">
+            <div id="energy-subject-layer" class="desktop-only absolute inset-0 w-full z-[15] opacity-0 pointer-events-none">
                 <img id="glow-layer" data-src="assets/true-hero-final.jpg" class="absolute inset-0 w-full h-full object-cover object-[50%_10%]" alt="" />
                 <img id="dark-layer" data-src="assets/true-hero-final.jpg" class="absolute inset-0 w-full h-full object-cover object-[50%_10%] no-cursor" alt="" />
                 <img id="glow-layer-eyes" data-src="assets/true-hero-final.jpg" class="absolute inset-0 w-full h-full object-cover object-[50%_10%]" alt="" />
@@ -371,7 +400,7 @@
             </div>
 
             <!-- CONTENEDOR HERO 2 - Transición (INICIALMENTE OCULTO) -->
-            <div id="hero2-bridge-container" class="absolute inset-0 w-full h-full pointer-events-none opacity-0 z-20" style="transition: opacity 0.3s ease;">
+            <div id="hero2-bridge-container" class="desktop-only absolute inset-0 w-full h-full pointer-events-none opacity-0 z-20" style="transition: opacity 0.3s ease;">
                 <video id="hero2-transition-video" data-src="assets/TRANS_scrub.mp4?v=1" playsinline muted preload="none" class="absolute inset-0 w-full h-full object-cover object-[50%_10%]"></video>
             </div>
 
@@ -406,7 +435,7 @@
                 </div>
 
 
-                <div id="portfolio-logo-reveal" class="absolute z-[10] flex flex-col items-center justify-center opacity-0 pointer-events-none transition-opacity duration-200">
+                <div id="portfolio-logo-reveal" class="desktop-only absolute z-[10] flex flex-col items-center justify-center opacity-0 pointer-events-none transition-opacity duration-200">
                     <h1 id="portfolio-logo-text" class="relative text-5xl md:text-6xl font-bold uppercase drop-shadow-2xl z-10 flex select-none mb-8">
                         <!-- VIKING (Dorado/Champagne) -->
                         <span class="logo-word flex text-viking-champagne">

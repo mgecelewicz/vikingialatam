@@ -1073,11 +1073,11 @@ body.portfolio-active #portfolio-scene-nav {
     }
 
     #portfolio-cards-wrapper {
-        width: 90% !important;
-        max-width: 340px !important;
-        margin: 0 auto !important;
+        width: calc(100vw - 40px) !important;
+        max-width: none !important;
+        margin: 0 20px !important;
         grid-template-columns: 1fr !important;
-        gap: 14px !important;
+        gap: 24px !important;
         transform: none !important;
         opacity: 1 !important;
         pointer-events: auto !important;
@@ -1088,7 +1088,8 @@ body.portfolio-active #portfolio-scene-nav {
         min-height: 0;
         pointer-events: auto !important;
         transform: none !important;
-        margin-top: 36px;
+        margin-top: 0 !important;
+        width: 100% !important;
     }
 
     .card-image-box {
