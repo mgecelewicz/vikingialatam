@@ -9,12 +9,73 @@ document.addEventListener("DOMContentLoaded", () => {
         const cardsWrapper = document.getElementById("portfolio-cards-wrapper");
         const svgRays = document.getElementById("portfolio-rays-svg");
         const particlesContainer = document.getElementById("portfolio-particles");
+        const sceneNav = document.getElementById("portfolio-scene-nav");
 
         const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
         const mapRange = (v, a, b, c, d) => c + (d - c) * clamp((v - a) / (b - a), 0, 1);
+        const smooth = (v) => {
+            const x = clamp(v, 0, 1);
+            return x * x * (3 - 2 * x);
+        };
+        const rootStyle = document.documentElement.style;
 
-        // --- TRANSITION VIDEO ENGINE RESTORED ---
-        const wrapper = document.getElementById("scroll-wrapper");
+
+        const portfolioDetails = [
+            {
+                type: "ugc",
+                category: "UGC & Video Content",
+                title: "Creador de Contenido UGC",
+                image: "assets/hero-final-frame-fixed.jpg",
+                desc: "Portfolio completo de contenidos en video, demostraciones de producto y UGC (User Generated Content).",
+                points: ["Videos orgánicos y ads", "Hooks visuales", "Guion y edición"]
+            },
+            {
+                type: "service",
+                category: "Marca & Estrategia",
+                title: "Dirección creativa con IA",
+                image: "assets/tech_laptop_ui_1781971293842.png",
+                desc: "Conceptos visuales, moodboards, prompts, estilo de marca y narrativa para piezas que se sientan propias.",
+                points: ["Identidad visual y tono", "Generación de assets con IA", "Sistemas visuales"]
+            },
+            {
+                type: "service",
+                category: "Motion & Animación",
+                title: "Motion & contenido visual",
+                image: "assets/golden_horse_constellation_1781971323702.png",
+                desc: "Piezas animadas para explicar, presentar o potenciar una marca con ritmo, atmósfera y consistencia visual.",
+                points: ["Loops y videos cortos", "Motion graphics", "Storyboards"]
+            },
+            {
+                type: "case",
+                category: "Desarrollo Web",
+                title: "VikingIA Latam",
+                image: "assets/glowing_3d_portal_1781971313014.png",
+                desc: "Este sitio funciona como caso insignia de VikingIA Latam: una experiencia web creada para mostrar dirección visual, narrativa interactiva e IA aplicada a marca.",
+                points: ["Diseño UI/UX inmersivo", "Interactividad 3D y scroll", "Optimización visual"]
+            },
+            {
+                type: "service",
+                category: "Estrategia Visual",
+                title: "Branding & estrategia visual",
+                image: "assets/video_frame_last.png",
+                desc: "Sistemas visuales para marcas que necesitan verse más sólidas, reconocibles y listas para comunicar en digital.",
+                points: ["Sistemas de diseño", "Look & Feel integral", "Manual de marca visual"]
+            },
+            {
+                type: "service",
+                category: "Tecnología & Innovación",
+                title: "Automatización liviana",
+                image: "assets/holographic_data_globe_1781971334406.png",
+                desc: "Integración de IA y automatizaciones simples para acelerar producción, ordenar procesos y sostener calidad.",
+                points: ["Flujos de contenido", "Sistemas de prompts", "Procesos optimizados"]
+            }
+        ];
+
+        const isMobile = window.innerWidth < 768 || window.matchMedia("(max-width: 767px)").matches;
+
+        if (!isMobile) {
+            // --- TRANSITION VIDEO ENGINE RESTORED ---
+            const wrapper = document.getElementById("scroll-wrapper");
         const bridgeContainer = document.getElementById("hero2-bridge-container");
         const nav = document.getElementById("main-nav");
         const postHeroUI = document.getElementById("post-hero-ui");
@@ -63,28 +124,57 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         });
 
+        // --- PARTÍCULAS DORADAS FLOTANTES (DESACTIVADAS POR PERFORMANCE) ---
+        // if (particlesContainer) { ... 60 gold particles disabled ... }
+
         function updateVectors() {
             if (!eyeOrigin || cards.length === 0 || !portfolio) return;
             const stickyContainer = document.querySelector("#scroll-wrapper .sticky");
             if (!stickyContainer) return;
             const stickyRect = stickyContainer.getBoundingClientRect();
             const eyeRect = eyeOrigin.getBoundingClientRect();
-            const x1 = eyeRect.left - stickyRect.left + eyeRect.width / 2;
-            const y1 = eyeRect.top - stickyRect.top + eyeRect.height / 2;
+            const centerX = eyeRect.left - stickyRect.left + eyeRect.width / 2;
+            const centerY = eyeRect.top - stickyRect.top + eyeRect.height / 2;
 
-            cards.forEach((card, i) => {
-                const cardRect = card.getBoundingClientRect();
-                const pad = 15; // Un poco de padding para que la luz envuelva la tarjeta
-                const cL = cardRect.left - stickyRect.left - pad;
-                const cR = cardRect.right - stickyRect.left + pad;
-                const cT = cardRect.top - stickyRect.top - pad;
-                const cB = cardRect.bottom - stickyRect.top + pad;
-                
-                if (rays[i]) {
-                    // Crea un cono (frustum) de luz desde el ojo hacia las 4 esquinas de la tarjeta
-                    rays[i].setAttribute("points", `${x1},${y1} ${cL},${cT} ${cR},${cT} ${cR},${cB} ${cL},${cB}`);
-                }
+            // Leer variables CSS ajustables
+            const styles = getComputedStyle(portfolio);
+            const spreadTop = parseFloat(styles.getPropertyValue('--cone-spread-top')) || 900;
+            const spreadBottom = parseFloat(styles.getPropertyValue('--cone-spread-bottom')) || 3500;
+            const intensity = parseFloat(styles.getPropertyValue('--cone-intensity')) || 0.43;
+            const eyeSep = parseFloat(styles.getPropertyValue('--eye-separation')) || 25;
+            const angleOffset = parseFloat(styles.getPropertyValue('--cone-angle-offset')) || 0;
+
+            // Dos orígenes: ojo izquierdo y ojo derecho
+            const eyeLeftX = centerX - eyeSep / 2;
+            const eyeRightX = centerX + eyeSep / 2;
+
+            // Límites extremos de las tarjetas
+            let minT = Infinity, maxB = -Infinity;
+            cards.forEach(c => {
+                const rect = c.getBoundingClientRect();
+                minT = Math.min(minT, rect.top - stickyRect.top);
+                maxB = Math.max(maxB, rect.bottom - stickyRect.top);
             });
+            const rightX = centerX + 2500;
+            const coneTop = minT - spreadTop + angleOffset;
+            const coneBottom = maxB + spreadBottom + angleOffset;
+
+            // Cono del ojo izquierdo (más cercano al borde)
+            if (rays[0]) {
+                rays[0].setAttribute("points", `${eyeLeftX},${centerY} ${rightX},${coneTop} ${rightX},${coneBottom}`);
+                rays[0].style.opacity = String(intensity);
+                rays[0].style.display = "block";
+            }
+            // Cono del ojo derecho
+            if (rays[1]) {
+                rays[1].setAttribute("points", `${eyeRightX},${centerY} ${rightX},${coneTop} ${rightX},${coneBottom}`);
+                rays[1].style.opacity = String(intensity);
+                rays[1].style.display = "block";
+            }
+            // Ocultamos el resto
+            for (let i = 2; i < rays.length; i++) {
+                if (rays[i]) rays[i].style.display = "none";
+            }
         }
 
         window.addEventListener("scroll", () => {
@@ -109,6 +199,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 // 1. Fase de Pausa Estática
                 if (scrollIntoWrapper >= heroEndOffset && scrollIntoWrapper < startVideoOffset) {
                     transTargetScroll = 0; portTargetProgress = 0;
+                    document.body.classList.remove("portfolio-active");
+                    
                     if (bridgeContainer) bridgeContainer.style.opacity = 0;
                     document.documentElement.style.setProperty('--crossfade-opacity', 0);
                     if (nav) nav.classList.remove("crossfade-active");
@@ -125,6 +217,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     transTargetScroll = clamp(totalProgress, 0, 1);
                     portTargetProgress = 0;
                     isPortNearViewport = false;
+                    document.body.classList.remove("portfolio-active");
+                    
                     
                     const crossfadeProgress = Math.min(1, totalProgress * 5);
                     if (bridgeContainer) bridgeContainer.style.opacity = crossfadeProgress;
@@ -134,7 +228,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     let endFadeProgress = 0;
                     if (totalProgress > 0.9) endFadeProgress = (totalProgress - 0.9) * 10;
                     document.documentElement.style.setProperty('--crossfade-opacity', endFadeProgress);
-                    if (nav) nav.classList.toggle("crossfade-active", endFadeProgress === 0);
+                    if (nav) nav.classList.remove("crossfade-active");
                     if (postHeroUI) postHeroUI.classList.toggle("crossfade-active", endFadeProgress === 0);
                     const energyLayer = document.getElementById("energy-subject-layer");
                     if (energyLayer) energyLayer.style.opacity = 1 - endFadeProgress;
@@ -143,6 +237,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 else if (scrollIntoWrapper >= endVideoOffset) {
                     transTargetScroll = 1; // Video anclado al final
                     isPortNearViewport = true; // Activa animaciones de portfolio
+                    document.body.classList.add("portfolio-active");
                     
                     if (bridgeContainer) bridgeContainer.style.opacity = 1;
                     document.documentElement.style.setProperty('--crossfade-opacity', 1);
@@ -159,6 +254,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 // 0. Fase Hero 1
                 else {
                     transTargetScroll = 0; portTargetProgress = 0; isPortNearViewport = false;
+                    document.body.classList.remove("portfolio-active");
                     if (bridgeContainer) bridgeContainer.style.opacity = 0;
                     if (nav) nav.classList.remove("crossfade-active");
                     if (postHeroUI) postHeroUI.classList.remove("crossfade-active");
@@ -212,6 +308,8 @@ document.addEventListener("DOMContentLoaded", () => {
         // Ejecutar inmediatamente
         syncHeroUIText();
 
+        // [DEV HACK] Eliminado setInterval de 500ms para updateVectors por performance
+
         function applyTransTimeline(p) {
             if (!transLoaded || !transVideoElement) return;
             
@@ -237,92 +335,73 @@ document.addEventListener("DOMContentLoaded", () => {
             
             // Hacemos aparecer el portfolio completo (con sus partículas) de golpe o con un pequeño fade.
             if (portfolio) {
-                portfolio.style.opacity = clamp(p * 5, 0, 1);
+                const portOp = clamp(p * 5, 0, 1);
+                portfolio.style.opacity = portOp;
+                const openEyesStatic = document.getElementById("viking-open-eyes-static");
+                if (openEyesStatic) openEyesStatic.style.opacity = portOp;
             }
 
             // Fade out the hero UI (VikingIA LATAM text)
             const uiOp = mapRange(p, 0.0, 0.20, 1, 0);
             document.documentElement.style.setProperty("--port-ui-opacity", uiOp);
 
-            const eyeOp = mapRange(p, 0.0, 0.30, 0, 1);
-            const eyeScale = mapRange(p, 0.0, 0.30, 0, 1.5);
-            const vikingGlow = mapRange(p, 0.0, 0.30, 0, 1);
+            const eyeOp = mapRange(p, 0.0, 0.20, 0, 1);
+            const eyeScale = mapRange(p, 0.0, 0.20, 0, 1.5);
+            const vikingGlow = mapRange(p, 0.0, 0.20, 0, 1);
             portfolio.style.setProperty("--eye-opacity", eyeOp);
             portfolio.style.setProperty("--eye-scale", eyeScale);
             portfolio.style.setProperty("--viking-glow", vikingGlow);
 
-            const cardsOp = mapRange(p, 0.20, 0.60, 0, 1);
-            const cardsY = mapRange(p, 0.20, 0.60, 100, 0);
-            const raysOff = mapRange(p, 0.30, 0.70, 2000, 0);
+            // 1. El rayo de luz se revela progresivamente de izquierda a derecha
+            // Expandimos la máscara del SVG: al inicio solo muestra hasta el ojo, al final muestra toda la pantalla
+            const rayReveal = mapRange(p, 0.08, 0.38, 0, 100);
+            // La máscara se abre desde el ojo hacia la derecha
+            const maskEnd = 24 + (76 * rayReveal / 100); // 24% (ojo) -> 100% (pantalla completa)
+            if (svgRays) {
+                const maskVal = `linear-gradient(to right, transparent 0%, transparent 22%, black 25%, black ${maskEnd}%, transparent ${maskEnd + 2}%)`;
+                svgRays.style.webkitMaskImage = maskVal;
+                svgRays.style.maskImage = maskVal;
+            }
+            
+            // 2. Las tarjetas aparecen apenas la luz llega a la primera columna
+            const cardsOp = mapRange(p, 0.12, 0.40, 0, 1);
+            const cardsY = mapRange(p, 0.12, 0.40, 100, 0);
 
             if (cardsWrapper) {
                 cardsWrapper.style.opacity = clamp(cardsOp, 0, 1);
-                // Mantenemos la rotación 3D fuerte mientras animamos la entrada vertical
-                cardsWrapper.style.transform = "translateY(" + cardsY + "px) rotateY(-38deg) rotateX(12deg)";
+                const isMobile = window.innerWidth < 768;
+                const tilt = isMobile ? " rotateY(-2deg) rotateX(2deg)" : " rotateY(-38deg) rotateX(12deg)";
+                const scale = isMobile ? " scale(0.92)" : "";
+                cardsWrapper.style.transform = "translateY(" + cardsY + "px)" + tilt + scale;
                 cardsWrapper.style.pointerEvents = cardsOp > 0.5 ? "auto" : "none";
             }
 
-            portfolio.style.setProperty("--rays-offset", raysOff);
-
-            if (p >= 0.70) {
-                if (!portfolio.classList.contains("portfolio-interactive")) portfolio.classList.add("portfolio-interactive");
+            if (p >= 0.45) {
+                if (!portfolio.classList.contains("portfolio-interactive")) {
+                    portfolio.classList.add("portfolio-interactive");
+                }
             } else {
                 if (portfolio.classList.contains("portfolio-interactive")) portfolio.classList.remove("portfolio-interactive");
             }
         }
 
         // --- BOTÓN VER PORTFOLIO (Auto-Scroll Cinemático) ---
-        const btnVerPortfolio = document.getElementById("btn-ver-portfolio");
-        if (btnVerPortfolio) {
-            btnVerPortfolio.addEventListener("click", (e) => {
-                e.preventDefault();
-                if (!wrapper) return;
-                
-                // CRÍTICO: Quitar el smooth scroll nativo de Tailwind para que no congele el JS
-                document.documentElement.classList.remove('scroll-smooth');
-                
-                const wHeight = window.innerHeight;
-                const heroEndOffset = 3 * wHeight;
-                const pauseScrollArea = 0.5 * wHeight;
-                const fadeScrollArea = 0.5 * wHeight;
-                const transScrollArea = 2.5 * wHeight;
-                
-                const startVideoOffset = heroEndOffset + pauseScrollArea;
-                const targetScrollY = wrapper.offsetTop + startVideoOffset + fadeScrollArea + transScrollArea; 
-                
-                const startY = window.scrollY;
-                const distance = (targetScrollY + 50) - startY;
-                const duration = 2500; // 2.5 segundos (balance perfecto)
-                const startTime = performance.now();
-
-                function scrollAnimation(currentTime) {
-                    const timeElapsed = currentTime - startTime;
-                    const progress = Math.min(timeElapsed / duration, 1);
-
-                    // Easing Quad In/Out
-                    const ease = progress < 0.5 
-                        ? 2 * progress * progress 
-                        : -1 + (4 - 2 * progress) * progress;
-
-                    window.scrollTo(0, startY + distance * ease);
-
-                    if (timeElapsed < duration) {
-                        requestAnimationFrame(scrollAnimation);
-                    } else {
-                        document.documentElement.classList.add('scroll-smooth');
-                    }
-                }
-                requestAnimationFrame(scrollAnimation);
-            });
-        }
+        // (Lógica eliminada, ahora index.html maneja todos los anclajes de forma unificada)
 
         function globalMotor() {
+            // Si es móvil, no correr cálculos costosos de scroll/3D
+            const isMobile = window.innerWidth < 768 || window.isMobileDevice;
+            if (isMobile) {
+                requestAnimationFrame(globalMotor);
+                return;
+            }
+
             if (wrapper) {
                 transCurrentScroll += (transTargetScroll - transCurrentScroll) * 0.08;
                 applyTransTimeline(transCurrentScroll);
                 
                 if (isPortNearViewport || portCurrentProgress > 0.001) {
-                    portCurrentProgress += (portTargetProgress - portCurrentProgress) * 0.1;
+                    portCurrentProgress += (portTargetProgress - portCurrentProgress) * 0.15;
                     applyPortTimeline(portCurrentProgress);
                 }
             }
@@ -335,20 +414,375 @@ document.addEventListener("DOMContentLoaded", () => {
             window.dispatchEvent(new Event("scroll"));
         }, 150);
 
-        // Agregamos partículas
-        if (particlesContainer) {
-            for (let i = 0; i < 40; i++) {
-                const p = document.createElement("div");
-                p.className = "portfolio-particle";
-                p.style.left = Math.random() * 100 + "%";
-                p.style.top = Math.random() * 100 + "%";
-                p.style.animationDelay = Math.random() * 8 + "s";
-                p.style.animationDuration = 8 + Math.random() * 4 + "s";
-                particlesContainer.appendChild(p);
-            }
+        // --- PARTÍCULAS PORTFOLIO (DESACTIVADAS POR PERFORMANCE) ---
+        // if (particlesContainer) { ... 40 portfolio particles disabled ... }
+
+        // --- LOGICA DE HOVER SOBRE EL OJO CERRADO (Distancia real a las pupilas) ---
+        const closedEyesImg = document.getElementById("viking-closed-eyes");
+        const logoReveal = document.getElementById("portfolio-logo-reveal");
+
+        // Base coordinates for eyes
+        let baseL = { x: 0.2316, y: 0.3081 };
+        let baseR = { x: 0.2867, y: 0.3179 };
+
+        function syncPortfolioEyePositions() {
+            // Percentages of the eyes in the 1920x1080 frame of assets/viking_eyes_open.jpg
+            // Left eye (on screen): X = 12.27%, Y = 41.43%
+            // Right eye (on screen): X = 25.78%, Y = 39.26%
+
+            const scale = Math.max(window.innerWidth / 1920, window.innerHeight / 1080);
+            const vWidth = 1920 * scale;
+            const vHeight = 1080 * scale;
+
+            const offsetX = -(vWidth - window.innerWidth) / 2;
+            const excessHeight = Math.max(0, vHeight - window.innerHeight);
+            const offsetY = -(excessHeight * 0.10); // object-position: 50% 10%
+
+            const screenLx = (baseL.x * vWidth) + offsetX;
+            const screenLy = (baseL.y * vHeight) + offsetY;
+            const screenRx = (baseR.x * vWidth) + offsetX;
+            const screenRy = (baseR.y * vHeight) + offsetY;
+
+            // Cache pixel coordinates globally for the mousemove event to avoid getComputedStyle
+            window.cachedHoverCoords = { lx: screenLx, ly: screenLy, rx: screenRx, ry: screenRy };
+
+            document.documentElement.style.setProperty('--portfolio-hover-eye-lx', `${(screenLx / window.innerWidth) * 100}%`);
+            document.documentElement.style.setProperty('--portfolio-hover-eye-ly', `${(screenLy / window.innerHeight) * 100}%`);
+            document.documentElement.style.setProperty('--portfolio-hover-eye-rx', `${(screenRx / window.innerWidth) * 100}%`);
+            document.documentElement.style.setProperty('--portfolio-hover-eye-ry', `${(screenRy / window.innerHeight) * 100}%`);
         }
 
-        // --- MODAL ENGINE ---
+        function initDebugHotspots() {
+            if (!window.location.search.includes('debugHotspots=1')) return;
+            
+            const debugContainer = document.createElement('div');
+            debugContainer.id = 'debug-hotspots-container';
+            debugContainer.style.position = 'fixed';
+            debugContainer.style.inset = '0';
+            debugContainer.style.pointerEvents = 'none';
+            debugContainer.style.zIndex = '99999';
+            document.body.appendChild(debugContainer);
+
+            const lEye = document.createElement('div');
+            const rEye = document.createElement('div');
+            const nose = document.createElement('div');
+            
+            lEye.title = "Ojo Izquierdo (Drag)";
+            rEye.title = "Ojo Derecho (Drag)";
+
+            [lEye, rEye, nose].forEach(el => {
+                el.style.position = 'absolute';
+                el.style.width = '32px';
+                el.style.height = '32px';
+                el.style.borderRadius = '50%';
+                el.style.backgroundColor = 'rgba(255, 0, 255, 0.4)';
+                el.style.border = '2px solid magenta';
+                el.style.transform = 'translate(-50%, -50%)';
+                el.style.pointerEvents = 'auto';
+                el.style.cursor = 'grab';
+                debugContainer.appendChild(el);
+            });
+            nose.style.width = '25px';
+            nose.style.height = '40px';
+            nose.style.backgroundColor = 'rgba(0, 255, 255, 0.4)';
+            nose.style.border = '2px solid cyan';
+            nose.style.pointerEvents = 'none'; // Nose auto-updates
+            
+            const info = document.createElement('div');
+            info.style.position = 'fixed';
+            info.style.bottom = '20px';
+            info.style.left = '20px';
+            info.style.backgroundColor = 'rgba(0,0,0,0.8)';
+            info.style.color = 'white';
+            info.style.padding = '15px';
+            info.style.fontFamily = 'monospace';
+            info.style.fontSize = '14px';
+            info.style.zIndex = '100000';
+            info.style.pointerEvents = 'auto';
+            info.style.borderRadius = '8px';
+            info.style.border = '1px solid #333';
+            
+            const copyBtn = document.createElement('button');
+            copyBtn.innerText = "Copiar Valores";
+            copyBtn.style.marginTop = '10px';
+            copyBtn.style.padding = '5px 10px';
+            copyBtn.style.cursor = 'pointer';
+            copyBtn.style.backgroundColor = '#4CAF50';
+            copyBtn.style.color = 'white';
+            copyBtn.style.border = 'none';
+            copyBtn.style.borderRadius = '4px';
+
+            info.innerHTML = `
+                <div style="margin-bottom:10px;color:magenta;font-weight:bold;">Debug Hotspots (Arrastra los círculos)</div>
+                <div id="debug-hotspots-text"></div>
+            `;
+            info.appendChild(copyBtn);
+            document.body.appendChild(info);
+
+            const textContainer = info.querySelector('#debug-hotspots-text');
+
+            function updateFromPixels() {
+                const scale = Math.max(window.innerWidth / 1920, window.innerHeight / 1080);
+                const vWidth = 1920 * scale;
+                const vHeight = 1080 * scale;
+                const offsetX = -(vWidth - window.innerWidth) / 2;
+                const excessHeight = Math.max(0, vHeight - window.innerHeight);
+                const offsetY = -(excessHeight * 0.10);
+
+                const pxLx = parseFloat(lEye.style.left) || 0;
+                const pxLy = parseFloat(lEye.style.top) || 0;
+                const pxRx = parseFloat(rEye.style.left) || 0;
+                const pxRy = parseFloat(rEye.style.top) || 0;
+
+                baseL.x = (pxLx - offsetX) / vWidth;
+                baseL.y = (pxLy - offsetY) / vHeight;
+                baseR.x = (pxRx - offsetX) / vWidth;
+                baseR.y = (pxRy - offsetY) / vHeight;
+
+                syncPortfolioEyePositions(); 
+                updateDisplay();
+            }
+
+            function updateDisplay() {
+                const str = `baseL = { x: ${baseL.x.toFixed(4)}, y: ${baseL.y.toFixed(4)} };<br>baseR = { x: ${baseR.x.toFixed(4)}, y: ${baseR.y.toFixed(4)} };`;
+                textContainer.innerHTML = str;
+                
+                const rootStyles = getComputedStyle(document.documentElement);
+                const parsePct = (val) => parseFloat(val) / 100;
+                const lx = window.innerWidth * parsePct(rootStyles.getPropertyValue('--portfolio-hover-eye-lx'));
+                const ly = window.innerHeight * parsePct(rootStyles.getPropertyValue('--portfolio-hover-eye-ly'));
+                const rx = window.innerWidth * parsePct(rootStyles.getPropertyValue('--portfolio-hover-eye-rx'));
+                const ry = window.innerHeight * parsePct(rootStyles.getPropertyValue('--portfolio-hover-eye-ry'));
+
+                lEye.style.left = lx + 'px';
+                lEye.style.top = ly + 'px';
+                rEye.style.left = rx + 'px';
+                rEye.style.top = ry + 'px';
+
+                const nx = (lx + rx) / 2;
+                const ny = ly + (rx - lx) * 0.32;
+                nose.style.left = nx + 'px';
+                nose.style.top = ny + 'px';
+            }
+
+            copyBtn.onclick = () => {
+                const str = `baseL = { x: ${baseL.x.toFixed(4)}, y: ${baseL.y.toFixed(4)} };\nbaseR = { x: ${baseR.x.toFixed(4)}, y: ${baseR.y.toFixed(4)} };`;
+                navigator.clipboard.writeText(str).then(() => {
+                    copyBtn.innerText = "¡Copiado!";
+                    setTimeout(() => copyBtn.innerText = "Copiar Valores", 2000);
+                });
+            };
+
+            let dragTarget = null;
+            let startX, startY, initialLeft, initialTop;
+
+            const onMove = (e) => {
+                if (!dragTarget) return;
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+                dragTarget.style.left = (initialLeft + dx) + 'px';
+                dragTarget.style.top = (initialTop + dy) + 'px';
+                updateFromPixels();
+            };
+
+            const onUp = () => {
+                if (dragTarget) {
+                    dragTarget.style.cursor = 'grab';
+                    dragTarget = null;
+                    document.removeEventListener('mousemove', onMove);
+                    document.removeEventListener('mouseup', onUp);
+                }
+            };
+
+            [lEye, rEye].forEach(el => {
+                el.addEventListener('mousedown', (e) => {
+                    dragTarget = el;
+                    startX = e.clientX;
+                    startY = e.clientY;
+                    initialLeft = parseFloat(el.style.left) || 0;
+                    initialTop = parseFloat(el.style.top) || 0;
+                    el.style.cursor = 'grabbing';
+                    document.addEventListener('mousemove', onMove);
+                    document.addEventListener('mouseup', onUp);
+                });
+            });
+
+            setTimeout(updateDisplay, 100);
+            window.addEventListener('resize', updateDisplay);
+        }
+
+        // Distance from point p (x,y) to segment v (lx,ly) - w (rx,ry)
+        function distToSegment(x, y, lx, ly, rx, ry) {
+            const l2 = Math.pow(lx - rx, 2) + Math.pow(ly - ry, 2);
+            if (l2 === 0) return Math.hypot(x - lx, y - ly);
+            let t = ((x - lx) * (rx - lx) + (y - ly) * (ry - ly)) / l2;
+            t = Math.max(0, Math.min(1, t));
+            return Math.hypot(x - (lx + t * (rx - lx)), y - (ly + t * (ry - ly)));
+        }
+
+        // --- MULTI-CANVAS VISUAL ENGINE (FLAME DESACTIVADO, MATRIX ELIMINADO) ---
+        const vikingCanvas = document.getElementById("portfolio-viking-canvas");
+        let vikingCtx = null;
+        let flameAnimationId = null;
+        let flameParticles = [];
+        
+        let canvasWidth = window.innerWidth;
+        let canvasHeight = window.innerHeight;
+
+        // Resize handler for both canvases
+        function resizeCanvases() {
+            canvasWidth = window.innerWidth;
+            canvasHeight = window.innerHeight;
+            
+            if (vikingCanvas) {
+                vikingCanvas.width = canvasWidth;
+                vikingCanvas.height = canvasHeight;
+            }
+        }
+        window.addEventListener("resize", resizeCanvases);
+
+        // --- ZONA B: DETALLE DE EFECTO FLAMA (VIKING BODY) DESACTIVADO ---
+
+        // --- ZONA A: DETALLE DE OVERLAY ESTRATÉGICO LIGERO (MATRIX ELIMINADO) ---
+
+        if (vikingCanvas) vikingCtx = vikingCanvas.getContext("2d");
+        resizeCanvases();
+
+        if (closedEyesImg && logoReveal && svgRays && cardsWrapper) {
+            // Inicialización de las posiciones de los ojos
+            syncPortfolioEyePositions();
+            initDebugHotspots();
+            window.addEventListener("resize", syncPortfolioEyePositions);
+
+            let latestPointer = null;
+            let hoverRaf = null;
+
+            window.addEventListener("pointermove", (e) => {
+                latestPointer = { x: e.clientX, y: e.clientY };
+
+                if (hoverRaf) return;
+
+                hoverRaf = requestAnimationFrame(() => {
+                    hoverRaf = null;
+                    if (!latestPointer) return;
+                    handlePortfolioHover(latestPointer.x, latestPointer.y);
+                });
+            }, { passive: true });
+
+            function handlePortfolioHover(x, y) {
+                // Gate: portfolio must be visible and interactive (set at timeline p >= 0.45)
+                if (!portfolio.classList.contains("portfolio-interactive")) {
+                    // Limpiar estados si salimos de la sección
+                    if (document.body.classList.contains("eyes-closed-mode")) {
+                        document.body.classList.remove("eyes-closed-mode");
+                        const logoText = document.getElementById('portfolio-logo-text');
+                        if (logoText) {
+                            logoText.classList.remove('logo-scan-active');
+                        }
+                    }
+                    return;
+                }
+
+                const isMobile = window.innerWidth < 768;
+                if (isMobile) {
+                    // Desactivar efectos interactivos de hover en móvil
+                    if (document.body.classList.contains("eyes-closed-mode")) {
+                        document.body.classList.remove("eyes-closed-mode");
+                        const logoText = document.getElementById('portfolio-logo-text');
+                        if (logoText) {
+                            logoText.classList.remove('logo-scan-active');
+                        }
+                    }
+                    return;
+                }
+
+                // Fallback robusto para coordenadas
+                let coords = window.cachedHoverCoords;
+                if (!coords) {
+                    syncPortfolioEyePositions();
+                    coords = window.cachedHoverCoords;
+                }
+                
+                if (!coords) {
+                    // Fallback CSS vars
+                    const lxPct = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--portfolio-hover-eye-lx'));
+                    const lyPct = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--portfolio-hover-eye-ly'));
+                    const rxPct = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--portfolio-hover-eye-rx'));
+                    const ryPct = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--portfolio-hover-eye-ry'));
+                    if (!isNaN(lxPct) && !isNaN(lyPct)) {
+                        coords = {
+                            lx: (lxPct / 100) * window.innerWidth,
+                            ly: (lyPct / 100) * window.innerHeight,
+                            rx: (rxPct / 100) * window.innerWidth,
+                            ry: (ryPct / 100) * window.innerHeight
+                        };
+                    }
+                }
+                
+                if (!coords) return;
+                const { lx, ly, rx, ry } = coords;
+
+                // 1) Distancia al segmento entre los ojos (Zona A - ojos)
+                const distSegment = distToSegment(x, y, lx, ly, rx, ry);
+
+                // 2) Coordenadas estimadas del puente de la nariz
+                const nx = (lx + rx) / 2;
+                const ny = ly + (rx - lx) * 0.32; // Puente de la nariz
+                const distNose = Math.hypot(x - nx, y - ny);
+
+                // Radios proporcionales expandidos para mayor facilidad de uso
+                const eyeDist = Math.hypot(rx - lx, ry - ly);
+                const eyeRadius = Math.max(58, Math.min(78, eyeDist * 0.65));
+                const noseRadius = Math.max(44, Math.min(60, eyeDist * 0.50));
+
+                const isOverEyesNose = (distSegment < eyeRadius) || (distNose < noseRadius);
+
+                if (isOverEyesNose) {
+                    // ZONA A: Ojos (Cerrar ojos + Mostrar overlay estratégico)
+                    if (!document.body.classList.contains("eyes-closed-mode")) {
+                        document.body.classList.add("eyes-closed-mode");
+                        
+                        const logoText = document.getElementById('portfolio-logo-text');
+                        if (logoText) {
+                            logoText.classList.add('logo-scan-active');
+                        }
+                        
+                        svgRays.style.transition = "opacity 0.18s ease-out, mask-image 0.18s ease-out";
+                        cardsWrapper.style.transition = "opacity 0.18s ease-out, transform 0.1s";
+                    }
+                } else {
+                    // FUERA DE LA ZONA: Restaurar opacidades a la normalidad
+                    if (document.body.classList.contains("eyes-closed-mode")) {
+                        document.body.classList.remove("eyes-closed-mode");
+                        const logoText = document.getElementById('portfolio-logo-text');
+                        if (logoText) {
+                            logoText.classList.remove('logo-scan-active');
+                        }
+                        setTimeout(() => {
+                            svgRays.style.transition = "";
+                            cardsWrapper.style.transition = "";
+                        }, 220);
+                    }
+                }
+                }
+            }
+
+            // Limpieza al salir de la pantalla
+            document.addEventListener("mouseleave", () => {
+                if (document.body.classList.contains("eyes-closed-mode")) {
+                    document.body.classList.remove("eyes-closed-mode");
+                    const logoText = document.getElementById('portfolio-logo-text');
+                    if (logoText) {
+                        logoText.classList.remove('logo-scan-active');
+                    }
+                }
+            });
+            
+            // Iniciar el loop de animación global en desktop
+            requestAnimationFrame(globalMotor);
+        }
+
+        // --- LOOP PRINCIPAL DE ANIMACIÓN ---
         const modal = document.getElementById("project-modal");
         const modalOverlay = document.getElementById("modal-overlay");
         const modalCloseBtn = document.getElementById("modal-close-btn");
@@ -358,27 +792,68 @@ document.addEventListener("DOMContentLoaded", () => {
         const modalTitle = document.getElementById("modal-title");
         const modalDesc = document.getElementById("modal-desc");
         const modalCategory = document.getElementById("modal-category");
+        const modalPoints = document.getElementById("modal-points");
+        const modalLink = document.getElementById("modal-link");
         
         function openModal(card) {
             if (!modal) return;
-            // Extraer datos de la tarjeta
-            const title = card.querySelector("h3") ? card.querySelector("h3").innerText : "Proyecto VikingIA";
-            const desc = card.querySelector("p") ? card.querySelector("p").innerText : "Detalles del proyecto...";
-            const category = title.toLowerCase().includes("web") ? "Desarrollo Web" : title.toLowerCase().includes("video") ? "Producción Audiovisual" : "Inteligencia Artificial";
+            const indexStr = card.getAttribute("data-index");
+            const index = indexStr ? parseInt(indexStr, 10) : 0;
+            const data = portfolioDetails[index] || portfolioDetails[0];
+
+            // Buscar la imagen (card-thumb-img)
+            const imgEl = card.querySelector(".card-thumb-img");
+            if (imgEl && modalImg) {
+                modalImg.src = imgEl.src;
+            } else if (modalImg) {
+                modalImg.src = data.image; // fallback
+            }
             
-            // Buscar la imagen de fondo (hologram)
-            const holo = card.querySelector(".card-hologram");
-            if (holo) {
-                const bgImage = getComputedStyle(holo).backgroundImage;
-                const urlMatch = bgImage.match(/url\(['"]?(.*?)['"]?\)/i);
-                if (urlMatch && urlMatch[1]) {
-                    modalImg.src = urlMatch[1];
+            if (modalTitle) modalTitle.innerText = data.title;
+            if (modalDesc) modalDesc.innerText = data.desc;
+            if (modalCategory) modalCategory.innerText = data.category;
+            
+            const modalBullets = document.getElementById("modal-bullets");
+            if (modalBullets) {
+                modalBullets.innerHTML = "";
+                if (data.type === "service") {
+                    const point1 = `<li class="flex items-start gap-3 text-sm text-gray-400">
+                        <svg class="w-5 h-5 text-viking-cyan shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> 
+                        <span><strong>Qué puedo resolver:</strong> ${data.points[0]} / ${data.points[1]}</span>
+                    </li>`;
+                    const point2 = `<li class="flex items-start gap-3 text-sm text-gray-400">
+                        <svg class="w-5 h-5 text-viking-cyan shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> 
+                        <span><strong>Entregables posibles:</strong> ${data.points[2]}</span>
+                    </li>`;
+                    modalBullets.innerHTML = point1 + point2;
+                } else {
+                    data.points.forEach(p => {
+                        const li = document.createElement("li");
+                        li.className = "flex items-start gap-3 text-sm text-gray-400";
+                        li.innerHTML = `<svg class="w-5 h-5 text-viking-cyan shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> <span>${p}</span>`;
+                        modalBullets.appendChild(li);
+                    });
                 }
             }
             
-            modalTitle.innerText = title;
-            modalDesc.innerText = desc + " Aquí se detallarán todas las especificaciones, tecnologías usadas y resultados para el cliente. Es 100% dinámico.";
-            modalCategory.innerText = category;
+            // Configurar CTA
+            const modalCta = document.querySelector('#modal-content-box .group');
+            if (modalCta) {
+                const ctaSpan = modalCta.querySelector('span');
+                if (data.type === "ugc") {
+                    ctaSpan.innerText = "Ver portfolio de videos";
+                    modalCta.href = typeof VIKING_LINKS !== 'undefined' ? VIKING_LINKS.ugcPortfolio : "https://vikinglatamugc.my.canva.site/";
+                    modalCta.target = "_blank";
+                    modalCta.rel = "noopener noreferrer";
+                    modalCta.removeAttribute('data-section');
+                } else {
+                    ctaSpan.innerText = data.type === "case" ? "Ver experiencia / Caso insignia" : "Consultar por este servicio";
+                    modalCta.href = "#contacto";
+                    modalCta.removeAttribute("target");
+                    modalCta.removeAttribute("rel");
+                    modalCta.setAttribute('data-section', 'contacto');
+                }
+            }
             
             // Mostrar modal
             modal.classList.remove("opacity-0", "pointer-events-none");
@@ -395,16 +870,15 @@ document.addEventListener("DOMContentLoaded", () => {
         
         if (modalOverlay) modalOverlay.addEventListener("click", closeModal);
         if (modalCloseBtn) modalCloseBtn.addEventListener("click", closeModal);
+        if (modalLink) modalLink.addEventListener("click", closeModal);
         
         cards.forEach(card => {
             card.addEventListener("click", () => {
-                if (portfolio.classList.contains("portfolio-interactive")) {
+                if (portfolio.classList.contains("portfolio-interactive") || isMobile) {
                     openModal(card);
                 }
             });
         });
-
-        requestAnimationFrame(globalMotor);
 
     } catch (err) {
         console.error("Portfolio Engine Exception:", err);

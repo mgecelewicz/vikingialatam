@@ -5,6 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VIKINGIA LATAM — Premium Creative Studio</title>
+    <meta name="description" content="VIKINGIA LATAM - Premium Creative Studio. Dirección creativa, contenido visual y motion con Inteligencia Artificial. Descubre nuestro portfolio interactivo de experiencias visuales avanzadas.">
+
+    <!-- Forzar al navegador a NO cachear la página durante el desarrollo -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,6 +19,12 @@
         rel="stylesheet">
 
     <script>
+        const VIKING_LINKS = {
+            whatsapp: "https://wa.me/541125655600?text=Hola%20Mariano%2C%20vengo%20de%20VikingIA%20Latam%20y%20quiero%20consultarte%20por%20un%20proyecto.",
+            linkedin: "https://www.linkedin.com/in/mgece/",
+            ugcPortfolio: "https://vikinglatamugc.my.canva.site/"
+        };
+
         tailwind.config = {
             theme: {
                 extend: {
@@ -227,10 +239,28 @@
 
 
     </style>    <!-- PORTFOLIO SECTION STYLES -->
-    <link rel="stylesheet" href="portfolio-section.css?v=final18">
+    <link rel="stylesheet" href="portfolio-section.css?v=final59">
 </head>
 
-<body class="text-white selection:bg-viking-gold selection:text-black font-sans">
+<body id="inicio" class="text-white selection:bg-viking-gold selection:text-black font-sans">
+
+    <!-- FRONTEND LOCK SCREEN (NOT REAL SECURITY) -->
+    <div id="viking-lock-screen" class="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#030811] transition-opacity duration-1000 ease-in-out">
+        <div class="flex flex-col items-center max-w-sm w-full px-6 text-center">
+            <h1 class="font-bold tracking-[0.25em] uppercase leading-none drop-shadow-2xl mb-8">
+                <span class="metallic-text text-xl">VIKING</span><span class="neon-text-cyan font-extrabold text-xl">IA</span>
+            </h1>
+            <p class="text-[10px] tracking-[0.2em] text-gray-400 uppercase font-light mb-8">Private Preview</p>
+            <input type="password" id="viking-lock-input" placeholder="Access Code" 
+                   class="w-full bg-black/50 border border-viking-gold/30 text-white text-center tracking-[0.2em] uppercase text-xs py-4 px-4 rounded-lg focus:outline-none focus:border-viking-gold transition-colors mb-6">
+            <button id="viking-lock-btn" 
+                    class="w-full bg-viking-gold/10 hover:bg-viking-gold/20 border border-viking-gold/50 text-viking-gold tracking-[0.2em] uppercase text-[10px] py-4 rounded-lg transition-all duration-300">
+                Enter
+            </button>
+            <p id="viking-lock-error" class="text-red-400 text-[10px] tracking-widest uppercase mt-4 opacity-0 transition-opacity">Invalid Code</p>
+            <!-- NOTA: Seguridad puramente visual frontend. -->
+        </div>
+    </div>
 
     <div id="loader"
         class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black transition-opacity duration-1000 ease-in-out">
@@ -245,28 +275,54 @@
 
     <header id="main-nav"
         class="fixed top-0 left-0 w-full z-50 px-8 py-6 flex justify-between items-center opacity-0 pointer-events-none transition-opacity duration-500">
-        <div class="text-viking-champagne">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <div class="text-viking-champagne flex items-center gap-2">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.5">
                 <path d="M12 2v20M4 6l8-4 8 4M4 12l8-4 8 4" />
             </svg>
+            <span class="text-[10px] tracking-[0.3em] uppercase font-semibold text-viking-champagne">
+                VIKING<span class="text-viking-cyan font-bold">IA</span>
+            </span>
         </div>
         <nav
-            class="hidden md:flex space-x-12 text-[10px] tracking-[0.3em] text-gray-400 uppercase font-medium pointer-events-auto">
-            <a href="#" class="text-viking-gold border-b border-viking-gold pb-1">Inicio</a>
-            <a href="#portfolio" class="hover:text-viking-gold transition-colors">Portfolio</a>
-            <a href="#" class="hover:text-viking-gold transition-colors">Servicios</a>
-            <a href="#" class="hover:text-viking-gold transition-colors">Sobre Mí</a>
-            <a href="#" class="hover:text-viking-gold transition-colors">Contacto</a>
+            class="hidden md:flex space-x-4 md:space-x-12 text-[8px] md:text-[10px] tracking-[0.2em] md:tracking-[0.3em] text-gray-400 uppercase font-medium pointer-events-auto">
+            <a href="#inicio" data-section="inicio" aria-label="Ir a Inicio" title="Ir a Inicio" class="text-viking-gold border-b border-viking-gold pb-1">Inicio</a>
+            <a href="#portfolio" data-section="portfolio" aria-label="Ir a Portfolio" title="Ir a Portfolio" class="hover:text-viking-gold transition-colors">Portfolio</a>
+            <a href="#servicios" data-section="servicios" aria-label="Ir a Servicios" title="Ir a Servicios" class="hover:text-viking-gold transition-colors">Servicios</a>
+            <a href="#sobre-mi" data-section="sobre-mi" aria-label="Ir a Sobre Mí" title="Ir a Sobre Mí" class="hover:text-viking-gold transition-colors">Sobre Mí</a>
+            <a href="#contacto" data-section="contacto" aria-label="Ir a Contacto" title="Ir a Contacto" class="hover:text-viking-gold transition-colors">Contacto</a>
         </nav>
+        <!-- Hamburger Button -->
+        <button id="mobile-menu-btn" class="flex md:hidden text-viking-champagne hover:text-viking-gold focus:outline-none z-[110] pointer-events-auto" aria-expanded="false" aria-label="Menú de Navegación">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                <path id="hamburger-icon-path" stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+            </svg>
+        </button>
         <div class="w-6 hidden md:block"></div>
     </header>
+
+    <!-- Mobile Navigation Drawer Overlay -->
+    <div id="mobile-menu-drawer" class="fixed inset-0 bg-[#030811]/98 backdrop-blur-lg z-[100] flex flex-col items-center justify-center transition-all duration-500 transform translate-x-full opacity-0 pointer-events-none">
+        <nav class="flex flex-col items-center space-y-8 text-lg tracking-[0.25em] text-gray-400 uppercase font-medium">
+            <a href="#inicio" data-section="inicio" aria-label="Ir a Inicio" title="Ir a Inicio" class="mobile-nav-link text-viking-gold">Inicio</a>
+            <a href="#portfolio" data-section="portfolio" aria-label="Ir a Portfolio" title="Ir a Portfolio" class="mobile-nav-link hover:text-viking-gold transition-colors">Portfolio</a>
+            <a href="#servicios" data-section="servicios" aria-label="Ir a Servicios" title="Ir a Servicios" class="mobile-nav-link hover:text-viking-gold transition-colors">Servicios</a>
+            <a href="#sobre-mi" data-section="sobre-mi" aria-label="Ir a Sobre Mí" title="Ir a Sobre Mí" class="mobile-nav-link hover:text-viking-gold transition-colors">Sobre Mí</a>
+            <a href="#contacto" data-section="contacto" aria-label="Ir a Contacto" title="Ir a Contacto" class="mobile-nav-link hover:text-viking-gold transition-colors">Contacto</a>
+        </nav>
+    </div>
 
     <div id="scroll-wrapper" class="relative w-full h-[750vh] bg-black">
         <div class="sticky top-0 left-0 w-full h-screen overflow-hidden">
 
-            <video id="hero-video" src="assets/FINAL_scrub.mp4?v=2" playsinline muted preload="auto" class="absolute inset-0 w-full h-full object-cover object-[50%_10%] z-0"></video>
+            <video id="hero-video" data-src="assets/FINAL_scrub.mp4?v=2" playsinline muted preload="none" class="absolute inset-0 w-full h-full object-cover object-[50%_10%] z-0"></video>
+            <!-- Mobile Hero visual reference (viking) -->
+            <img id="mobile-hero-bg" src="assets/true-hero-mobile.webp" class="absolute inset-0 w-full h-full object-cover object-[50%_35%] scale-[0.85] z-[1] md:hidden opacity-40 transition-all duration-500 active:opacity-60" alt="VikingIA Latam" />
             <!-- Capa de imagen puente HD estática (se muestra en la pausa antes del segundo video) -->
-            <img id="bridge-image" src="assets/true-hero-final.jpg" class="absolute inset-0 w-full h-full object-cover object-[50%_10%] z-[12] opacity-0 pointer-events-none transition-opacity duration-[2000ms] ease-in-out" />
+            <img id="bridge-image" data-src-desktop="assets/true-hero-final.jpg" data-src-mobile="assets/true-hero-mobile.webp" class="absolute inset-0 w-full h-full object-cover object-[50%_10%] z-[12] opacity-0 pointer-events-none transition-opacity duration-[2000ms] ease-in-out" />
+            <!-- Base fija de la nueva cara (z-24, encima del video z-20) que aparece cuando llegamos al final del scroll -->
+            <img id="viking-open-eyes-static" data-src="assets/viking_eyes_open.jpg?v=7" class="absolute inset-0 w-full h-full object-cover object-[50%_10%] z-[24] opacity-0 pointer-events-none transition-opacity duration-500" />
+            <!-- Imagen ojos cerrados: mismas dimensiones exactas (1920x1080) -->
+            <img id="viking-closed-eyes" src="assets/viking_eyes_closed.jpg?v=7" class="absolute inset-0 w-full h-full object-cover object-[50%_10%] z-[25] opacity-0 pointer-events-none" />
 
             <div id="scrolldown-indicator"
                 class="absolute bottom-12 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 transition-opacity duration-300">
@@ -280,6 +336,9 @@
 
             <div id="post-hero-ui"
                 class="absolute inset-0 z-30 flex flex-col items-center justify-center px-4 text-center opacity-0 pointer-events-none transform translate-y-8 transition-transform duration-500">
+                <!-- Contenedor para intro móvil de dispersión tipográfica -->
+                <div id="mobile-intro" class="absolute inset-0 z-40 flex justify-center items-center gap-[0.1em] text-[13px] font-bold tracking-[0.3em] uppercase text-viking-champagne opacity-0 pointer-events-none select-none"></div>
+
                 <h1 id="hero-sync-title"
                     class="font-bold tracking-[0.25em] uppercase leading-none drop-shadow-2xl">
                     <span class="metallic-text">VIKING</span><span id="ia-portal-anchor" class="neon-text-cyan font-extrabold">IA</span><span
@@ -289,7 +348,7 @@
                     class="tracking-[0.3em] text-gray-300 uppercase max-w-xl leading-relaxed font-light drop-shadow-md">
                     Dirección creativa, contenido visual y motion con IA
                 </p>
-                <a href="#portfolio" id="btn-ver-portfolio"
+                <a href="#portfolio" id="btn-ver-portfolio" data-section="portfolio" aria-label="Ir a Portfolio" title="Ir a Portfolio"
                     class="relative z-[60] rounded-md btn-viking-outline tracking-[0.25em] uppercase flex items-center justify-center gap-3 text-viking-champagne group font-medium pointer-events-auto">
                     <span>Ver Portfolio</span>
                     <svg class="group-hover:translate-x-1 transition-transform duration-300 text-viking-gold"
@@ -298,13 +357,21 @@
                             d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
                     </svg>
                 </a>
+
+                <!-- Accesos rápidos en móvil (Portfolio, Servicios, Sobre Mí, Contacto) -->
+                <div id="mobile-quick-links" class="hidden flex-wrap justify-center gap-x-6 gap-y-3 mt-8 text-[9px] tracking-[0.25em] uppercase text-gray-400 opacity-0 z-50 pointer-events-auto transform translate-y-4 transition-all duration-700">
+                    <a href="#portfolio" data-section="portfolio" aria-label="Ir a Portfolio" title="Ir a Portfolio" class="hover:text-viking-gold transition-colors">Portfolio</a>
+                    <a href="#servicios" data-section="servicios" aria-label="Ir a Servicios" title="Ir a Servicios" class="hover:text-viking-gold transition-colors">Servicios</a>
+                    <a href="#sobre-mi" data-section="sobre-mi" aria-label="Ir a Sobre Mí" title="Ir a Sobre Mí" class="hover:text-viking-gold transition-colors">Sobre Mí</a>
+                    <a href="#contacto" data-section="contacto" aria-label="Ir a Contacto" title="Ir a Contacto" class="hover:text-viking-gold transition-colors">Contacto</a>
+                </div>
             </div>
 
             <!-- Efecto linterna interactiva (Se sobrepone) -->
             <div id="energy-subject-layer" class="absolute inset-0 w-full z-[15] opacity-0 pointer-events-none">
-                <img id="glow-layer" src="assets/true-hero-final.jpg" class="absolute inset-0 w-full h-full object-cover object-[50%_10%]" alt="" />
-                <img id="dark-layer" src="assets/true-hero-final.jpg" class="absolute inset-0 w-full h-full object-cover object-[50%_10%] no-cursor" alt="" />
-                <img id="glow-layer-eyes" src="assets/true-hero-final.jpg" class="absolute inset-0 w-full h-full object-cover object-[50%_10%]" alt="" />
+                <img id="glow-layer" data-src="assets/true-hero-final.jpg" class="absolute inset-0 w-full h-full object-cover object-[50%_10%]" alt="" />
+                <img id="dark-layer" data-src="assets/true-hero-final.jpg" class="absolute inset-0 w-full h-full object-cover object-[50%_10%] no-cursor" alt="" />
+                <img id="glow-layer-eyes" data-src="assets/true-hero-final.jpg" class="absolute inset-0 w-full h-full object-cover object-[50%_10%]" alt="" />
                 <div id="lens-flare-left" class="lens-flare"></div>
                 <div id="lens-flare-right" class="lens-flare"></div>
                 <div id="energy-interaction-hotspot" class="absolute inset-0"></div>
@@ -312,7 +379,7 @@
 
             <!-- CONTENEDOR HERO 2 - Transición (INICIALMENTE OCULTO) -->
             <div id="hero2-bridge-container" class="absolute inset-0 w-full h-full pointer-events-none opacity-0 z-20" style="transition: opacity 0.3s ease;">
-                <video id="hero2-transition-video" src="assets/TRANS_scrub.mp4?v=1" playsinline muted preload="auto" class="absolute inset-0 w-full h-full object-cover object-[50%_10%]"></video>
+                <video id="hero2-transition-video" data-src="assets/TRANS_scrub.mp4?v=1" playsinline muted preload="none" class="absolute inset-0 w-full h-full object-cover object-[50%_10%]"></video>
             </div>
 
             <!-- === ELEMENTOS DEL PORTFOLIO 3D MERGEADOS AQUÍ === -->
@@ -320,12 +387,15 @@
                 <!-- Rayos de luz generados por JS -->
                 <svg id="portfolio-rays-svg" class="absolute inset-0 w-full h-full z-[5] pointer-events-none">
                     <defs>
-                        <radialGradient id="ray-grad-cone" cx="30%" cy="32%" r="70%" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9" />
-                            <stop offset="10%" stop-color="#00ffff" stop-opacity="0.6" />
-                            <stop offset="50%" stop-color="#0088ff" stop-opacity="0.1" />
+                        <!-- Gradiente lineal: intenso el primer 5%, cae fuerte después -->
+                        <linearGradient id="ray-grad-cone" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+                            <stop offset="3%" stop-color="#ccffff" stop-opacity="0.6" />
+                            <stop offset="5%" stop-color="#00ffff" stop-opacity="0.4" />
+                            <stop offset="12%" stop-color="#0088ff" stop-opacity="0.1" />
+                            <stop offset="30%" stop-color="#004488" stop-opacity="0.02" />
                             <stop offset="100%" stop-color="#000000" stop-opacity="0" />
-                        </radialGradient>
+                        </linearGradient>
                         <linearGradient id="ray-grad-hover" x1="0%" y1="0%" x2="100%" y2="0%">
                             <stop offset="0%" stop-color="#00ffff" stop-opacity="1" />
                             <stop offset="60%" stop-color="#ffd700" stop-opacity="0.8" />
@@ -342,10 +412,101 @@
                     <div class="eye-glow"></div>
                 </div>
 
+
+                <div id="portfolio-logo-reveal" class="absolute z-[10] flex flex-col items-center justify-center opacity-0 pointer-events-none transition-opacity duration-200">
+                    <h1 id="portfolio-logo-text" class="relative text-5xl md:text-6xl font-bold uppercase drop-shadow-2xl z-10 flex select-none mb-8">
+                        <!-- VIKING (Dorado/Champagne) -->
+                        <span class="logo-word flex text-viking-champagne">
+                            <span class="logo-letter" style="--i: 0;">V</span>
+                            <span class="logo-letter" style="--i: 1;">I</span>
+                            <span class="logo-letter" style="--i: 2;">K</span>
+                            <span class="logo-letter" style="--i: 3;">I</span>
+                            <span class="logo-letter" style="--i: 4;">N</span>
+                            <span class="logo-letter" style="--i: 5;">G</span>
+                        </span>
+                        <!-- IA (Cyan) -->
+                        <span class="logo-word flex text-viking-cyan mr-4 md:mr-6 ml-[0.22em]">
+                            <span class="logo-letter logo-ia-letter" style="--i: 6;">I</span>
+                            <span class="logo-letter logo-ia-letter" style="--i: 7;">A</span>
+                        </span>
+                        <!-- LATAM (Dorado/Champagne) -->
+                        <span class="logo-word flex text-viking-champagne">
+                            <span class="logo-letter" style="--i: 8;">L</span>
+                            <span class="logo-letter" style="--i: 9;">A</span>
+                            <span class="logo-letter" style="--i: 10;">T</span>
+                            <span class="logo-letter" style="--i: 11;">A</span>
+                            <span class="logo-letter" style="--i: 12;">M</span>
+                        </span>
+                    </h1>
+                    
+                    <!-- Bloque Estratégico -->
+                    <div id="portfolio-strategy-block" class="z-10 text-center max-w-[760px] px-6 opacity-0 translate-y-8 transition-all duration-300 delay-100">
+                        <h2 class="text-2xl md:text-3xl font-light text-white mb-4 drop-shadow-lg">Visión estratégica activada</h2>
+                        <p class="text-lg text-gray-300 mb-10 font-light max-w-2xl mx-auto drop-shadow-md">Creatividad, tecnología y estrategia para transformar ideas en experiencias digitales.</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-left">
+                            <div class="border-l-2 border-viking-cyan pl-4">
+                                <h3 class="text-viking-cyan font-bold tracking-wider text-sm mb-2 drop-shadow">CREATIVIDAD</h3>
+                                <p class="text-gray-300 text-sm">Dirección visual con criterio humano.</p>
+                            </div>
+                            <div class="border-l-2 border-viking-champagne pl-4">
+                                <h3 class="text-viking-champagne font-bold tracking-wider text-sm mb-2 drop-shadow">TECNOLOGÍA</h3>
+                                <p class="text-gray-300 text-sm">IA aplicada a producción real.</p>
+                            </div>
+                            <div class="border-l-2 border-viking-cyan pl-4">
+                                <h3 class="text-viking-cyan font-bold tracking-wider text-sm mb-2 drop-shadow">ESTRATEGIA</h3>
+                                <p class="text-gray-300 text-sm">Experiencias que comunican y convierten.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PREVIEW: Logo identidad en escena Portfolio (arriba izquierda) -->
+                <div id="portfolio-brand" class="absolute top-6 left-6 md:top-8 md:left-8 z-[50] pointer-events-none">
+                    <div class="flex items-center gap-2">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.5">
+                            <path d="M12 2v20M4 6l8-4 8 4M4 12l8-4 8 4" />
+                        </svg>
+                        <span class="text-[10px] md:text-[11px] tracking-[0.3em] uppercase font-semibold" style="color: #e2c799;">
+                            VIKING<span style="color: #67e8f9; font-weight: 800;">IA</span> LATAM
+                        </span>
+                    </div>
+                </div>
+
+                <!-- PREVIEW: Texto editorial (abajo izquierda) -->
+                <div id="portfolio-editorial" class="absolute bottom-10 left-6 md:bottom-14 md:left-8 z-[50] max-w-[400px] pointer-events-none">
+                    <p class="text-[8px] md:text-[9px] tracking-[0.25em] uppercase mb-3" style="color: rgba(212,175,55,0.6);">
+                        Creatividad · Tecnología · Estrategia
+                    </p>
+                    <h2 class="text-2xl md:text-[2.4rem] font-bold leading-[1.15] mb-4" style="color: #e2c799; font-family: Georgia, 'Times New Roman', serif;">
+                        Transformo ideas<br>en experiencias<br><em class="not-italic" style="color: rgba(212,175,55,0.75);">que conectan.</em>
+                    </h2>
+                    <p class="text-[9px] md:text-[10px] leading-relaxed text-gray-500 mb-5 max-w-[320px]">
+                        Soluciones digitales de alto impacto que combinan diseño, tecnología y estrategia para marcas que buscan liderar en la nueva era.
+                    </p>
+                    <a href="#portfolio" data-section="portfolio" aria-label="Ir a Portfolio" title="Ir a Portfolio" class="inline-flex items-center gap-2 px-4 py-2 border border-gray-600 text-[8px] tracking-[0.2em] uppercase text-gray-400 hover:text-viking-gold hover:border-viking-gold transition-colors rounded pointer-events-auto">
+                        <span>Ver Portfolio</span>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </a>
+                </div>
+
                 <div class="portfolio-container relative w-full h-full flex items-center justify-end pointer-events-none">
+                    <!-- Menú Horizontal de Escena Portfolio (Overlay Independiente, Sin Inclinación) -->
+                    <nav id="portfolio-scene-nav" class="uppercase text-[9px] md:text-[10px] tracking-[0.25em] font-semibold">
+                        <a href="#inicio" data-section="inicio" aria-label="Ir a Inicio" title="Ir a Inicio" class="text-gray-400 hover:text-viking-gold transition-colors">Inicio</a>
+                        <a href="#portfolio" data-section="portfolio" aria-label="Ir a Portfolio" title="Ir a Portfolio" class="text-viking-gold border-b border-viking-gold pb-0.5">Portfolio</a>
+                        <a href="#servicios" data-section="servicios" aria-label="Ir a Servicios" title="Ir a Servicios" class="text-gray-400 hover:text-viking-gold transition-colors">Servicios</a>
+                        <a href="#sobre-mi" data-section="sobre-mi" aria-label="Ir a Sobre Mí" title="Ir a Sobre Mí" class="text-gray-400 hover:text-viking-gold transition-colors">Sobre Mí</a>
+                        <a href="#contacto" data-section="contacto" aria-label="Ir a Contacto" title="Ir a Contacto" class="text-gray-400 hover:text-viking-gold transition-colors">Contacto</a>
+                    </nav>
+
+                    <!-- Efecto flama / iluminación cálida (Cuerpo del vikingo) -->
+                    <div id="portfolio-viking-overlay">
+                        <canvas id="portfolio-viking-canvas"></canvas>
+                    </div>
+
                     <!-- Cards (Derecha) - Grid Holográfico 3D -->
                     <div id="portfolio-cards-wrapper" class="portfolio-cards-wrapper grid grid-cols-1 md:grid-cols-3 gap-6 max-w-[1250px] w-full mr-4 md:mr-12 lg:mr-24 perspective-1500" style="will-change: opacity, transform; opacity: 0; transform: translateY(40px);">
-                        
                         <!-- CARD 1 -->
                         <div class="portfolio-card group cursor-pointer pointer-events-auto" data-index="0">
                             <div class="card-holographic-frame"></div>
@@ -355,7 +516,7 @@
                                 <span class="edge-line"></span>
                             </div>
                             <div class="card-image-box">
-                                <img src="assets/viking_ship_sea_1781971283131.png" class="card-thumb-img" alt="Rebranding">
+                                <img src="assets/hero-final-frame-fixed.jpg" class="card-thumb-img" alt="Rebranding">
                                 <div class="card-thumb-glow"></div>
                             </div>
                             <div class="card-text-box">
@@ -450,7 +611,7 @@
                                 <span class="edge-line"></span>
                             </div>
                             <div class="card-image-box">
-                                <img src="assets/viking_warrior_shield_1781971346707.png" class="card-thumb-img" alt="Content">
+                                <img src="assets/video_frame_last.png" class="card-thumb-img" alt="Content">
                                 <div class="card-thumb-glow"></div>
                             </div>
                             <div class="card-text-box">
@@ -467,10 +628,164 @@
         </div>
     </div>
 
+    <main id="site-content" class="site-content">
+        <section id="servicios" class="content-section content-section--services">
+            <div class="content-shell">
+                <div class="section-kicker">Servicios</div>
+                <div class="section-heading-row">
+                    <h2>Producción visual, sistemas web y contenido con IA.</h2>
+                    <p>VikingIA Latam combina criterio creativo, producción visual, contenido con IA y experiencias web a medida. Este sitio es el primer caso insignia de esa búsqueda.</p>
+                </div>
+
+                <div class="service-grid">
+                    <article class="service-card">
+                        <span>01</span>
+                        <h3>Dirección creativa con IA</h3>
+                        <p>Conceptos visuales, moodboards, prompts, estilo de marca y narrativa para piezas que se sientan propias.</p>
+                    </article>
+                    <article class="service-card">
+                        <span>02</span>
+                        <h3>Motion & contenido</h3>
+                        <p>Videos cortos, loops, assets para redes, piezas de campaña y storytelling visual con terminación premium.</p>
+                    </article>
+                    <article class="service-card">
+                        <span>03</span>
+                        <h3>Sitios y experiencias web</h3>
+                        <p>Landing pages, portfolios, micrositios interactivos y prototipos que combinan diseño, movimiento y foco comercial.</p>
+                    </article>
+                    <article class="service-card">
+                        <span>04</span>
+                        <h3>Automatización liviana</h3>
+                        <p>Flujos de trabajo, sistemas de contenido y herramientas simples para acelerar producción sin perder control creativo.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="sobre-mi" class="content-section content-section--about">
+            <div class="content-shell about-layout">
+                <div>
+                    <div class="section-kicker">Sobre mí</div>
+                    <h2>VikingIA Latam nace para unir criterio creativo, tecnología y ejecución.</h2>
+                </div>
+                <div class="about-copy">
+                    <p>Soy Mariano Gecelewicz. Este proyecto funciona como laboratorio y portfolio: una forma de mostrar cómo la IA puede convertirse en dirección visual concreta, contenido utilizable y experiencias digitales con personalidad.</p>
+                    <p>El foco está en marcas, emprendedores y proyectos que necesitan verse distintos, producir más rápido y sostener una identidad visual reconocible.</p>
+                    <div class="about-metrics">
+                        <span><strong>IA</strong> visual</span>
+                        <span><strong>Web</strong> interactiva</span>
+                        <span><strong>Motion</strong> contenido</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contacto" class="content-section content-section--contact">
+            <div class="content-shell contact-panel">
+                <div>
+                    <div class="section-kicker">Contacto</div>
+                    <h2>Hablemos del próximo proyecto.</h2>
+                    <p>Si necesitás una identidad visual, una web con impacto o contenido generado con IA y dirección humana, escribime y armamos el primer mapa.</p>
+                </div>
+                <div class="contact-actions">
+                    <a id="link-whatsapp" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                    <a id="link-linkedin" href="#" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                    <a id="link-ugc" href="#" target="_blank" rel="noopener noreferrer">Portfolio UGC</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
 
 
     <script>
+        // --- FORZAR SCROLL INICIAL Y MODO QA ---
+        if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+        }
+        // Limpiar sesión para siempre pedir clave en QA
+        sessionStorage.removeItem('viking_unlocked');
+        
+        // Remover hash si existe para evitar saltos del navegador
+        if (window.location.hash) {
+            history.replaceState(null, null, window.location.pathname + window.location.search);
+        }
+        
+        // Forzar arriba
+        window.scrollTo(0, 0);
+
         document.addEventListener("DOMContentLoaded", () => {
+            // Re-forzar arriba por las dudas al cargar el DOM
+            window.scrollTo(0, 0);
+            
+            // --- DETECTAR DISPOSITIVO MÓVIL (MOBILE LITE BYPASS) ---
+            const isMobile = window.innerWidth < 768 || window.matchMedia("(max-width: 767px)").matches;
+            window.isMobileDevice = isMobile; // Exportar al ámbito global
+
+            // --- FRONTEND LOCK SCREEN LOGIC ---
+           if (sessionStorage.getItem("viking_unlocked") === "true") {
+            const lockScreen = document.getElementById("viking-lock-screen");
+            if (lockScreen) lockScreen.style.display = "none";
+            
+            // Initialize standard links
+            document.getElementById("link-whatsapp").href = VIKING_LINKS.whatsapp;
+            document.getElementById("link-linkedin").href = VIKING_LINKS.linkedin;
+            document.getElementById("link-ugc").href = VIKING_LINKS.ugcPortfolio;
+           }
+
+            let isLocked = false;
+            const lockScreen = document.getElementById("viking-lock-screen");
+            if (lockScreen && sessionStorage.getItem('viking_unlocked') !== 'true') {
+                    isLocked = true;
+                    document.body.style.overflow = 'hidden'; // Bloquear scroll nativo
+                    
+                    const lockInput = document.getElementById("viking-lock-input");
+                    const lockBtn = document.getElementById("viking-lock-btn");
+                    const lockError = document.getElementById("viking-lock-error");
+
+                    const attemptUnlock = () => {
+                        if (lockInput.value === 'VIKINGIA-V1') {
+                            sessionStorage.setItem('viking_unlocked', 'true');
+                            
+                            // Initialize standard links
+                            document.getElementById("link-whatsapp").href = VIKING_LINKS.whatsapp;
+                            document.getElementById("link-linkedin").href = VIKING_LINKS.linkedin;
+                            document.getElementById("link-ugc").href = VIKING_LINKS.ugcPortfolio;
+
+                            isLocked = false;
+                            document.body.style.overflow = '';
+                            lockScreen.style.opacity = '0';
+                            setTimeout(() => {
+                                lockScreen.remove();
+                                if (isMobile) {
+                                    startMobileLite();
+                                } else {
+                                    if (heroVideo.readyState >= 1) startMotor();
+                                }
+                            }, 1000);
+                        } else {
+                            lockError.style.opacity = '1';
+                            setTimeout(() => lockError.style.opacity = '0', 2000);
+                            lockInput.value = '';
+                        }
+                    };
+
+                    lockBtn.addEventListener('click', attemptUnlock);
+                    lockInput.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') attemptUnlock();
+                    });
+                } else if (lockScreen) {
+                    lockScreen.remove();
+                    // Initialize standard links
+                    document.getElementById("link-whatsapp").href = VIKING_LINKS.whatsapp;
+                    document.getElementById("link-linkedin").href = VIKING_LINKS.linkedin;
+                    document.getElementById("link-ugc").href = VIKING_LINKS.ugcPortfolio;
+                    
+                    if (isMobile) {
+                        setTimeout(startMobileLite, 50);
+                    }
+                }
+
             const heroVideo = document.getElementById("hero-video");
             const scrolldown = document.getElementById("scrolldown-indicator");
             const nav = document.getElementById("main-nav");
@@ -478,6 +793,9 @@
             const loader = document.getElementById("loader");
             const bridgeImg = document.getElementById("bridge-image");
             const energyLayer = document.getElementById("energy-subject-layer");
+            const siteContent = document.getElementById("site-content");
+            const navLinks = document.querySelectorAll('#main-nav a, #portfolio-scene-nav a');
+            const staticSections = Array.from(document.querySelectorAll(".content-section"));
             
             const heroEnd = 0.4;
             const handoffEnd = 0.6;
@@ -489,6 +807,7 @@
             let lastSeekTime = -1;
             let currentPhase = "INIT";
             let motorStarted = false;
+            let lastNavState = "";
 
             window.addEventListener("scroll", () => {
                 let scrollPos = document.documentElement.scrollTop || document.body.scrollTop;
@@ -497,16 +816,25 @@
             });
 
             function updateMotor() {
+                if (isMobile) return;
+                if (isLocked) {
+                    requestAnimationFrame(updateMotor);
+                    return;
+                }
+
                 // Interpolación suave del scroll
                 currentScroll += (targetScroll - currentScroll) * 0.12;
 
                 const videoDuration = heroVideo.duration || 8.0;
                 let targetTime = 0;
 
+                // Helper: detectar si estamos en secciones estáticas
+                const staticNavOffset = Math.min(window.innerHeight * 0.55, 420);
+                const isStaticContent = siteContent && window.scrollY >= (siteContent.getBoundingClientRect().top + window.scrollY) - staticNavOffset;
+
                 if (currentScroll <= heroEnd) {
                     if (currentPhase !== "HERO") {
                         currentPhase = "HERO"; document.body.classList.remove('post-hero-active');
-                        nav.style.opacity = 0; nav.style.pointerEvents = "none";
                         postHeroUI.style.opacity = 0; postHeroUI.style.transform = `translateY(30px)`;
                         bridgeImg.style.opacity = 0; if (energyLayer) energyLayer.style.opacity = 0;
                     }
@@ -525,14 +853,51 @@
                     
                     const portUiOpRaw = getComputedStyle(document.documentElement).getPropertyValue('--port-ui-opacity');
                     const portUiOp = portUiOpRaw ? parseFloat(portUiOpRaw) : 1;
-                    const finalUiOp = Math.min(uiProgress, portUiOp);
+                    
+                    const heroUiOp = isStaticContent ? 0 : Math.min(uiProgress, portUiOp);
 
-                    nav.style.opacity = finalUiOp;
-                    nav.style.pointerEvents = finalUiOp > 0.5 ? "auto" : "none";
-                    nav.style.transform = `translateY(var(--nav-offset-y, 0px))`;
-                    postHeroUI.style.opacity = finalUiOp;
-                    postHeroUI.style.transform = `scale(var(--hero-ui-scale, 1)) translateY(calc(${(1 - finalUiOp) * 30}px + var(--hero-ui-offset-y, 0px)))`;
+                    postHeroUI.style.opacity = heroUiOp;
+                    postHeroUI.style.transform = `scale(var(--hero-ui-scale, 1)) translateY(calc(${(1 - heroUiOp) * 30}px + var(--hero-ui-offset-y, 0px)))`;
                 }
+
+                // === ESTADOS DISCRETOS DE NAVEGACIÓN ===
+                let targetNavState = "nav-state-hero";
+                const isPortfolioActive = document.body.classList.contains("portfolio-active");
+
+                if (isPortfolioActive || isStaticContent) {
+                    targetNavState = "nav-state-portfolio";
+                } else if (currentScroll > 0.05) {
+                    targetNavState = "nav-state-exiting-up";
+                }
+
+                // Solo actualizar DOM si el estado cambió (evitar reflows por frame)
+                if (targetNavState !== lastNavState) {
+                    nav.className = `fixed top-0 left-0 w-full z-50 px-4 md:px-8 py-4 md:py-6 flex items-center transition-all duration-500 ${targetNavState}`;
+                    lastNavState = targetNavState;
+                }
+
+                // === ACTUALIZACIÓN DEL LINK ACTIVO ===
+                let activeId = "inicio";
+                if (isStaticContent) {
+                    const scrollPos = window.scrollY + window.innerHeight * 0.3;
+                    for (let i = staticSections.length - 1; i >= 0; i--) {
+                        if ((staticSections[i].getBoundingClientRect().top + window.scrollY) <= scrollPos) {
+                            activeId = staticSections[i].getAttribute("id");
+                            break;
+                        }
+                    }
+                } else if (targetNavState === "nav-state-portfolio") {
+                    activeId = "portfolio";
+                }
+
+                navLinks.forEach(link => {
+                    const href = link.getAttribute("href").substring(1);
+                    if (href === activeId) {
+                        link.className = "text-viking-gold border-b border-viking-gold pb-1 transition-colors";
+                    } else {
+                        link.className = "text-gray-400 hover:text-viking-gold border-b border-transparent pb-1 transition-colors";
+                    }
+                });
 
                 // Interpolación suave del tiempo del video
                 smoothedTime += (targetTime - smoothedTime) * 0.18;
@@ -545,7 +910,92 @@
                 requestAnimationFrame(updateMotor);
             }
 
+            function runMobileIntro() {
+                const intro = document.getElementById("mobile-intro");
+                const quickLinks = document.getElementById("mobile-quick-links");
+                if (!intro || !postHeroUI) return;
+                
+                // Activar estado de intro (oculta logo y subtítulo mediante CSS)
+                postHeroUI.classList.add("mobile-intro-active");
+                intro.classList.add("mobile-intro-active");
+                
+                const phrase = "CREATIVIDAD + IA";
+                intro.innerHTML = phrase.split("").map(char => {
+                    if (char === " ") return "<span>&nbsp;</span>";
+                    return `<span class="inline-block transition-all origin-center" style="transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.6s ease, filter 0.6s ease;">${char}</span>`;
+                }).join("");
+                
+                // Mostrar contenedor
+                intro.style.opacity = "1";
+                
+                // Esperar 300ms antes de iniciar la dispersión
+                setTimeout(() => {
+                    const spans = intro.querySelectorAll("span");
+                    spans.forEach(span => {
+                        const angle = Math.random() * Math.PI * 2;
+                        const dist = Math.random() * 80 + 40; // Distancia de dispersión
+                        const x = Math.cos(angle) * dist;
+                        const y = Math.sin(angle) * dist;
+                        const rot = (Math.random() - 0.5) * 60; // Rotación aleatoria
+                        
+                        span.style.transform = `translate(${x}px, ${y}px) rotate(${rot}deg) scale(0.6)`;
+                        span.style.filter = "blur(4px)";
+                        span.style.opacity = "0";
+                    });
+                    
+                    // A los 900ms totales de carga, desvanecer intro y revelar logo real con links
+                    setTimeout(() => {
+                        intro.style.display = "none";
+                        postHeroUI.classList.remove("mobile-intro-active");
+                        postHeroUI.classList.add("mobile-intro-finished");
+                        
+                        if (quickLinks) {
+                            quickLinks.classList.add("mobile-links-visible");
+                        }
+                    }, 600);
+                }, 300);
+            }
+
+            function startMobileLite() {
+                if (motorStarted) return;
+                motorStarted = true;
+                
+                // Ocultar cargador rápido
+                if (loader) {
+                    loader.classList.add("opacity-0");
+                    setTimeout(() => loader.style.display = "none", 200);
+                }
+                
+                // Mostrar elementos visuales móviles
+                postHeroUI.style.opacity = "1";
+                postHeroUI.style.transform = "none";
+                postHeroUI.style.pointerEvents = "auto";
+                
+                bridgeImg.style.opacity = "1";
+                bridgeImg.style.pointerEvents = "auto";
+                
+                const portfolio = document.getElementById("portfolio");
+                if (portfolio) {
+                    portfolio.style.opacity = "1";
+                    portfolio.style.pointerEvents = "auto";
+                    portfolio.classList.add("portfolio-interactive");
+                }
+                
+                nav.style.opacity = "1";
+                nav.style.pointerEvents = "auto";
+                
+                // Iniciar observer de menú en móvil
+                initMobileNavigationObserver();
+
+                // Correr animación de intro tipográfica
+                runMobileIntro();
+            }
+
             function startMotor() {
+                if (isMobile) {
+                    startMobileLite();
+                    return;
+                }
                 if (motorStarted) return;
                 motorStarted = true;
                 loader.classList.add("opacity-0");
@@ -554,9 +1004,55 @@
                 requestAnimationFrame(updateMotor);
             }
 
-            // Arranque del motor cuando el video esté listo
-            heroVideo.addEventListener('loadedmetadata', startMotor);
-            if (heroVideo.readyState >= 1) startMotor();
+            // Carga de videos condicionada al tipo de dispositivo (Desktop vs Mobile Lite)
+            if (!isMobile) {
+                const bridgeImg = document.getElementById("bridge-image");
+                if (bridgeImg) bridgeImg.src = bridgeImg.getAttribute("data-src-desktop");
+
+                const glowLayer = document.getElementById("glow-layer");
+                if (glowLayer) glowLayer.src = glowLayer.getAttribute("data-src");
+
+                const darkLayer = document.getElementById("dark-layer");
+                if (darkLayer) darkLayer.src = darkLayer.getAttribute("data-src");
+
+                const glowLayerEyes = document.getElementById("glow-layer-eyes");
+                if (glowLayerEyes) glowLayerEyes.src = glowLayerEyes.getAttribute("data-src");
+
+                if (heroVideo) {
+                    heroVideo.src = heroVideo.dataset.src || heroVideo.getAttribute('data-src');
+                    heroVideo.load();
+                    
+                    const onMetadata = () => {
+                        startMotor();
+                        heroVideo.removeEventListener('loadedmetadata', onMetadata);
+                    };
+                    
+                    if (heroVideo.readyState >= 1) {
+                        onMetadata();
+                    } else {
+                        heroVideo.addEventListener('loadedmetadata', onMetadata);
+                    }
+                }
+                
+                const transVideo = document.getElementById("hero2-transition-video");
+                if (transVideo) {
+                    transVideo.src = transVideo.dataset.src || transVideo.getAttribute('data-src');
+                    transVideo.load();
+                }
+
+                // Cargar imágenes HD de vikingo para desktop
+                const openEyes = document.getElementById("viking-open-eyes-static");
+                if (openEyes) openEyes.src = openEyes.dataset.src || openEyes.getAttribute("data-src");
+            } else {
+                // MOBILE: Cargar versión optimizada para bridge-image
+                const bridgeImg = document.getElementById("bridge-image");
+                if (bridgeImg) bridgeImg.src = bridgeImg.getAttribute("data-src-mobile");
+
+                // En móvil, la carga rápida arranca inmediatamente si el bloqueo no está activo
+                if (sessionStorage.getItem('viking_unlocked') === 'true') {
+                    setTimeout(startMobileLite, 50);
+                }
+            }
 
             const darkLayer = document.getElementById('dark-layer');
             const glowLayerEyes = document.getElementById('glow-layer-eyes');
@@ -658,8 +1154,13 @@
                 flareRight.classList.remove('power-on');
             });
 
-            // rAF loop: LERP suave del radio de la linterna
+            // rAF loop: LERP suave del radio de la linterna y motor de scroll
             function revealLoop() {
+                if (isLocked) {
+                    requestAnimationFrame(revealLoop);
+                    return; // Pausar linterna si está bloqueado
+                }
+
                 currentRadius += (targetRadius - currentRadius) * 0.14;
 
                 if (currentRadius < 0.5) {
@@ -674,10 +1175,182 @@
             }
 
             revealLoop();
+
+            // --- NAVEGACIÓN ANCHORS UNIFICADA ---
+            window.scrollToSectionExact = function(targetId, behavior = "smooth") {
+                if (targetId === '#inicio') {
+                    window.scrollTo({ top: 0, behavior });
+                    return;
+                }
+                
+                if (targetId === '#portfolio' && !isMobile) {
+                    const wrapper = document.getElementById("scroll-wrapper");
+                    if (wrapper) {
+                        const wHeight = window.innerHeight;
+                        const heroEndOffset = 2.0 * wHeight;
+                        const pauseScrollArea = 0.5 * wHeight;
+                        const fadeScrollArea = 0.5 * wHeight;
+                        const transScrollArea = 2.0 * wHeight;
+                        
+                        const endVideoOffset = heroEndOffset + pauseScrollArea + fadeScrollArea + transScrollArea;
+                        const portScrollArea = 1.5 * wHeight;
+                        const portfolioStableY = wrapper.offsetTop + endVideoOffset + (portScrollArea * 0.50);
+                        
+                        window.scrollTo({ top: portfolioStableY, behavior });
+                    }
+                    return;
+                }
+                
+                const targetEl = document.querySelector(targetId);
+                if (targetEl) {
+                    const targetY = targetEl.getBoundingClientRect().top + window.scrollY;
+                    window.scrollTo({ top: targetY, behavior });
+                }
+            };
+
+            const anchorLinks = document.querySelectorAll('a[href^="#"]');
+            anchorLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    // Obtener el href actual en el momento del click
+                    const currentHref = link.getAttribute('href');
+                    
+                    // Si el href ya no empieza con # (ej. fue cambiado a URL externa), ignorar
+                    if (!currentHref || !currentHref.startsWith('#') || currentHref === '#') return;
+
+                    e.preventDefault();
+                    window.scrollToSectionExact(currentHref, 'smooth');
+                    history.pushState(null, null, currentHref);
+                });
+            });
+
+            // Manejo de carga inicial con hash
+            setTimeout(() => {
+                if (!location.hash) return;
+                window.scrollToSectionExact(location.hash, 'auto');
+            }, 600);
+
+            // --- LÓGICA DE MENÚ MÓVIL (HAMBURGUESA & DRAWER OVERLAY) ---
+            const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+            const mobileMenuDrawer = document.getElementById("mobile-menu-drawer");
+            const hamburgerPath = document.getElementById("hamburger-icon-path");
+            
+            function openMobileMenu() {
+                if (!mobileMenuDrawer) return;
+                mobileMenuDrawer.classList.add("mobile-menu-open");
+                mobileMenuBtn.setAttribute("aria-expanded", "true");
+                document.body.style.overflow = "hidden"; // Bloquear scroll
+                if (hamburgerPath) {
+                    // Cambiar icono a X
+                    hamburgerPath.setAttribute("d", "M6 18L18 6M6 6l12 12");
+                }
+            }
+            
+            function closeMobileMenu() {
+                if (!mobileMenuDrawer) return;
+                mobileMenuDrawer.classList.remove("mobile-menu-open");
+                mobileMenuBtn.setAttribute("aria-expanded", "false");
+                document.body.style.overflow = ""; // Restaurar scroll
+                if (hamburgerPath) {
+                    // Cambiar de nuevo a hamburguesa
+                    hamburgerPath.setAttribute("d", "M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5");
+                }
+            }
+            
+            if (mobileMenuBtn && mobileMenuDrawer) {
+                mobileMenuBtn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    const isOpen = mobileMenuDrawer.classList.contains("mobile-menu-open");
+                    if (isOpen) {
+                        closeMobileMenu();
+                    } else {
+                        openMobileMenu();
+                    }
+                });
+                
+                // Cerrar al hacer clic en el fondo del drawer o fuera del contenedor nav
+                mobileMenuDrawer.addEventListener("click", (e) => {
+                    const navContainer = mobileMenuDrawer.querySelector("nav");
+                    if (navContainer && !navContainer.contains(e.target)) {
+                        closeMobileMenu();
+                    }
+                });
+
+                // Evitar rebote de scroll en iOS al arrastrar el menú drawer
+                mobileMenuDrawer.addEventListener("touchmove", (e) => {
+                    e.preventDefault();
+                }, { passive: false });
+                
+                // Cerrar con Escape
+                window.addEventListener("keydown", (e) => {
+                    if (e.key === "Escape" && mobileMenuDrawer.classList.contains("mobile-menu-open")) {
+                        closeMobileMenu();
+                    }
+                });
+                
+                // Cerrar al tocar enlaces del drawer (el click event global ya hace scroll)
+                const drawerLinks = mobileMenuDrawer.querySelectorAll("a[href^='#']");
+                drawerLinks.forEach(link => {
+                    link.addEventListener("click", () => {
+                        closeMobileMenu();
+                    });
+                });
+            }
+
+            // --- OBSERVADOR DE DESLIZAMIENTO EN MÓVIL PARA NAVEGACIÓN ---
+            function initMobileNavigationObserver() {
+                const mobLinks = document.querySelectorAll('#main-nav nav a, #mobile-menu-drawer nav a, #mobile-quick-links a');
+                const sections = [
+                    document.getElementById("portfolio"),
+                    document.getElementById("servicios"),
+                    document.getElementById("sobre-mi"),
+                    document.getElementById("contacto")
+                ];
+                
+                function updateMobileActiveLink() {
+                    let activeId = "inicio";
+                    const scrollPos = window.scrollY + window.innerHeight * 0.35;
+                    
+                    for (let i = sections.length - 1; i >= 0; i--) {
+                        const sec = sections[i];
+                        if (sec && (sec.getBoundingClientRect().top + window.scrollY) <= scrollPos) {
+                            activeId = sec.getAttribute("id");
+                            break;
+                        }
+                    }
+                    
+                    mobLinks.forEach(link => {
+                        const href = link.getAttribute("href").substring(1);
+                        if (href === activeId) {
+                            link.classList.add("text-viking-gold");
+                            link.classList.remove("text-gray-400");
+                        } else {
+                            link.classList.remove("text-viking-gold");
+                            link.classList.add("text-gray-400");
+                        }
+                    });
+                }
+                
+                window.addEventListener("scroll", updateMobileActiveLink);
+                updateMobileActiveLink();
+            }
+
+            // Modal CTA to Contact handler
+            const modalContactCta = document.querySelector('#modal-content-box .group');
+            if (modalContactCta) {
+                modalContactCta.addEventListener('click', (e) => {
+                    if (modalContactCta.getAttribute('href') !== '#contacto') return;
+                    e.preventDefault();
+                    e.stopPropagation(); // Evitar doble disparo del global
+                    document.getElementById('modal-close-btn').click();
+                    setTimeout(() => {
+                        window.scrollToSectionExact('#contacto', 'smooth');
+                    }, 50);
+                });
+            }
         });
     </script>
     <!-- Portfolio 3D Cards Engine -->
-    <script src="portfolio-section.js?v=final30" defer></script>
+    <script src="portfolio-section.js?v=final74" defer></script>
 
     <!-- Modal de Proyecto -->
     <div id="project-modal" class="fixed inset-0 z-[100] flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-500">
@@ -694,19 +1367,26 @@
             <div class="grid grid-cols-1 md:grid-cols-2 h-full">
                 <!-- Imagen/Media -->
                 <div class="relative h-64 md:h-auto overflow-hidden bg-black">
-                    <img id="modal-img" src="" alt="Project Preview" class="absolute inset-0 w-full h-full object-cover opacity-80" />
+                    <img id="modal-img" src="assets/hero-final-frame-fixed.jpg" alt="Project Preview" class="absolute inset-0 w-full h-full object-cover opacity-80" />
                     <!-- Efecto overlay holográfico -->
                     <div class="absolute inset-0 bg-gradient-to-t from-[#0a0f18] to-transparent md:bg-gradient-to-r md:from-transparent md:to-[#0a0f18]"></div>
                 </div>
                 
                 <!-- Info -->
                 <div class="p-8 md:p-12 flex flex-col justify-center">
-                    <div class="inline-block px-3 py-1 bg-viking-cyan/20 border border-viking-cyan/50 text-viking-cyan text-xs tracking-widest uppercase rounded-full w-max mb-4" id="modal-category">Categoría</div>
-                    <h3 id="modal-title" class="text-3xl md:text-4xl font-bold text-white mb-4">Título del Proyecto</h3>
-                    <p id="modal-desc" class="text-gray-400 leading-relaxed mb-8">Descripción detallada del proyecto. Aquí podrás explicar de qué trata, qué tecnologías se usaron y cuál fue el resultado final para el cliente.</p>
-                    <a href="#" id="modal-link" class="inline-flex items-center gap-2 text-viking-cyan font-medium hover:text-white transition-colors w-max group">
-                        <span>Ver Proyecto Completo</span>
-                        <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    <div class="inline-block px-3 py-1 bg-viking-cyan/20 border border-viking-cyan/50 text-viking-cyan text-xs tracking-widest uppercase rounded-full w-max mb-4" id="modal-category"></div>
+                    <h3 id="modal-title" class="text-3xl md:text-4xl font-bold text-white mb-4"></h3>
+                    <p id="modal-desc" class="text-gray-300 text-sm md:text-base leading-relaxed mb-6"></p>
+                    
+                    <!-- Bullets -->
+                    <ul id="modal-bullets" class="space-y-3 mb-8">
+                        <!-- Llenado dinámico -->
+                    </ul>
+                    
+                    <!-- CTA -->
+                    <a href="#contacto" data-section="contacto" aria-label="Ir a Contacto" title="Ir a Contacto" class="inline-flex items-center gap-3 px-6 py-3 bg-viking-gold/10 border border-viking-gold text-viking-gold hover:bg-viking-gold hover:text-black transition-colors rounded uppercase tracking-widest text-xs font-semibold w-max group">
+                        <span>Iniciar Proyecto Similar</span>
+                        <svg class="transform group-hover:translate-x-1 transition-transform" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                     </a>
                 </div>
             </div>

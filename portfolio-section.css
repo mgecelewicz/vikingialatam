@@ -2,8 +2,15 @@
 
 #portfolio {
     /* Calibración base para los vectores de las cards (frame final de TRANS_scrub.mp4) */
-    --eye-origin-x: 30%;
-    --eye-origin-y: 32%;
+    --eye-origin-x: 24%;
+    --eye-origin-y: 35%;
+
+    /* === CONTROLES AJUSTABLES DEL CONO DE LUZ (tocá estos en DevTools) === */
+    --cone-spread-top: 900;      /* px extra arriba de las tarjetas */
+    --cone-spread-bottom: 3500;  /* px extra abajo de las tarjetas */
+    --cone-intensity: 0.43;      /* opacidad general del haz (0-1) */
+    --eye-separation: 25;        /* px de separación entre los dos ojos */
+    --cone-angle-offset: 0;      /* px para rotar el haz arriba/abajo (valores positivos = apunta más abajo) */
 
     /* Variables del Motor LERP de Scroll (estado inicial) */
     --viking-opacity: 1;
@@ -17,6 +24,200 @@
     --hero-ui-scale: 1.0;
     --hero-ui-offset-y: 0px;
     --nav-offset-y: 0px;
+}
+
+#main-nav {
+    transition: opacity 0.45s ease, transform 0.45s ease;
+    will-change: opacity, transform;
+}
+
+#main-nav nav {
+    border: 1px solid rgba(226, 199, 153, 0);
+    border-radius: 999px;
+    background: rgba(3, 8, 17, 0);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    padding: 10px 18px;
+    transform-origin: center top;
+    transition:
+        transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1),
+        opacity 0.5s ease,
+        background-color 0.5s ease,
+        border-color 0.5s ease,
+        box-shadow 0.5s ease;
+}
+
+/* Nav Discrete States */
+
+/* Hero: logo visible + nav pill centered, dark rail for legibility */
+#main-nav.nav-state-hero {
+    opacity: 1;
+    pointer-events: auto;
+    justify-content: center;
+    gap: 1.5rem;
+}
+#main-nav.nav-state-hero nav {
+    transform: translateY(0);
+    background: rgba(3, 8, 17, 0.45);
+    border-color: rgba(226, 199, 153, 0.15);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+}
+
+/* Hidden: completely invisible during Hero 2 / zoom / cinematic transition */
+#main-nav.nav-state-hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+#main-nav.nav-state-hidden nav {
+    transform: translateY(-20px);
+}
+
+/* nav-state-exiting-up: clean upward exit transition for main-nav (logo + menu + spacer) */
+#main-nav.nav-state-exiting-up {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    justify-content: center !important;
+    gap: 1.5rem !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    flex-direction: row !important;
+    transform: translateY(-60px) scale(0.96) !important;
+    filter: blur(4px);
+    transition: 
+        opacity 550ms cubic-bezier(0.25, 1, 0.5, 1),
+        transform 550ms cubic-bezier(0.25, 1, 0.5, 1),
+        filter 550ms cubic-bezier(0.25, 1, 0.5, 1) !important;
+}
+#main-nav.nav-state-exiting-up nav {
+    transform: none !important;
+}
+
+/* Portfolio: vertical dot rail on right edge */
+#main-nav.nav-state-portfolio {
+    opacity: 1;
+    pointer-events: auto;
+    /* Override flex row → position as vertical rail */
+    position: fixed;
+    top: 50%;
+    left: auto;
+    right: 1rem;
+    width: auto;
+    transform: translateY(-50%);
+    flex-direction: column;
+    padding: 0;
+    gap: 0;
+    z-index: 60;
+}
+#main-nav.nav-state-portfolio > div:first-child {
+    display: none; /* Hide logo icon */
+}
+#main-nav.nav-state-portfolio > div:last-child {
+    display: none; /* Hide spacer */
+}
+#main-nav.nav-state-portfolio nav {
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 0.7rem 0.45rem;
+    border-radius: 20px;
+    background: rgba(3, 8, 17, 0.35);
+    border-color: rgba(226, 199, 153, 0.08);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transform: none;
+    align-items: center;
+    justify-content: center;
+    --tw-space-x-reverse: 0;
+}
+/* Turn nav links into dots */
+#main-nav.nav-state-portfolio nav a {
+    font-size: 0;        /* Hide text */
+    line-height: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    border: none !important;
+    padding: 0;
+    transition: all 0.3s ease;
+    position: relative;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    flex: 0 0 auto;
+}
+#main-nav.nav-state-portfolio nav a:hover {
+    background: rgba(255, 255, 255, 0.5);
+    transform: scale(1.3);
+}
+/* Active dot = gold */
+#main-nav.nav-state-portfolio nav a.text-viking-gold {
+    background: #d4af37 !important;
+    box-shadow: 0 0 6px rgba(212, 175, 55, 0.5);
+    transform: scale(1.28);
+    transform-origin: center;
+}
+@media (max-width: 768px) {
+    /* Mobile: keep compact horizontal nav, not vertical */
+    #main-nav.nav-state-portfolio {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        transform: none;
+        flex-direction: row;
+        justify-content: center;
+        padding: 0.5rem 1rem;
+    }
+    #main-nav.nav-state-portfolio nav {
+        flex-direction: row;
+        gap: 0;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: rgba(3, 8, 17, 0.85);
+    }
+    #main-nav.nav-state-portfolio nav a {
+        font-size: 8px;
+        line-height: normal;
+        width: auto;
+        height: auto;
+        border-radius: 0;
+        background: none;
+        color: #9ca3af;
+        padding: 0 6px;
+    }
+    #main-nav.nav-state-portfolio nav a.text-viking-gold {
+        width: auto;
+        height: auto;
+        background: none !important;
+        box-shadow: none;
+        color: #d4af37;
+    }
+}
+
+/* === PORTFOLIO SCENE OVERLAYS === */
+#portfolio-brand,
+#portfolio-editorial {
+    /* Inherit opacity from parent #portfolio div */
+    transition: opacity 0.7s ease;
+}
+
+/* Static sections: nav centered, solid glass, logo hidden */
+#main-nav.nav-state-static {
+    opacity: 1;
+    pointer-events: auto;
+    justify-content: center;
+}
+#main-nav.nav-state-static > div:first-child {
+    display: none;
+}
+#main-nav.nav-state-static nav {
+    transform: translateY(0);
+    background: rgba(3, 8, 17, 0.88);
+    border-color: rgba(226, 199, 153, 0.3);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.5);
 }
 
 /* Override classes para ocultar UI HTML duplicada mediante Crossfade Progresivo */
@@ -48,32 +249,123 @@
 }
 
 .eye-glow {
-    position: absolute;
-    width: 15px;
-    height: 8px;
-    background: #ffffff;
-    border-radius: 50%;
-    mix-blend-mode: screen;
-    opacity: var(--eye-opacity);
-    transform: translate(-50%, -50%) scale(var(--eye-scale));
-    filter: blur(2px);
-    box-shadow: 0 0 10px rgba(0, 255, 255, 0.8), 0 0 25px rgba(0, 255, 255, 0.4);
+    /* Ocultado: los rayos SVG ya nacen desde #portfolio-eye-origin,
+       este elemento visible creaba un "ojo replicado" sobre la cara */
+    display: none;
 }
 
 /* ========= RAYOS SVG ========= */
 #portfolio-rays-svg {
-    /* Esta máscara corta cualquier luz a la izquierda del ojo, garantizando que la luz no se dibuje por encima de la cara del vikingo, simulando profundidad perfecta */
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 29%, black 31%, black 100%);
-    mask-image: linear-gradient(to right, transparent 0%, transparent 29%, black 31%, black 100%);
+    /* Esta máscara corta cualquier luz a la izquierda del ojo para que no pinte sobre la cara del vikingo */
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent calc(var(--eye-origin-x) - 2%), black calc(var(--eye-origin-x) + 1%), black 100%);
+    mask-image: linear-gradient(to right, transparent 0%, transparent calc(var(--eye-origin-x) - 2%), black calc(var(--eye-origin-x) + 1%), black 100%);
 }
 
 .portfolio-ray {
     fill: url(#ray-grad-cone);
-    opacity: 0.15;
+    opacity: 0.3;
     transition: filter 0.4s ease, opacity 0.4s ease;
-    filter: blur(40px); /* Desenfoque masivo para derretir los bordes geométricos */
+    filter: blur(15px); /* Desenfoque moderado para ver la forma cónica del haz de luz */
     mix-blend-mode: screen;
-    clip-path: circle(calc(2000px - var(--rays-offset) * 1px) at var(--eye-origin-x) var(--eye-origin-y));
+}
+
+/* ========= EFECTO Hover: Ojos Cerrados (State class control) */
+body.eyes-closed-mode #portfolio-logo-reveal {
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+#portfolio-logo-reveal {
+    /* Mobile by default */
+    inset: 0;
+    width: 100%;
+    right: auto;
+    top: 0;
+    height: 100%;
+    padding: 2rem;
+}
+
+body.eyes-closed-mode #portfolio-logo-text {
+    text-shadow:
+        0 0 10px rgba(212,175,55,0.45),
+        0 0 22px rgba(0,229,255,0.18);
+    filter: brightness(1.18);
+}
+
+body.eyes-closed-mode #portfolio-logo-text .logo-ia-letter {
+    text-shadow:
+        0 0 12px rgba(0,229,255,0.8),
+        0 0 26px rgba(0,229,255,0.35);
+}
+
+body.eyes-closed-mode #portfolio-logo-text.logo-scan-active .logo-letter {
+    animation: viking-logo-scan 5.2s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 0.08s);
+}
+
+body.eyes-closed-mode #portfolio-logo-text.logo-scan-active .logo-ia-letter {
+    animation-name: viking-logo-scan-cyan;
+}
+
+@keyframes viking-logo-scan {
+    0%, 6% {
+        text-shadow:
+            0 0 10px rgba(212,175,55,0.9),
+            0 0 22px rgba(212,175,55,0.45);
+        filter: brightness(1.55);
+        transform: translateY(-1px) scale(1.035);
+    }
+    14%, 100% {
+        text-shadow: none;
+        filter: brightness(1);
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes viking-logo-scan-cyan {
+    0%, 6% {
+        text-shadow:
+            0 0 12px rgba(0,229,255,0.95),
+            0 0 26px rgba(0,229,255,0.5);
+        filter: brightness(1.65);
+        transform: translateY(-1px) scale(1.04);
+    }
+    14%, 100% {
+        text-shadow: none;
+        filter: brightness(1);
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (min-width: 768px) {
+    #portfolio-logo-reveal {
+        left: auto;
+        right: clamp(5rem, 7vw, 8rem);
+        width: min(58vw, 1050px);
+        top: clamp(6.5rem, 12vh, 9rem);
+        height: calc(100% - clamp(8rem, 16vh, 12rem));
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 0;
+    }
+}
+
+body.eyes-closed-mode #portfolio-strategy-block {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+}
+
+body.eyes-closed-mode #viking-closed-eyes {
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+body.eyes-closed-mode #portfolio-rays-svg,
+body.eyes-closed-mode #portfolio-cards-wrapper,
+body.eyes-closed-mode #portfolio-scene-nav {
+    opacity: 0 !important;
+    pointer-events: none !important;
 }
 
 /* ========= CARDS 3D HOLOGRÁFICAS ========= */
@@ -84,6 +376,113 @@
 
 .portfolio-container {
     perspective: 1200px;
+}
+
+/* Premium Portfolio Scene Navigation (Independent Straight Overlay) */
+#portfolio-scene-nav {
+    position: fixed;
+    top: clamp(2.5rem, 5vh, 4rem);
+    right: clamp(5rem, 7vw, 8rem);
+    width: min(58vw, 1050px);
+    display: flex;
+    justify-content: center;
+    gap: clamp(1.5rem, 2.4vw, 3rem);
+    transform: none !important;
+    z-index: 80;
+    pointer-events: none;
+    opacity: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding-bottom: 0.75rem;
+    transition: opacity 0.4s ease-in-out, transform 0.4s ease-in-out;
+}
+body.portfolio-active #portfolio-scene-nav {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+#portfolio-scene-nav a {
+    color: rgba(226, 199, 153, 0.95); /* Champagne claro muy visible */
+    transition: color 0.3s ease, border-color 0.3s ease, text-shadow 0.3s ease;
+    border-bottom: 1.5px solid transparent;
+    text-transform: uppercase;
+}
+#portfolio-scene-nav a:hover {
+    color: #d4af37; /* Dorado */
+    text-shadow: 0 0 8px rgba(212, 175, 55, 0.5), 0 0 12px rgba(0, 191, 255, 0.3); /* Glow sutil dorado/cyan */
+    border-color: rgba(212, 175, 55, 0.5) !important;
+}
+#portfolio-scene-nav a.text-viking-gold {
+    color: #d4af37 !important;
+    border-color: #d4af37 !important;
+    padding-bottom: 2px;
+    text-shadow: 0 0 10px rgba(212, 175, 55, 0.6);
+}
+
+/* Efecto flama / iluminación cálida (Cuerpo del vikingo) */
+#portfolio-viking-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 6;
+    mix-blend-mode: screen;
+    transition: opacity 0.5s ease-in-out;
+}
+#portfolio.body-flame-mode #portfolio-viking-overlay {
+    opacity: 1;
+}
+
+/* Lluvia de código específica sobre el logo grande */
+#portfolio-logo-code-rain-container {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0; /* Detrás de las letras */
+    mix-blend-mode: screen;
+}
+#portfolio-logo-code-rain-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* Tipografía de letras individuales de logo interactivo */
+.logo-word {
+    display: flex;
+    gap: 0.22em; /* Gap controlado para mantener legibilidad premium */
+}
+.logo-letter {
+    display: inline-block;
+    transition: transform 0.12s ease, filter 0.12s ease, text-shadow 0.12s ease;
+    transform-origin: center center;
+}
+/* Letras normales (dorado/champagne) */
+.logo-letter.logo-letter-hit {
+    transform: scale(1.14); /* Pulso elegante y sutil */
+    text-shadow: 
+        0 0 10px #d4af37, 
+        0 0 20px rgba(212, 175, 55, 0.6),
+        0 0 35px rgba(212, 175, 55, 0.3);
+    filter: brightness(1.5);
+}
+/* Letras de IA (Cyan) */
+.logo-letter.logo-ia-letter.logo-letter-hit {
+    transform: scale(1.14);
+    text-shadow: 
+        0 0 15px #00e5ff, 
+        0 0 30px rgba(0, 229, 255, 0.8),
+        0 0 45px rgba(0, 229, 255, 0.4);
+    filter: brightness(1.8) contrast(1.15);
+}
+
+@media (max-width: 768px) {
+    /* Ocultamos el menú de escena en móvil para no duplicar con el menú horizontal superior de esta sección */
+    #portfolio-scene-nav {
+        display: none !important;
+    }
 }
 
 .portfolio-cards-wrapper {
@@ -98,21 +497,24 @@
 
 .portfolio-card {
     position: relative;
-    background: #030811; /* Muy oscuro, casi negro */
+    background: linear-gradient(165deg, rgba(5, 14, 30, 0.95) 0%, rgba(2, 6, 14, 0.98) 100%);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(0, 191, 255, 0.4); /* Borde cian constante */
+    border: 1px solid rgba(0, 191, 255, 0.3);
     border-radius: 8px;
     color: white;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), 0 0 15px rgba(0, 191, 255, 0.1);
+    box-shadow: 
+        0 12px 40px rgba(0, 0, 0, 0.9),
+        0 0 20px rgba(0, 191, 255, 0.08),
+        inset 0 1px 0 rgba(0, 191, 255, 0.1);
     cursor: default;
-    overflow: visible; /* Permitir que el borde superior flote */
+    overflow: visible;
     pointer-events: none;
     transform-style: preserve-3d;
     transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
     display: flex;
     flex-direction: column;
-    padding: 1px; /* Para que el borde no tape el contenido */
+    padding: 1px;
 }
 
 /* Modo interactivo */
@@ -121,11 +523,43 @@
     cursor: pointer;
 }
 
+@property --border-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+
 #portfolio.portfolio-interactive .portfolio-card:hover {
-    transform: translateY(-10px) translateZ(200px) rotateY(0deg) rotateX(0deg);
-    border-color: rgba(0, 191, 255, 1);
-    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.95), 0 0 60px rgba(0, 191, 255, 0.6), inset 0 0 30px rgba(0, 191, 255, 0.3);
+    transform: translateY(-6px) scale(1.01);
+    border-color: rgba(212, 175, 55, 0.85); /* Borde dorado animado */
+    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.95), 0 0 40px rgba(212, 175, 55, 0.35), 0 0 25px rgba(0, 191, 255, 0.3), inset 0 0 20px rgba(0, 191, 255, 0.2);
     z-index: 50;
+}
+
+/* Conic border scan effect */
+.portfolio-card::before {
+    content: '';
+    position: absolute;
+    inset: -1.5px;
+    border-radius: 8px;
+    background: conic-gradient(from var(--border-angle), transparent 40%, rgba(0, 191, 255, 0.7) 70%, #d4af37 90%, transparent 100%);
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+}
+#portfolio.portfolio-interactive .portfolio-card:hover::before {
+    opacity: 1;
+    animation: rotate-gradient 3s linear infinite;
+}
+
+@keyframes rotate-gradient {
+    0% {
+        --border-angle: 0deg;
+    }
+    100% {
+        --border-angle: 360deg;
+    }
 }
 
 /* Esquinas (Brackets) */
@@ -157,52 +591,50 @@
 #portfolio.portfolio-interactive .portfolio-card:hover .card-holographic-frame::before,
 #portfolio.portfolio-interactive .portfolio-card:hover .card-holographic-frame::after {
     width: 25px; height: 25px;
-    border-color: #fff;
-    box-shadow: 0 0 10px #00bfff;
+    border-color: #d4af37;
+    box-shadow: 0 0 10px #d4af37, 0 0 5px rgba(0, 191, 255, 0.3);
 }
 
 /* Etiqueta Superior (Línea cortada) */
 .card-top-edge {
     position: absolute;
-    top: -10px; /* Sube por encima del borde de la carta */
-    left: 15px;
-    right: 15px;
+    top: -30px; /* Sube flotando por encima del borde de la carta */
+    left: 0;
+    right: auto;
     display: flex;
     align-items: center;
-    justify-content: center;
-    z-index: 10;
+    justify-content: flex-start;
+    z-index: 30;
 }
 .edge-line {
-    flex-grow: 1;
-    height: 1px;
-    background: rgba(0, 191, 255, 0.5);
-    box-shadow: 0 0 5px rgba(0, 191, 255, 0.5);
+    display: none; /* Quitamos las líneas laterales para que flote limpiamente */
 }
 .edge-text {
     font-family: monospace;
     font-size: 0.55rem;
-    letter-spacing: 0.15em;
-    color: #a1a1aa;
+    letter-spacing: 0.18em;
+    color: rgba(226, 199, 153, 0.95); /* Champagne claro muy visible */
     text-transform: uppercase;
-    padding: 0 8px;
+    padding: 0;
     display: flex;
     align-items: center;
     gap: 6px;
-    background: #030811; /* Oculta la línea de abajo */
+    background: transparent; /* Sin caja pesada detrás */
+    text-shadow: 0 0 10px rgba(212, 175, 55, 0.45); /* Glow sutil dorado */
 }
 .edge-dot {
-    width: 3px;
-    height: 3px;
+    width: 4px;
+    height: 4px;
     background-color: #d4af37; /* Oro vikingo */
     border-radius: 50%;
-    box-shadow: 0 0 5px #d4af37;
+    box-shadow: 0 0 6px #d4af37;
 }
 
 /* Caja de Imagen */
 .card-image-box {
     position: relative;
     width: 100%;
-    height: 130px; /* Reducido para hacer la carta más ancha/rectangular */
+    height: 145px; /* Ligeramente más alto para más impacto visual */
     overflow: hidden;
     border-top-left-radius: 7px;
     border-top-right-radius: 7px;
@@ -230,7 +662,7 @@
 /* Caja de Texto Inferior */
 .card-text-box {
     position: relative;
-    padding: 1rem 1.25rem 1.25rem 1.25rem; /* Menos padding vertical para achatarla */
+    padding: 0.9rem 1.25rem 1.15rem 1.25rem;
     display: flex;
     flex-direction: column;
     flex-grow: 1;
@@ -241,15 +673,15 @@
 
 .card-title {
     font-size: 1.1rem;
-    font-weight: 500;
+    font-weight: 600; /* Un poco más de peso visual */
     color: #ffffff;
     margin: 0 0 6px 0;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
-    transition: color 0.3s;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+    transition: color 0.3s, text-shadow 0.3s;
 }
 #portfolio.portfolio-interactive .portfolio-card:hover .card-title {
-    color: #e0f7ff;
-    text-shadow: 0 0 8px rgba(0, 191, 255, 0.4);
+    color: #ffffff;
+    text-shadow: 0 0 10px rgba(0, 191, 255, 0.6), 0 0 15px rgba(212, 175, 55, 0.3); /* Glow controlado dorado/cyan */
 }
 
 .card-subtitle {
@@ -286,7 +718,40 @@
 
 /* ========= PARTÍCULAS ========= */
 #portfolio-particles {
-    opacity: var(--viking-opacity);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.portfolio-gold-particle {
+    position: absolute;
+    border-radius: 50%;
+    background: #ffecb3;
+    box-shadow: 0 0 10px 2px #ffaa00;
+    filter: blur(0.5px);
+    /* Animación combinada: subida, oscilación y parpadeo/fading */
+    animation: 
+        floatY var(--dur-y, 5s) linear infinite,
+        floatX var(--dur-x, 3s) ease-in-out infinite alternate,
+        fadeSpark var(--dur-f, 4s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+    opacity: 0;
+}
+
+@keyframes floatY {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-150px); } /* Suben como chispas */
+}
+
+@keyframes floatX {
+    0% { transform: translateX(-15px); }
+    100% { transform: translateX(15px); } /* Oscilan de lado a lado */
+}
+
+@keyframes fadeSpark {
+    0% { opacity: 0; transform: scale(0.5); }
+    20% { opacity: var(--max-op, 0.8); transform: scale(1.5); }
+    80% { opacity: var(--max-op, 0.8); transform: scale(0.8); }
+    100% { opacity: 0; transform: scale(0.1); }
 }
 
 .portfolio-particle {
@@ -318,5 +783,433 @@
     100% {
         transform: translateY(-100px) scale(0);
         opacity: 0;
+    }
+}
+
+/* ========= CONTENIDO DEL SITIO ========= */
+.site-content {
+    position: relative;
+    background:
+        linear-gradient(180deg, rgba(0, 0, 0, 0.94) 0%, #05070b 32%, #030303 100%);
+    color: #f7f7f4;
+    overflow: hidden;
+}
+
+.site-content::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(rgba(212, 175, 55, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.04) 1px, transparent 1px);
+    background-size: 120px 120px;
+    mask-image: linear-gradient(to bottom, transparent, black 12%, black 76%, transparent);
+}
+
+.content-section {
+    position: relative;
+    padding: 112px 24px;
+    scroll-margin-top: 0;
+}
+
+.content-shell {
+    position: relative;
+    z-index: 1;
+    width: min(1120px, 100%);
+    margin: 0 auto;
+}
+
+.section-kicker {
+    color: #d4af37;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+}
+
+.section-heading-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+    gap: 56px;
+    align-items: end;
+    margin-bottom: 44px;
+}
+
+.content-section h2 {
+    margin: 0;
+    max-width: 760px;
+    font-size: clamp(2rem, 4.8vw, 4.8rem);
+    line-height: 0.95;
+    letter-spacing: 0;
+    text-transform: uppercase;
+}
+
+.content-section p {
+    margin: 0;
+    color: rgba(247, 247, 244, 0.72);
+    font-size: 1rem;
+    line-height: 1.8;
+}
+
+.service-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.service-card {
+    min-height: 260px;
+    border: 1px solid rgba(226, 199, 153, 0.18);
+    border-radius: 8px;
+    padding: 24px;
+    background:
+        linear-gradient(180deg, rgba(11, 18, 27, 0.86), rgba(3, 8, 17, 0.94)),
+        radial-gradient(circle at 20% 0%, rgba(0, 229, 255, 0.16), transparent 42%);
+}
+
+.service-card span {
+    display: block;
+    color: rgba(0, 229, 255, 0.72);
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    margin-bottom: 54px;
+}
+
+.service-card h3 {
+    margin: 0 0 16px;
+    color: #fff;
+    font-size: 1.05rem;
+    line-height: 1.25;
+    letter-spacing: 0;
+}
+
+.service-card p {
+    font-size: 0.88rem;
+    line-height: 1.65;
+}
+
+.about-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(300px, 1.05fr);
+    gap: 72px;
+    align-items: start;
+}
+
+.about-copy {
+    border-left: 1px solid rgba(0, 229, 255, 0.28);
+    padding-left: 32px;
+}
+
+.about-copy p + p {
+    margin-top: 18px;
+}
+
+.about-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 32px;
+}
+
+.about-metrics span {
+    border: 1px solid rgba(0, 229, 255, 0.22);
+    border-radius: 8px;
+    padding: 16px;
+    color: rgba(247, 247, 244, 0.72);
+    font-size: 0.8rem;
+}
+
+.about-metrics strong {
+    display: block;
+    color: #00e5ff;
+    font-size: 1.2rem;
+    letter-spacing: 0.04em;
+}
+
+.contact-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 48px;
+    align-items: center;
+    border-top: 1px solid rgba(226, 199, 153, 0.2);
+    border-bottom: 1px solid rgba(226, 199, 153, 0.2);
+    padding: 56px 0;
+}
+
+.contact-panel p {
+    max-width: 650px;
+    margin-top: 24px;
+}
+
+.contact-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 220px;
+}
+
+.contact-actions a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    border: 1px solid rgba(0, 229, 255, 0.28);
+    border-radius: 8px;
+    padding: 0 18px;
+    color: #e2c799;
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    transition: border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+.contact-actions a::after {
+    content: "→";
+    color: #00e5ff;
+}
+
+.contact-actions a:hover {
+    color: #fff;
+    border-color: rgba(0, 229, 255, 0.72);
+    transform: translateX(4px);
+}
+
+.modal-points {
+    display: grid;
+    gap: 10px;
+    margin: 0 0 28px;
+    padding: 0;
+    list-style: none;
+}
+
+.modal-points li {
+    position: relative;
+    padding-left: 18px;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.modal-points li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.65em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #d4af37;
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.7);
+}
+
+@media (max-width: 900px) {
+    .section-heading-row,
+    .about-layout,
+    .contact-panel {
+        grid-template-columns: 1fr;
+    }
+
+    .service-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .contact-actions {
+        min-width: 0;
+    }
+}
+
+@media (max-width: 767px) {
+    .portfolio-container {
+        justify-content: center !important;
+        align-items: center !important;
+        padding: 0 16px;
+    }
+
+    #loader {
+        display: none !important;
+    }
+
+    /* Mobile V1 Typographic Intro & Quick Links */
+    #btn-ver-portfolio {
+        display: none !important;
+    }
+    #mobile-quick-links {
+        display: none;
+    }
+    #mobile-quick-links.mobile-links-visible {
+        display: flex !important;
+        opacity: 1 !important;
+        transform: translateY(0) !important;
+    }
+    #mobile-quick-links a {
+        color: #9ca3af;
+        border-bottom: 1px solid transparent;
+        padding-bottom: 2px;
+        transition: color 0.3s, border-color 0.3s;
+    }
+    #mobile-quick-links a:hover {
+        color: #D4AF37;
+        border-color: #D4AF37;
+    }
+    #mobile-intro.mobile-intro-active {
+        opacity: 1 !important;
+        pointer-events: auto !important;
+    }
+    .mobile-intro-active #hero-sync-title,
+    .mobile-intro-active #hero-sync-subtitle {
+        opacity: 0 !important;
+        transform: translateY(15px) !important;
+        transition: none !important;
+    }
+    .mobile-intro-finished #hero-sync-title,
+    .mobile-intro-finished #hero-sync-subtitle {
+        opacity: 1 !important;
+        transform: translateY(0) !important;
+        transition: opacity 0.8s ease, transform 0.8s ease !important;
+    }
+
+    #portfolio-cards-wrapper {
+        width: 90% !important;
+        max-width: 340px !important;
+        margin: 0 auto !important;
+        grid-template-columns: 1fr !important;
+        gap: 14px !important;
+        transform: none !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        transform-origin: center center;
+    }
+
+    .portfolio-card {
+        min-height: 0;
+        pointer-events: auto !important;
+        transform: none !important;
+    }
+
+    .card-image-box {
+        height: 112px;
+    }
+
+    .card-text-box {
+        padding: 0.85rem 1rem 1rem;
+    }
+
+    .card-title {
+        font-size: 1rem;
+    }
+
+    .card-subtitle {
+        margin-bottom: 12px;
+    }
+
+    .content-section {
+        padding: 84px 20px;
+    }
+
+    .content-section h2 {
+        font-size: clamp(2rem, 12vw, 3.4rem);
+    }
+
+    .service-grid,
+    .about-metrics {
+        grid-template-columns: 1fr;
+    }
+
+    .service-card {
+        min-height: auto;
+    }
+
+    .service-card span {
+        margin-bottom: 36px;
+    }
+
+    .about-copy {
+        border-left: 0;
+        padding-left: 0;
+    }
+
+    /* === MOBILE LITE EXPERIENCIA LIVIANA REAL === */
+    #scroll-wrapper {
+        height: auto !important;
+    }
+    #scroll-wrapper > .sticky {
+        position: relative !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+    #hero-video, #hero2-bridge-container {
+        display: none !important;
+    }
+    #bridge-image {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 1 !important;
+        z-index: -1;
+    }
+    #post-hero-ui {
+        position: relative;
+        height: 100vh;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        transform: none !important;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 30;
+    }
+    #portfolio {
+        position: relative !important;
+        height: auto !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        z-index: 40;
+        padding: 4rem 1.5rem !important;
+        background-color: #030303 !important;
+    }
+    #portfolio-rays-svg, 
+    #portfolio-particles, 
+    #portfolio-eye-origin, 
+    #portfolio-logo-reveal, 
+    #portfolio-viking-overlay {
+        display: none !important;
+    }
+    
+    /* Mobile Header Layout Override */
+    #main-nav {
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        background: rgba(3, 8, 17, 0.92) !important;
+        backdrop-filter: blur(16px) !important;
+        -webkit-backdrop-filter: blur(16px) !important;
+        border-bottom: 1px solid rgba(226, 199, 153, 0.08) !important;
+        padding: 1.2rem 1.5rem !important;
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        transform: none !important;
+        flex-direction: row !important;
+        justify-content: justify-between !important;
+    }
+    #main-nav nav {
+        display: none !important; /* Ocultar menú desktop horizontal */
+    }
+
+    /* Mobile Drawer */
+    #mobile-menu-drawer {
+        transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s ease;
+    }
+    #mobile-menu-drawer.mobile-menu-open {
+        transform: translateX(0);
+        opacity: 1;
+        pointer-events: auto;
     }
 }
