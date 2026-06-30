@@ -248,7 +248,7 @@
     <div id="viking-lock-screen" class="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#030811] transition-opacity duration-1000 ease-in-out">
         <div class="flex flex-col items-center max-w-sm w-full px-6 text-center">
             <h1 class="font-bold tracking-[0.25em] uppercase leading-none drop-shadow-2xl mb-8">
-                <span class="metallic-text text-xl">VIKING</span><span class="neon-text-cyan font-extrabold text-xl">IA</span>
+                <span class="metallic-text text-xl">VIKING</span><span class="neon-text-cyan font-extrabold text-xl">IA</span> <span class="metallic-text text-xl">LATAM</span>
             </h1>
             <p class="text-[10px] tracking-[0.2em] text-gray-400 uppercase font-light mb-8">Private Preview</p>
             <input type="password" id="viking-lock-input" placeholder="Access Code" 
@@ -279,8 +279,8 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.5">
                 <path d="M12 2v20M4 6l8-4 8 4M4 12l8-4 8 4" />
             </svg>
-            <span class="text-[10px] tracking-[0.3em] uppercase font-semibold text-viking-champagne">
-                VIKING<span class="text-viking-cyan font-bold">IA</span>
+            <span class="text-[9px] md:text-[10px] tracking-[0.2em] md:tracking-[0.3em] uppercase font-semibold text-viking-champagne">
+                VIKING<span class="text-viking-cyan font-bold">IA</span> LATAM
             </span>
         </div>
         <nav
@@ -316,7 +316,7 @@
 
             <video id="hero-video" data-src="assets/FINAL_scrub.mp4?v=2" playsinline muted preload="none" class="absolute inset-0 w-full h-full object-cover object-[50%_10%] z-0"></video>
             <!-- Mobile Hero visual reference (viking) -->
-            <img id="mobile-hero-bg" src="assets/true-hero-mobile.webp" class="absolute inset-0 w-full h-full object-cover object-[50%_35%] scale-[0.85] z-[1] md:hidden opacity-40 transition-all duration-500 active:opacity-60" alt="VikingIA Latam" />
+            <img id="mobile-hero-bg" src="assets/true-hero-mobile.webp" class="absolute inset-0 w-full h-full object-contain object-bottom z-[1] md:hidden opacity-40 transition-all duration-500 active:opacity-60" alt="VikingIA Latam" />
             <!-- Capa de imagen puente HD estática (se muestra en la pausa antes del segundo video) -->
             <img id="bridge-image" data-src-desktop="assets/true-hero-final.jpg" data-src-mobile="assets/true-hero-mobile.webp" class="absolute inset-0 w-full h-full object-cover object-[50%_10%] z-[12] opacity-0 pointer-events-none transition-opacity duration-[2000ms] ease-in-out" />
             <!-- Base fija de la nueva cara (z-24, encima del video z-20) que aparece cuando llegamos al final del scroll -->
@@ -358,13 +358,6 @@
                     </svg>
                 </a>
 
-                <!-- Accesos rápidos en móvil (Portfolio, Servicios, Sobre Mí, Contacto) -->
-                <div id="mobile-quick-links" class="hidden flex-wrap justify-center gap-x-6 gap-y-3 mt-8 text-[9px] tracking-[0.25em] uppercase text-gray-400 opacity-0 z-50 pointer-events-auto transform translate-y-4 transition-all duration-700">
-                    <a href="#portfolio" data-section="portfolio" aria-label="Ir a Portfolio" title="Ir a Portfolio" class="hover:text-viking-gold transition-colors">Portfolio</a>
-                    <a href="#servicios" data-section="servicios" aria-label="Ir a Servicios" title="Ir a Servicios" class="hover:text-viking-gold transition-colors">Servicios</a>
-                    <a href="#sobre-mi" data-section="sobre-mi" aria-label="Ir a Sobre Mí" title="Ir a Sobre Mí" class="hover:text-viking-gold transition-colors">Sobre Mí</a>
-                    <a href="#contacto" data-section="contacto" aria-label="Ir a Contacto" title="Ir a Contacto" class="hover:text-viking-gold transition-colors">Contacto</a>
-                </div>
             </div>
 
             <!-- Efecto linterna interactiva (Se sobrepone) -->
@@ -512,17 +505,17 @@
                             <div class="card-holographic-frame"></div>
                             <div class="card-top-edge">
                                 <span class="edge-line"></span>
-                                <span class="edge-text"><span class="edge-dot"></span>MARCA & ESTRATEGIA</span>
+                                <span class="edge-text"><span class="edge-dot"></span>UGC & VIDEO CONTENT</span>
                                 <span class="edge-line"></span>
                             </div>
                             <div class="card-image-box">
-                                <img src="assets/hero-final-frame-fixed.jpg" class="card-thumb-img" alt="Rebranding">
+                                <img src="assets/video1_frame_0_from_capcut.png" class="card-thumb-img" alt="Videos UGC">
                                 <div class="card-thumb-glow"></div>
                             </div>
                             <div class="card-text-box">
-                                <h3 class="card-title">Rebranding empresarial</h3>
-                                <p class="card-subtitle">Identidad · Posicionamiento · Estrategia</p>
-                                <div class="card-action"><span>VER CASO COMPLETO</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+                                <h3 class="card-title">Videos UGC para marcas</h3>
+                                <p class="card-subtitle">Hooks · Producto · Reels · Ads orgánicos</p>
+                                <div class="card-action"><span>VER PORTFOLIO</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
                             </div>
                         </div>
 
@@ -531,17 +524,17 @@
                             <div class="card-holographic-frame"></div>
                             <div class="card-top-edge">
                                 <span class="edge-line"></span>
-                                <span class="edge-text"><span class="edge-dot"></span>DESARROLLO WEB</span>
+                                <span class="edge-text"><span class="edge-dot"></span>COMMUNITY MANAGEMENT</span>
                                 <span class="edge-line"></span>
                             </div>
                             <div class="card-image-box">
-                                <img src="assets/tech_laptop_ui_1781971293842.png" class="card-thumb-img" alt="Desarrollo Web">
+                                <img src="assets/holographic_data_globe_1781971334406.png" class="card-thumb-img" alt="Community Management">
                                 <div class="card-thumb-glow"></div>
                             </div>
                             <div class="card-text-box">
-                                <h3 class="card-title">Plataformas a medida</h3>
-                                <p class="card-subtitle">Diseño · Desarrollo · Escalabilidad</p>
-                                <div class="card-action"><span>VER CASO COMPLETO</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+                                <h3 class="card-title">Gestión de redes sociales</h3>
+                                <p class="card-subtitle">Calendario · Publicación · Comunidad</p>
+                                <div class="card-action"><span>CONSULTAR SERVICIO</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
                             </div>
                         </div>
 
@@ -550,17 +543,17 @@
                             <div class="card-holographic-frame"></div>
                             <div class="card-top-edge">
                                 <span class="edge-line"></span>
-                                <span class="edge-text"><span class="edge-dot"></span>EXPERIENCIAS INTERACTIVAS</span>
+                                <span class="edge-text"><span class="edge-dot"></span>CONTENIDO CON IA</span>
                                 <span class="edge-line"></span>
                             </div>
                             <div class="card-image-box">
-                                <img src="assets/glowing_3d_portal_1781971313014.png" class="card-thumb-img" alt="Interactivas">
+                                <img src="assets/glowing_3d_portal_1781971313014.png" class="card-thumb-img" alt="Contenido con IA">
                                 <div class="card-thumb-glow"></div>
                             </div>
                             <div class="card-text-box">
-                                <h3 class="card-title">Experiencias inmersivas</h3>
-                                <p class="card-subtitle">Interacción · 3D · Realidad extendida</p>
-                                <div class="card-action"><span>VER CASO COMPLETO</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+                                <h3 class="card-title">Producción asistida con IA</h3>
+                                <p class="card-subtitle">Ideas · Prompts · Piezas visuales</p>
+                                <div class="card-action"><span>CONSULTAR SERVICIO</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
                             </div>
                         </div>
 
@@ -569,17 +562,17 @@
                             <div class="card-holographic-frame"></div>
                             <div class="card-top-edge">
                                 <span class="edge-line"></span>
-                                <span class="edge-text"><span class="edge-dot"></span>MOTION & ANIMACIÓN</span>
+                                <span class="edge-text"><span class="edge-dot"></span>VIDEO & EDICIÓN</span>
                                 <span class="edge-line"></span>
                             </div>
                             <div class="card-image-box">
-                                <img src="assets/golden_horse_constellation_1781971323702.png" class="card-thumb-img" alt="Motion">
+                                <img src="assets/video_frame_last.png" class="card-thumb-img" alt="Video y Edición">
                                 <div class="card-thumb-glow"></div>
                             </div>
                             <div class="card-text-box">
-                                <h3 class="card-title">Narrativas en movimiento</h3>
-                                <p class="card-subtitle">Animación · Motion Graphics · Storytelling</p>
-                                <div class="card-action"><span>VER CASO COMPLETO</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+                                <h3 class="card-title">Edición para redes y YouTube</h3>
+                                <p class="card-subtitle">CapCut · Shorts · Reels · YouTube</p>
+                                <div class="card-action"><span>CONSULTAR SERVICIO</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
                             </div>
                         </div>
 
@@ -588,17 +581,17 @@
                             <div class="card-holographic-frame"></div>
                             <div class="card-top-edge">
                                 <span class="edge-line"></span>
-                                <span class="edge-text"><span class="edge-dot"></span>TECNOLOGÍA & INNOVACIÓN</span>
+                                <span class="edge-text"><span class="edge-dot"></span>MARKETING DIGITAL</span>
                                 <span class="edge-line"></span>
                             </div>
                             <div class="card-image-box">
-                                <img src="assets/holographic_data_globe_1781971334406.png" class="card-thumb-img" alt="Tecnología">
+                                <img src="assets/tech_laptop_ui_1781971293842.png" class="card-thumb-img" alt="Marketing Digital">
                                 <div class="card-thumb-glow"></div>
                             </div>
                             <div class="card-text-box">
-                                <h3 class="card-title">Soluciones inteligentes</h3>
-                                <p class="card-subtitle">Automatización · IA · Integraciones</p>
-                                <div class="card-action"><span>VER CASO COMPLETO</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+                                <h3 class="card-title">Campañas y contenido digital</h3>
+                                <p class="card-subtitle">Creatividades · Copies · Métricas</p>
+                                <div class="card-action"><span>CONSULTAR SERVICIO</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
                             </div>
                         </div>
 
@@ -607,17 +600,17 @@
                             <div class="card-holographic-frame"></div>
                             <div class="card-top-edge">
                                 <span class="edge-line"></span>
-                                <span class="edge-text"><span class="edge-dot"></span>CONTENT & CAMPAIGNS</span>
+                                <span class="edge-text"><span class="edge-dot"></span>CASO PROPIO</span>
                                 <span class="edge-line"></span>
                             </div>
                             <div class="card-image-box">
-                                <img src="assets/video_frame_last.png" class="card-thumb-img" alt="Content">
+                                <img src="assets/hero-final-frame-fixed.jpg" class="card-thumb-img" alt="VikingIA Latam">
                                 <div class="card-thumb-glow"></div>
                             </div>
                             <div class="card-text-box">
-                                <h3 class="card-title">Campañas que impactan</h3>
-                                <p class="card-subtitle">Creatividad · Contenido · Resultados</p>
-                                <div class="card-action"><span>VER CASO COMPLETO</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+                                <h3 class="card-title">VikingIA Latam</h3>
+                                <p class="card-subtitle">Marca · IA · Experiencia web</p>
+                                <div class="card-action"><span>CONSULTAR EXPERIENCIA</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
                             </div>
                         </div>
 
@@ -636,27 +629,26 @@
                     <h2>Producción visual, sistemas web y contenido con IA.</h2>
                     <p>VikingIA Latam combina criterio creativo, producción visual, contenido con IA y experiencias web a medida. Este sitio es el primer caso insignia de esa búsqueda.</p>
                 </div>
-
                 <div class="service-grid">
                     <article class="service-card">
                         <span>01</span>
-                        <h3>Dirección creativa con IA</h3>
-                        <p>Conceptos visuales, moodboards, prompts, estilo de marca y narrativa para piezas que se sientan propias.</p>
+                        <h3>UGC y video para redes</h3>
+                        <p>Videos cortos, hooks, guiones, edición y piezas pensadas para Reels, Shorts, TikTok y anuncios.</p>
                     </article>
                     <article class="service-card">
                         <span>02</span>
-                        <h3>Motion & contenido</h3>
-                        <p>Videos cortos, loops, assets para redes, piezas de campaña y storytelling visual con terminación premium.</p>
+                        <h3>Community management</h3>
+                        <p>Calendarios, copies, publicación, seguimiento de comunidad y presencia digital constante.</p>
                     </article>
                     <article class="service-card">
                         <span>03</span>
-                        <h3>Sitios y experiencias web</h3>
-                        <p>Landing pages, portfolios, micrositios interactivos y prototipos que combinan diseño, movimiento y foco comercial.</p>
+                        <h3>Contenido con IA</h3>
+                        <p>Ideas, prompts, imágenes, guiones, copies y producción visual asistida con criterio humano.</p>
                     </article>
                     <article class="service-card">
                         <span>04</span>
-                        <h3>Automatización liviana</h3>
-                        <p>Flujos de trabajo, sistemas de contenido y herramientas simples para acelerar producción sin perder control creativo.</p>
+                        <h3>Marketing y contenido digital</h3>
+                        <p>Creatividades, campañas, YouTube SEO básico, lectura de métricas y optimización de mensajes.</p>
                     </article>
                 </div>
             </div>
@@ -666,15 +658,15 @@
             <div class="content-shell about-layout">
                 <div>
                     <div class="section-kicker">Sobre mí</div>
-                    <h2>VikingIA Latam nace para unir criterio creativo, tecnología y ejecución.</h2>
+                    <h2>VikingIA Latam nace para unir contenido para redes, marketing digital y producción visual.</h2>
                 </div>
                 <div class="about-copy">
-                    <p>Soy Mariano Gecelewicz. Este proyecto funciona como laboratorio y portfolio: una forma de mostrar cómo la IA puede convertirse en dirección visual concreta, contenido utilizable y experiencias digitales con personalidad.</p>
-                    <p>El foco está en marcas, emprendedores y proyectos que necesitan verse distintos, producir más rápido y sostener una identidad visual reconocible.</p>
+                    <p>Soy Mariano Gecelewicz. AI Content Creator, Community Manager y Video Editor. Este proyecto funciona como laboratorio y portfolio: una forma de mostrar cómo la IA puede potenciar el contenido, la edición y las campañas digitales.</p>
+                    <p>El foco está en marcas, emprendedores y proyectos que necesitan verse distintos, producir contenido más rápido y sostener una presencia constante en redes sociales.</p>
                     <div class="about-metrics">
-                        <span><strong>IA</strong> visual</span>
-                        <span><strong>Web</strong> interactiva</span>
-                        <span><strong>Motion</strong> contenido</span>
+                        <span><strong>UGC</strong> & Video</span>
+                        <span><strong>Community</strong> Management</span>
+                        <span><strong>IA</strong> aplicada</span>
                     </div>
                 </div>
             </div>
@@ -685,7 +677,7 @@
                 <div>
                     <div class="section-kicker">Contacto</div>
                     <h2>Hablemos del próximo proyecto.</h2>
-                    <p>Si necesitás una identidad visual, una web con impacto o contenido generado con IA y dirección humana, escribime y armamos el primer mapa.</p>
+                    <p>Si necesitás gestión de redes, edición de video para YouTube o contenido UGC para tu marca, escribime y armamos un plan de acción.</p>
                 </div>
                 <div class="contact-actions">
                     <a id="link-whatsapp" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
@@ -718,8 +710,8 @@
             // Re-forzar arriba por las dudas al cargar el DOM
             window.scrollTo(0, 0);
             
-            // --- DETECTAR DISPOSITIVO MÓVIL (MOBILE LITE BYPASS) ---
-            const isMobile = window.innerWidth < 768 || window.matchMedia("(max-width: 767px)").matches;
+            // --- DETECTAR DISPOSITIVO MÓVIL/TABLET (COMPACT EXPERIENCE BYPASS) ---
+            const isMobile = window.innerWidth < 1025 || window.matchMedia("(max-width: 1024px)").matches || (window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 1025);
             window.isMobileDevice = isMobile; // Exportar al ámbito global
 
             // --- FRONTEND LOCK SCREEN LOGIC ---
@@ -1237,7 +1229,10 @@
             function openMobileMenu() {
                 if (!mobileMenuDrawer) return;
                 mobileMenuDrawer.classList.add("mobile-menu-open");
+                mobileMenuDrawer.setAttribute("aria-hidden", "false");
+                mobileMenuDrawer.removeAttribute("inert");
                 mobileMenuBtn.setAttribute("aria-expanded", "true");
+                document.body.classList.add("mobile-menu-active");
                 document.body.style.overflow = "hidden"; // Bloquear scroll
                 if (hamburgerPath) {
                     // Cambiar icono a X
@@ -1248,7 +1243,10 @@
             function closeMobileMenu() {
                 if (!mobileMenuDrawer) return;
                 mobileMenuDrawer.classList.remove("mobile-menu-open");
+                mobileMenuDrawer.setAttribute("aria-hidden", "true");
+                mobileMenuDrawer.setAttribute("inert", "");
                 mobileMenuBtn.setAttribute("aria-expanded", "false");
+                document.body.classList.remove("mobile-menu-active");
                 document.body.style.overflow = ""; // Restaurar scroll
                 if (hamburgerPath) {
                     // Cambiar de nuevo a hamburguesa

@@ -24,54 +24,61 @@ document.addEventListener("DOMContentLoaded", () => {
             {
                 type: "ugc",
                 category: "UGC & Video Content",
-                title: "Creador de Contenido UGC",
-                image: "assets/hero-final-frame-fixed.jpg",
-                desc: "Portfolio completo de contenidos en video, demostraciones de producto y UGC (User Generated Content).",
-                points: ["Videos orgánicos y ads", "Hooks visuales", "Guion y edición"]
+                title: "Videos UGC para marcas",
+                image: "assets/video1_frame_0_from_capcut.png",
+                desc: "Producción de contenido en video para redes, demostraciones de producto, piezas orgánicas y formatos UGC con criterio de marketing.",
+                points: ["Guiones, hooks y estructura del mensaje.", "Grabación y edición de piezas para redes.", "Adaptación a Reels, Shorts, TikTok y anuncios."],
+                ctaText: "Ver portfolio de videos",
+                ctaLink: "https://vikinglatamugc.my.canva.site/"
             },
             {
                 type: "service",
-                category: "Marca & Estrategia",
-                title: "Dirección creativa con IA",
+                category: "Community Management",
+                title: "Gestión de redes sociales",
+                image: "assets/holographic_data_globe_1781971334406.png",
+                desc: "Planificación y gestión de presencia digital para marcas, proyectos o creadores que necesitan comunicar con constancia y criterio.",
+                points: ["Calendario editorial y planificación.", "Copies, publicaciones y coordinación de contenidos.", "Seguimiento de comunidad, interacción y oportunidades."],
+                ctaText: "Consultar por este servicio"
+            },
+            {
+                type: "service",
+                category: "Contenido con IA",
+                title: "Producción asistida con IA",
+                image: "assets/glowing_3d_portal_1781971313014.png",
+                desc: "Uso de herramientas de IA para acelerar ideas, guiones, referencias visuales, copies y producción de contenido sin perder criterio humano.",
+                points: ["Generación de ideas, guiones y bajadas.", "Prompts para imágenes, videos y piezas sociales.", "Variantes de contenido para múltiples plataformas."],
+                ctaText: "Consultar por este servicio"
+            },
+            {
+                type: "service",
+                category: "Video & Edición",
+                title: "Edición para redes y YouTube",
+                image: "assets/video_frame_last.png",
+                desc: "Edición de videos cortos y largos con foco en ritmo, retención, claridad del mensaje y adaptación a plataformas.",
+                points: ["Reels, TikToks y Shorts.", "Edición de videos para YouTube.", "Subtítulos, ritmo visual y optimización de piezas."],
+                ctaText: "Consultar por este servicio"
+            },
+            {
+                type: "service",
+                category: "Marketing Digital",
+                title: "Campañas y contenido digital",
                 image: "assets/tech_laptop_ui_1781971293842.png",
-                desc: "Conceptos visuales, moodboards, prompts, estilo de marca y narrativa para piezas que se sientan propias.",
-                points: ["Identidad visual y tono", "Generación de assets con IA", "Sistemas visuales"]
-            },
-            {
-                type: "service",
-                category: "Motion & Animación",
-                title: "Motion & contenido visual",
-                image: "assets/golden_horse_constellation_1781971323702.png",
-                desc: "Piezas animadas para explicar, presentar o potenciar una marca con ritmo, atmósfera y consistencia visual.",
-                points: ["Loops y videos cortos", "Motion graphics", "Storyboards"]
+                desc: "Acompañamiento en contenidos y campañas digitales desde la estrategia, la creatividad y la lectura básica de resultados.",
+                points: ["Creatividades para anuncios y redes.", "Optimización de títulos, descripciones y CTAs.", "Lectura de métricas para mejorar contenido."],
+                ctaText: "Consultar por este servicio"
             },
             {
                 type: "case",
-                category: "Desarrollo Web",
+                category: "Caso Propio",
                 title: "VikingIA Latam",
-                image: "assets/glowing_3d_portal_1781971313014.png",
-                desc: "Este sitio funciona como caso insignia de VikingIA Latam: una experiencia web creada para mostrar dirección visual, narrativa interactiva e IA aplicada a marca.",
-                points: ["Diseño UI/UX inmersivo", "Interactividad 3D y scroll", "Optimización visual"]
-            },
-            {
-                type: "service",
-                category: "Estrategia Visual",
-                title: "Branding & estrategia visual",
-                image: "assets/video_frame_last.png",
-                desc: "Sistemas visuales para marcas que necesitan verse más sólidas, reconocibles y listas para comunicar en digital.",
-                points: ["Sistemas de diseño", "Look & Feel integral", "Manual de marca visual"]
-            },
-            {
-                type: "service",
-                category: "Tecnología & Innovación",
-                title: "Automatización liviana",
-                image: "assets/holographic_data_globe_1781971334406.png",
-                desc: "Integración de IA y automatizaciones simples para acelerar producción, ordenar procesos y sostener calidad.",
-                points: ["Flujos de contenido", "Sistemas de prompts", "Procesos optimizados"]
+                image: "assets/hero-final-frame-fixed.jpg",
+                desc: "Este sitio funciona como caso insignia de VikingIA Latam: una experiencia propia donde Mariano combina marketing, contenido, IA, estética visual y narrativa digital.",
+                points: ["Marca personal/proyecto propio.", "Dirección visual con herramientas de IA.", "Experiencia web como laboratorio creativo."],
+                ctaText: "Consultar por una experiencia similar"
             }
         ];
 
-        const isMobile = window.innerWidth < 768 || window.matchMedia("(max-width: 767px)").matches;
+        const isMobile = window.innerWidth < 1025 || window.matchMedia("(max-width: 1024px)").matches || (window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 1025);
 
         if (!isMobile) {
             // --- TRANSITION VIDEO ENGINE RESTORED ---
@@ -312,6 +319,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         function applyTransTimeline(p) {
             if (!transLoaded || !transVideoElement) return;
+            if (transVideoElement.readyState < 1) return;
             
             let targetTime = p * transVideoDuration;
             targetTime = Math.max(0, Math.min(transVideoDuration - 0.05, targetTime));
@@ -323,8 +331,12 @@ document.addEventListener("DOMContentLoaded", () => {
             const seekTime = Math.round(smoothedTargetTime * 24) / 24;
             
             if (seekTime !== lastTransSeekTime) {
-                transVideoElement.currentTime = seekTime;
-                lastTransSeekTime = seekTime;
+                try {
+                    transVideoElement.currentTime = seekTime;
+                    lastTransSeekTime = seekTime;
+                } catch (error) {
+                    // Silently ignore scrub failure if not ready
+                }
             }
         }
 
@@ -369,7 +381,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (cardsWrapper) {
                 cardsWrapper.style.opacity = clamp(cardsOp, 0, 1);
-                const isMobile = window.innerWidth < 768;
+                const isMobile = window.innerWidth < 1025 || (window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 1025);
                 const tilt = isMobile ? " rotateY(-2deg) rotateX(2deg)" : " rotateY(-38deg) rotateX(12deg)";
                 const scale = isMobile ? " scale(0.92)" : "";
                 cardsWrapper.style.transform = "translateY(" + cardsY + "px)" + tilt + scale;
@@ -390,7 +402,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         function globalMotor() {
             // Si es móvil, no correr cálculos costosos de scroll/3D
-            const isMobile = window.innerWidth < 768 || window.isMobileDevice;
+            const isMobile = window.innerWidth < 1025 || window.isMobileDevice || (window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 1025);
             if (isMobile) {
                 requestAnimationFrame(globalMotor);
                 return;
@@ -683,7 +695,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     return;
                 }
 
-                const isMobile = window.innerWidth < 768;
+                const isMobile = window.innerWidth < 1025 || (window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 1025);
                 if (isMobile) {
                     // Desactivar efectos interactivos de hover en móvil
                     if (document.body.classList.contains("eyes-closed-mode")) {
@@ -816,38 +828,27 @@ document.addEventListener("DOMContentLoaded", () => {
             const modalBullets = document.getElementById("modal-bullets");
             if (modalBullets) {
                 modalBullets.innerHTML = "";
-                if (data.type === "service") {
-                    const point1 = `<li class="flex items-start gap-3 text-sm text-gray-400">
-                        <svg class="w-5 h-5 text-viking-cyan shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> 
-                        <span><strong>Qué puedo resolver:</strong> ${data.points[0]} / ${data.points[1]}</span>
-                    </li>`;
-                    const point2 = `<li class="flex items-start gap-3 text-sm text-gray-400">
-                        <svg class="w-5 h-5 text-viking-cyan shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> 
-                        <span><strong>Entregables posibles:</strong> ${data.points[2]}</span>
-                    </li>`;
-                    modalBullets.innerHTML = point1 + point2;
-                } else {
-                    data.points.forEach(p => {
-                        const li = document.createElement("li");
-                        li.className = "flex items-start gap-3 text-sm text-gray-400";
-                        li.innerHTML = `<svg class="w-5 h-5 text-viking-cyan shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> <span>${p}</span>`;
-                        modalBullets.appendChild(li);
-                    });
-                }
+                data.points.forEach(p => {
+                    const li = document.createElement("li");
+                    li.className = "flex items-start gap-3 text-sm text-gray-400";
+                    li.innerHTML = `<svg class="w-5 h-5 text-viking-cyan shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> <span>${p}</span>`;
+                    modalBullets.appendChild(li);
+                });
             }
             
             // Configurar CTA
             const modalCta = document.querySelector('#modal-content-box .group');
             if (modalCta) {
                 const ctaSpan = modalCta.querySelector('span');
-                if (data.type === "ugc") {
-                    ctaSpan.innerText = "Ver portfolio de videos";
-                    modalCta.href = typeof VIKING_LINKS !== 'undefined' ? VIKING_LINKS.ugcPortfolio : "https://vikinglatamugc.my.canva.site/";
+                if (data.ctaText) {
+                    ctaSpan.innerText = data.ctaText;
+                }
+                if (data.ctaLink) {
+                    modalCta.href = data.ctaLink;
                     modalCta.target = "_blank";
                     modalCta.rel = "noopener noreferrer";
                     modalCta.removeAttribute('data-section');
                 } else {
-                    ctaSpan.innerText = data.type === "case" ? "Ver experiencia / Caso insignia" : "Consultar por este servicio";
                     modalCta.href = "#contacto";
                     modalCta.removeAttribute("target");
                     modalCta.removeAttribute("rel");

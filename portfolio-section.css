@@ -1022,7 +1022,7 @@ body.portfolio-active #portfolio-scene-nav {
     }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1024px) {
     .portfolio-container {
         justify-content: center !important;
         align-items: center !important;
@@ -1088,6 +1088,7 @@ body.portfolio-active #portfolio-scene-nav {
         min-height: 0;
         pointer-events: auto !important;
         transform: none !important;
+        margin-top: 36px;
     }
 
     .card-image-box {
@@ -1111,7 +1112,7 @@ body.portfolio-active #portfolio-scene-nav {
     }
 
     .content-section h2 {
-        font-size: clamp(2rem, 12vw, 3.4rem);
+        font-size: clamp(1.75rem, 8vw, 2.5rem);
     }
 
     .service-grid,
@@ -1212,4 +1213,12 @@ body.portfolio-active #portfolio-scene-nav {
         opacity: 1;
         pointer-events: auto;
     }
+}
+
+/* Mobile Menu Overrides */
+body.mobile-menu-active #main-nav {
+    z-index: 130 !important;
+}
+body.mobile-menu-active {
+    overflow: hidden !important;
 }
