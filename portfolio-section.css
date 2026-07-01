@@ -1026,7 +1026,8 @@ body.portfolio-active #portfolio-scene-nav {
     .portfolio-container {
         justify-content: center !important;
         align-items: center !important;
-        padding: 0 16px;
+        padding-inline: 0 !important;
+        width: 100% !important;
     }
 
     #loader {
@@ -1073,15 +1074,20 @@ body.portfolio-active #portfolio-scene-nav {
     }
 
     #portfolio-cards-wrapper {
+        flex: 0 0 calc(100vw - 40px) !important;
         width: calc(100vw - 40px) !important;
         max-width: none !important;
-        margin: 0 20px !important;
+        margin-inline: auto !important;
         grid-template-columns: 1fr !important;
-        gap: 24px !important;
+        gap: 40px !important;
         transform: none !important;
         opacity: 1 !important;
         pointer-events: auto !important;
         transform-origin: center center;
+    }
+    
+    .card-top-edge {
+        top: -18px !important;
     }
 
     .portfolio-card {
@@ -1156,16 +1162,7 @@ body.portfolio-active #portfolio-scene-nav {
         z-index: -1;
     }
     #post-hero-ui {
-        position: relative;
-        height: 100vh;
-        opacity: 1 !important;
-        pointer-events: auto !important;
-        transform: none !important;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        z-index: 30;
+        display: none !important;
     }
     #portfolio {
         position: relative !important;
@@ -1223,3 +1220,16 @@ body.mobile-menu-active #main-nav {
 body.mobile-menu-active {
     overflow: hidden !important;
 }
+
+/* Visibility Utilities */
+.mobile-only-block { display: none !important; }
+@media (max-width: 1024px) {
+    .mobile-only-block { display: block !important; }
+    .desktop-only { display: none !important; }
+}
+
+@media (max-width: 1024px) { .desktop-only-flex { display: none !important; } }
+
+.mobile-particle { position: absolute; width: 2px; height: 2px; border-radius: 50%; box-shadow: 0 0 5px currentColor; }
+.mobile-particle.cyan { color: #00E5FF; background: #00E5FF; }
+.mobile-particle.gold { color: #D4AF37; background: #D4AF37; }

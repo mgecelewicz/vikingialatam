@@ -1,7 +1,9 @@
 // portfolio-section.js — Video Bridge & Portfolio Logic
 
+console.log("portfolio-section.js loaded");
 document.addEventListener("DOMContentLoaded", () => {
     try {
+        console.log("DOMContentLoaded started");
         const portfolio = document.getElementById("portfolio");
 
         const eyeOrigin = document.getElementById("portfolio-eye-origin");
@@ -78,8 +80,9 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         ];
 
-        const isMobile = window.innerWidth < 1025 || window.matchMedia("(max-width: 1024px)").matches || (window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 1025);
+        
 
+        const isMobile = window.innerWidth < 1025 || (window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 1025);
         if (!isMobile) {
             // --- TRANSITION VIDEO ENGINE RESTORED ---
             const wrapper = document.getElementById("scroll-wrapper");
@@ -130,6 +133,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 portfolio.classList.remove("hover-card-" + i);
             });
         });
+        console.log("Cards loop finished");
 
         // --- PARTÍCULAS DORADAS FLOTANTES (DESACTIVADAS POR PERFORMANCE) ---
         // if (particlesContainer) { ... 60 gold particles disabled ... }
@@ -381,7 +385,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (cardsWrapper) {
                 cardsWrapper.style.opacity = clamp(cardsOp, 0, 1);
-                const isMobile = window.innerWidth < 1025 || (window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 1025);
+                
                 const tilt = isMobile ? " rotateY(-2deg) rotateX(2deg)" : " rotateY(-38deg) rotateX(12deg)";
                 const scale = isMobile ? " scale(0.92)" : "";
                 cardsWrapper.style.transform = "translateY(" + cardsY + "px)" + tilt + scale;
@@ -400,79 +404,9 @@ document.addEventListener("DOMContentLoaded", () => {
         // --- BOTÓN VER PORTFOLIO (Auto-Scroll Cinemático) ---
         // (Lógica eliminada, ahora index.html maneja todos los anclajes de forma unificada)
 
-        function applyMobileTimeline() {
-            const mobileScrollContainer = document.getElementById("mobile-scroll-container");
-            if (!mobileScrollContainer) return;
-            
-            const rect = mobileScrollContainer.getBoundingClientRect();
-            const scrollDistance = rect.height - window.innerHeight;
-            if (scrollDistance <= 0) return;
-            
-            let progress = -rect.top / scrollDistance;
-            progress = Math.max(0, Math.min(1, progress));
-            
-            const frame = document.getElementById("mobile-hero-frame");
-            const overlay = document.getElementById("mobile-explosion-overlay");
-            const core = document.getElementById("mobile-explosion-core");
-            const textSeq = document.getElementById("mobile-text-sequence");
-            const indicator = document.getElementById("mobile-scrolldown-indicator");
-            
-            if (progress < 0.4) {
-                // Phase 1: Giro Y leve
-                const p = progress / 0.4;
-                if (frame) {
-                    frame.style.transform = `rotateY(${p * 15}deg) scale(${1 + p * 0.05})`;
-                    frame.style.opacity = 1;
-                    frame.style.filter = `blur(0px)`;
-                }
-                if (overlay) overlay.style.opacity = 0;
-                if (core) core.style.transform = "scale(0)";
-                if (textSeq) {
-                    textSeq.style.opacity = 0;
-                    textSeq.style.transform = `translateY(32px)`;
-                    textSeq.style.pointerEvents = "none";
-                }
-                if (indicator) indicator.style.opacity = 1 - (p * 2);
-            } else if (progress < 0.6) {
-                // Phase 2: Explosión breve
-                const p = (progress - 0.4) / 0.2;
-                if (frame) {
-                    frame.style.transform = `rotateY(15deg) scale(${1.05 + p * 0.15})`;
-                    frame.style.opacity = 1 - p;
-                    frame.style.filter = `blur(${p * 8}px)`;
-                }
-                if (overlay) {
-                    overlay.style.opacity = Math.sin(p * Math.PI); // Flash peaks at 0.5
-                }
-                if (core) {
-                    core.style.transform = `scale(${p * 2})`;
-                }
-                if (textSeq) {
-                    textSeq.style.opacity = p;
-                    textSeq.style.transform = `translateY(${32 * (1 - p)}px)`;
-                }
-                if (indicator) indicator.style.opacity = 0;
-            } else {
-                // Phase 3: Texto formado
-                if (frame) frame.style.opacity = 0;
-                if (overlay) overlay.style.opacity = 0;
-                if (core) core.style.transform = "scale(2)";
-                if (textSeq) {
-                    textSeq.style.opacity = 1;
-                    textSeq.style.transform = `translateY(0px)`;
-                    textSeq.style.pointerEvents = "auto";
-                }
-                if (indicator) indicator.style.opacity = 0;
-            }
-        }
 
         function globalMotor() {
-            const isMobile = window.innerWidth < 1025 || window.isMobileDevice || (window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 1025);
-            if (isMobile) {
-                applyMobileTimeline();
-                requestAnimationFrame(globalMotor);
-                return;
-            }
+            if (isMobile) return; // Desktop motor ignores mobile
 
             if (wrapper) {
                 transCurrentScroll += (transTargetScroll - transCurrentScroll) * 0.08;
@@ -484,7 +418,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             }
 
-            requestAnimationFrame(globalMotor);
+            requestAnimationFrame(() => globalMotor());
         }
 
         setTimeout(() => {
@@ -726,6 +660,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (vikingCanvas) vikingCtx = vikingCanvas.getContext("2d");
         resizeCanvases();
 
+        console.log("Checking animation vars:", {closedEyesImg, logoReveal, svgRays, cardsWrapper});
+
         if (closedEyesImg && logoReveal && svgRays && cardsWrapper) {
             // Inicialización de las posiciones de los ojos
             syncPortfolioEyePositions();
@@ -761,7 +697,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     return;
                 }
 
-                const isMobile = window.innerWidth < 1025 || (window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 1025);
+                
                 if (isMobile) {
                     // Desactivar efectos interactivos de hover en móvil
                     if (document.body.classList.contains("eyes-closed-mode")) {
@@ -856,8 +792,193 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             });
             
-            // Iniciar el loop de animación global en desktop
-            requestAnimationFrame(globalMotor);
+            // Iniciar el loop de animación global en desktop (mobile lo ignora internamente)
+            requestAnimationFrame(() => globalMotor());
+        }
+
+
+        function applyMobileTimeline() {
+            const mobileScrollContainer = document.getElementById("mobile-scroll-container");
+            if (!mobileScrollContainer) return;
+            
+            const rect = mobileScrollContainer.getBoundingClientRect();
+            const scrollDistance = rect.height - window.innerHeight;
+            if (scrollDistance <= 0) return;
+            
+            let progress = -rect.top / scrollDistance;
+            progress = Math.max(0, Math.min(1, progress));
+            console.log("applyMobileTimeline -> scrollY:", window.scrollY, "progress:", progress);
+            
+            const layerTrans = document.getElementById("mobile-layer-trans-wrapper");
+            const layerDigi = document.getElementById("mobile-layer-digi-wrapper");
+            const particles = document.getElementById("mobile-disintegration-particles");
+            const particlesCore = document.getElementById("mobile-particles-container");
+            const textSeq = document.getElementById("mobile-text-sequence");
+            const logoMain = document.getElementById("mobile-logo-main");
+            const indicator = document.getElementById("mobile-scrolldown-indicator");
+            
+            const layerReal = document.getElementById("mobile-layer-real");
+            
+            // 0–12%: Mariano real visible
+            if (progress < 0.12) {
+                if (layerReal) {
+                    layerReal.style.opacity = 1;
+                    layerReal.style.filter = "none";
+                }
+                if (layerTrans) {
+                    layerTrans.style.opacity = 0;
+                    layerTrans.style.filter = 'none';
+                    layerTrans.style.clipPath = 'none';
+                }
+                if (layerDigi) layerDigi.style.opacity = 0;
+                if (indicator) indicator.style.opacity = 1;
+            } 
+            // 12–30%: Transición y Glitch
+            else if (progress < 0.30) {
+                const p = (progress - 0.12) / 0.18;
+                if (layerReal) {
+                    layerReal.style.opacity = 1 - p;
+                    layerReal.style.filter = "none";
+                }
+                if (layerTrans) {
+                    layerTrans.style.opacity = p;
+                    if (p > 0.4 && p < 0.8) {
+                        const y = 30 + Math.random() * 40;
+                        const h = 0.5 + Math.random() * 1.5;
+                        const tx = Math.random() * 12 - 6;
+                        layerTrans.style.filter = 'drop-shadow(3px 0 0 #00E5FF) drop-shadow(-3px 0 0 #D4AF37)';
+                        layerTrans.style.clipPath = `polygon(0 ${y}%, 100% ${y}%, 100% ${y + h}%, 0 ${y + h}%)`;
+                        layerTrans.style.transform = `translateX(${tx}px)`;
+                    } else {
+                        layerTrans.style.filter = 'none';
+                        layerTrans.style.clipPath = 'none';
+                        layerTrans.style.transform = 'none';
+                    }
+                }
+                if (layerDigi) layerDigi.style.opacity = 0;
+                if (indicator) indicator.style.opacity = 1 - p;
+            }
+            // 30–44%: trans=1, digi=0
+            else if (progress < 0.44) {
+                if (layerReal) layerReal.style.opacity = 0;
+                if (layerTrans) {
+                    layerTrans.style.opacity = 1;
+                    layerTrans.style.filter = 'none';
+                    layerTrans.style.clipPath = 'none';
+                }
+                if (layerDigi) layerDigi.style.opacity = 0;
+                if (indicator) indicator.style.opacity = 0;
+            }
+            // 44–56%: trans=1-p y digi=p
+            else if (progress < 0.56) {
+                const p = (progress - 0.44) / 0.12;
+                if (layerReal) layerReal.style.opacity = 0;
+                if (layerTrans) layerTrans.style.opacity = 1 - p;
+                if (layerDigi) {
+                    layerDigi.style.opacity = p;
+                    layerDigi.style.transform = 'scale(1)';
+                    layerDigi.style.filter = 'none';
+                }
+                if (particles) particles.style.opacity = 0;
+            }
+            // 56–72%: Desde 56% en adelante: trans=0 explícitamente. Partículas comienzan.
+            else if (progress < 0.72) {
+                const p = (progress - 0.56) / 0.16;
+                if (layerReal) layerReal.style.opacity = 0;
+                if (layerTrans) layerTrans.style.opacity = 0;
+                if (layerDigi) {
+                    layerDigi.style.opacity = 1;
+                    layerDigi.style.transform = 'scale(1)';
+                    layerDigi.style.filter = 'none';
+                }
+                if (particles) particles.style.opacity = p * 0.5;
+                if (particlesCore) {
+                    particlesCore.style.opacity = p;
+                    particlesCore.style.transform = `scale(${0.8 + p * 0.2})`;
+                }
+                if (textSeq) {
+                    textSeq.style.opacity = 0;
+                    textSeq.style.pointerEvents = "none";
+                }
+            }
+            // 72–84%: digi se desvanece a 0
+            else if (progress < 0.84) {
+                const p = (progress - 0.72) / 0.12;
+                if (layerReal) layerReal.style.opacity = 0;
+                if (layerTrans) layerTrans.style.opacity = 0;
+                if (layerDigi) {
+                    layerDigi.style.opacity = 1 - p;
+                    layerDigi.style.transform = `scale(${1 + p * 0.05})`;
+                    layerDigi.style.filter = `blur(${p * 4}px)`;
+                }
+                if (particles) particles.style.opacity = 0.5 + p * 0.5;
+                if (particlesCore) {
+                    particlesCore.style.opacity = 1;
+                    particlesCore.style.transform = `scale(${1 + p * 0.5})`;
+                }
+                if (textSeq) {
+                    textSeq.style.opacity = 0;
+                    textSeq.style.pointerEvents = "none";
+                }
+            }
+            // 84–93%: 84% en adelante: real=0, trans=0, digi=0. Solo partículas/logo.
+            else if (progress < 0.93) {
+                const p = (progress - 0.84) / 0.09;
+                if (layerReal) layerReal.style.opacity = 0;
+                if (layerTrans) layerTrans.style.opacity = 0;
+                if (layerDigi) layerDigi.style.opacity = 0;
+                
+                if (particles) particles.style.opacity = 1 - p;
+                if (particlesCore) particlesCore.style.transform = `scale(${1.5 + p})`;
+                
+                if (textSeq) {
+                    textSeq.style.opacity = p;
+                    textSeq.style.transform = `translateY(${32 * (1 - p)}px)`;
+                    textSeq.style.pointerEvents = "auto";
+                }
+                if (logoMain) {
+                    logoMain.style.transform = 'scale(1)';
+                }
+            }
+            // 93–100%: Logo reduce suavemente
+            else {
+                const p = (progress - 0.93) / 0.07;
+                if (layerReal) layerReal.style.opacity = 0;
+                if (layerTrans) layerTrans.style.opacity = 0;
+                if (layerDigi) layerDigi.style.opacity = 0;
+                if (particles) particles.style.opacity = 0;
+                
+                if (textSeq) {
+                    textSeq.style.opacity = 1;
+                    textSeq.style.transform = `translateY(-${p * 15}px)`;
+                }
+                if (logoMain) {
+                    logoMain.style.transform = `scale(${1 - p * 0.05})`;
+                }
+            }
+        }
+
+        // --- MOBILE INDEPENDENT CONTROLLER ---
+        let mobileTicking = false;
+        function onMobileScroll() {
+            console.log("onMobileScroll triggered");
+            if (!mobileTicking) {
+                window.requestAnimationFrame(() => {
+                    console.log("rAF executing applyMobileTimeline");
+                    applyMobileTimeline();
+                    mobileTicking = false;
+                });
+                mobileTicking = true;
+            }
+        }
+        
+
+        console.log("isMobile evaluated to:", isMobile, "innerWidth:", window.innerWidth);
+        if (isMobile) {
+            document.body.style.overflowX = 'visible';
+            window.addEventListener('scroll', onMobileScroll, { passive: true });
+            // Llamada inicial
+            onMobileScroll();
         }
 
         // --- LOOP PRINCIPAL DE ANIMACIÓN ---

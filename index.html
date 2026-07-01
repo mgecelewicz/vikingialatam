@@ -239,7 +239,7 @@
 
 
     </style>    <!-- PORTFOLIO SECTION STYLES -->
-    <link rel="stylesheet" href="portfolio-section.css?v=final59">
+    <link rel="stylesheet" href="portfolio-section.css?v=final60">
 </head>
 
 <body id="inicio" class="text-white selection:bg-viking-gold selection:text-black font-sans">
@@ -311,29 +311,77 @@
         </nav>
     </div>
 
+    <!-- === SVG FILTERS === -->
+    <svg class="hidden" width="0" height="0">
+        <filter id="glitch-filter">
+            <!-- Ruido de alta frecuencia vertical para bandas horizontales -->
+            <feTurbulence type="fractalNoise" baseFrequency="0.02 5.0" numOctaves="1" result="warp"></feTurbulence>
+            <!-- Desplazamiento fino horizontal -->
+            <feDisplacementMap xChannelSelector="R" yChannelSelector="G" scale="4" in="SourceGraphic" in2="warp" result="displaced"></feDisplacementMap>
+            <!-- Offset de colores Cyan/Gold -->
+            <feOffset dx="2" dy="0" in="displaced" result="offset-cyan"></feOffset>
+            <feOffset dx="-2" dy="0" in="displaced" result="offset-gold"></feOffset>
+            
+            <feColorMatrix in="offset-cyan" type="matrix" values="0 0 0 0 0   0 1 0 0 0   0 0 1 0 0   0 0 0 1 0" result="cyan-channel"></feColorMatrix>
+            <feColorMatrix in="offset-gold" type="matrix" values="1 0 0 0 0.8   0 1 0 0 0.6   0 0 0 0 0   0 0 0 1 0" result="gold-channel"></feColorMatrix>
+            
+            <feBlend mode="screen" in="cyan-channel" in2="gold-channel" result="color-separated"></feBlend>
+            <feBlend mode="screen" in="color-separated" in2="displaced"></feBlend>
+        </filter>
+        <filter id="particle-noise">
+            <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="3" stitchTiles="stitch" />
+            <feColorMatrix type="matrix" values="1 0 0 0 0, 0 1 0 0 0, 0 0 1 0 0, 0 0 0 30 -15" />
+            <feComposite operator="in" in2="SourceGraphic" />
+        </filter>
+    </svg>
+
     <!-- === MOBILE SCROLL SEQUENCE (<= 1024px) === -->
-    <div id="mobile-scroll-container" class="relative w-full h-[250vh] md:hidden bg-[#02050a] z-40">
+    <div id="mobile-scroll-container" class="relative w-full h-[500vh] bg-[#02050a] z-40 mobile-only-block">
         <div class="sticky top-0 left-0 w-full h-[100svh] overflow-hidden flex items-center justify-center">
             
             <div id="mobile-hero-frame" class="absolute inset-0 w-full h-[100svh] origin-center will-change-transform">
-                <img id="mobile-hero-img" src="assets/true-hero-final.jpg" class="absolute inset-0 w-full h-full object-cover object-[50%_15%]" alt="VikingIA Latam" />
-                <div class="absolute inset-0 bg-gradient-to-b from-[#02050a]/10 via-transparent to-[#02050a]/95"></div>
+                <!-- Layer 1: Real Mariano -->
+                <img id="mobile-layer-real" src="assets/mobile-hero-real.webp" class="absolute inset-0 w-full h-full object-cover object-[50%_15%] z-[1]" alt="Mariano" />
+                
+                <!-- Layer 2: Transition / Glitch -->
+                <div id="mobile-layer-trans-wrapper" class="absolute inset-0 w-full h-full z-[2] opacity-0 overflow-hidden">
+                    <img id="mobile-layer-trans" src="assets/mobile-hero-trans.webp" class="absolute inset-0 w-full h-full object-cover object-[50%_15%]" alt="Transition" />
+                </div>
+                
+                <!-- Layer 3: Digital Viking -->
+                <div id="mobile-layer-digi-wrapper" class="absolute inset-0 w-full h-full z-[3] opacity-0 overflow-hidden">
+                    <img id="mobile-layer-digi" src="assets/mobile-hero-digi.webp" class="absolute inset-0 w-full h-full object-cover object-[50%_15%]" alt="Viking" />
+                </div>
+                
+                <div class="absolute inset-0 z-[4] bg-gradient-to-b from-[#02050a]/10 via-transparent to-[#02050a]/95 pointer-events-none"></div>
             </div>
 
-            <div id="mobile-explosion-overlay" class="absolute inset-0 opacity-0 pointer-events-none mix-blend-screen will-change-opacity flex items-center justify-center">
-                <div class="w-[150%] h-[150%] scale-0 rounded-full bg-[radial-gradient(circle,rgba(0,191,255,0.9)_0%,rgba(212,175,55,0.8)_30%,transparent_70%)] transition-transform duration-75" id="mobile-explosion-core"></div>
+            <div id="mobile-disintegration-particles" class="absolute inset-0 z-[5] opacity-0 pointer-events-none mix-blend-screen overflow-hidden">
+                <div id="mobile-particles-container" class="absolute inset-0 w-full h-full opacity-0">
+                    <script>
+                        // Generar 30 partículas estáticas simulando el contorno
+                        for(let i=0; i<30; i++) {
+                            let isGold = Math.random() > 0.5;
+                            let angle = Math.random() * Math.PI * 2;
+                            // Elipse aproximada (centro 50%, 45%, radio X ~15-20%, radio Y ~25-30%)
+                            let rx = 12 + Math.random() * 8;
+                            let ry = 20 + Math.random() * 12;
+                            let top = 45 + Math.sin(angle) * ry + "%";
+                            let left = 50 + Math.cos(angle) * rx + "%";
+                            let delay = Math.random() * 0.5;
+                            document.write(`<div class="mobile-particle ${isGold ? 'gold' : 'cyan'}" style="top: ${top}; left: ${left}; animation-delay: ${delay}s;"></div>`);
+                        }
+                    </script>
+                </div>
             </div>
             
             <div id="mobile-text-sequence" class="absolute inset-0 z-30 flex flex-col items-center justify-center px-6 text-center opacity-0 pointer-events-none transform translate-y-8 will-change-transform">
-                <h2 class="text-[26px] font-bold tracking-[0.2em] uppercase text-viking-champagne mb-4 drop-shadow-2xl">
+                <h2 id="mobile-logo-main" class="text-[26px] font-bold tracking-[0.2em] uppercase text-viking-champagne mb-4 drop-shadow-2xl">
                     VIKING<span class="text-viking-cyan font-extrabold ml-1">IA</span> LATAM
                 </h2>
                 <h3 class="text-[10px] tracking-[0.25em] uppercase text-gray-200 mb-6 font-semibold drop-shadow-md">
                     CREATIVIDAD · TECNOLOGÍA · ESTRATEGIA
                 </h3>
-                <p class="text-[11px] text-gray-300 max-w-[280px] mx-auto font-light leading-relaxed drop-shadow-md">
-                    Transformo ideas en experiencias que conectan.<br>Soluciones digitales de alto impacto que combinan diseño, tecnología y estrategia.
-                </p>
             </div>
             
             <div id="mobile-scrolldown-indicator" class="absolute bottom-12 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 transition-opacity duration-300">
@@ -496,7 +544,7 @@
                 </div>
 
                 <!-- PREVIEW: Texto editorial (abajo izquierda) -->
-                <div id="portfolio-editorial" class="absolute bottom-10 left-6 md:bottom-14 md:left-8 z-[50] max-w-[400px] pointer-events-none">
+                <div id="portfolio-editorial" class="absolute bottom-10 left-6 md:bottom-14 md:left-8 z-[50] max-w-[400px] pointer-events-none desktop-only">
                     <p class="text-[8px] md:text-[9px] tracking-[0.25em] uppercase mb-3" style="color: rgba(212,175,55,0.6);">
                         Creatividad · Tecnología · Estrategia
                     </p>
@@ -1377,7 +1425,7 @@
         });
     </script>
     <!-- Portfolio 3D Cards Engine -->
-    <script src="portfolio-section.js?v=final74" defer></script>
+    <script src="portfolio-section.js?v=final76" defer></script>
 
     <!-- Modal de Proyecto -->
     <div id="project-modal" class="fixed inset-0 z-[100] flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-500">
