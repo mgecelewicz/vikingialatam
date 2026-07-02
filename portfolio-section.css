@@ -1233,3 +1233,15 @@ body.mobile-menu-active {
 .mobile-particle { position: absolute; width: 2px; height: 2px; border-radius: 50%; box-shadow: 0 0 5px currentColor; }
 .mobile-particle.cyan { color: #00E5FF; background: #00E5FF; }
 .mobile-particle.gold { color: #D4AF37; background: #D4AF37; }
+
+/* Fallback prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

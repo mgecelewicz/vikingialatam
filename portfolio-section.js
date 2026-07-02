@@ -1,10 +1,8 @@
 // portfolio-section.js — Video Bridge & Portfolio Logic
 
-console.log("portfolio-section.js loaded");
 document.addEventListener("DOMContentLoaded", () => {
     try {
-        console.log("DOMContentLoaded started");
-        const portfolio = document.getElementById("portfolio");
+                const portfolio = document.getElementById("portfolio");
 
         const eyeOrigin = document.getElementById("portfolio-eye-origin");
         const cards = document.querySelectorAll(".portfolio-card");
@@ -103,7 +101,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (!d || d === Infinity || isNaN(d)) d = 8.01;
                 transVideoDuration = d;
                 transLoaded = true;
-                console.log("[Trans] Video cargado nativo. Dur:", transVideoDuration);
+
             });
             if (transVideoElement.readyState >= 1) {
                 let d = transVideoElement.duration;
@@ -133,8 +131,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 portfolio.classList.remove("hover-card-" + i);
             });
         });
-        console.log("Cards loop finished");
-
+        
         // --- PARTÍCULAS DORADAS FLOTANTES (DESACTIVADAS POR PERFORMANCE) ---
         // if (particlesContainer) { ... 60 gold particles disabled ... }
 
@@ -660,7 +657,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (vikingCanvas) vikingCtx = vikingCanvas.getContext("2d");
         resizeCanvases();
 
-        console.log("Checking animation vars:", {closedEyesImg, logoReveal, svgRays, cardsWrapper});
+
 
         if (closedEyesImg && logoReveal && svgRays && cardsWrapper) {
             // Inicialización de las posiciones de los ojos
@@ -797,174 +794,196 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
 
-        function applyMobileTimeline() {
-            const mobileScrollContainer = document.getElementById("mobile-scroll-container");
-            if (!mobileScrollContainer) return;
+                function applyMobileTimeline() {
+            const scrollContainer = document.getElementById("mobile-scroll-container");
+            if (!scrollContainer) return;
             
-            const rect = mobileScrollContainer.getBoundingClientRect();
-            const scrollDistance = rect.height - window.innerHeight;
-            if (scrollDistance <= 0) return;
+            const rect = scrollContainer.getBoundingClientRect();
+            // scrollY relative to the top of the container
+            const startScroll = window.scrollY - scrollContainer.offsetTop;
+            const scrollableHeight = scrollContainer.offsetHeight - window.innerHeight;
             
-            let progress = -rect.top / scrollDistance;
-            progress = Math.max(0, Math.min(1, progress));
-            console.log("applyMobileTimeline -> scrollY:", window.scrollY, "progress:", progress);
-            
-            const layerTrans = document.getElementById("mobile-layer-trans-wrapper");
-            const layerDigi = document.getElementById("mobile-layer-digi-wrapper");
-            const particles = document.getElementById("mobile-disintegration-particles");
-            const particlesCore = document.getElementById("mobile-particles-container");
-            const textSeq = document.getElementById("mobile-text-sequence");
-            const logoMain = document.getElementById("mobile-logo-main");
-            const indicator = document.getElementById("mobile-scrolldown-indicator");
+            let progress = 0;
+            if (scrollableHeight > 0) {
+                progress = Math.max(0, Math.min(1, startScroll / scrollableHeight));
+            }
             
             const layerReal = document.getElementById("mobile-layer-real");
+            const layerTrans = document.getElementById("mobile-layer-trans-wrapper");
+            const layerExp1 = document.getElementById("mobile-layer-exp1-wrapper");
+            const layerExp2 = document.getElementById("mobile-layer-exp2-wrapper");
+            const layerDigi = document.getElementById("mobile-layer-digi-wrapper");
             
-            // 0–12%: Mariano real visible
+            const particles = document.getElementById("mobile-disintegration-particles");
+            const particlesCore = document.getElementById("mobile-particles-container");
+            const energyField = document.getElementById("mobile-energy-field");
+            
+            const textSeq = document.getElementById("mobile-text-sequence");
+            const logoMain = document.getElementById("mobile-logo-main");
+            const logoSub = document.getElementById("mobile-logo-sub");
+            const indicator = document.getElementById("mobile-scrolldown-indicator");
+            
+            // Helper function to reset layers safely
+            const setOpacity = (el, val) => { if (el) el.style.opacity = val; };
+            const setFilter = (el, val) => { if (el) el.style.filter = val; };
+            const setTransform = (el, val) => { if (el) el.style.transform = val; };
+            const setClip = (el, val) => { if (el) el.style.clipPath = val; };
+
+            // Reset default states to avoid carry-over
+            setFilter(layerReal, 'none');
+            setFilter(layerTrans, 'none');
+            setClip(layerTrans, 'none');
+            setTransform(layerTrans, 'none');
+            setFilter(layerDigi, 'none');
+            setTransform(layerDigi, 'none');
+            if(textSeq) textSeq.style.pointerEvents = "none";
+
+            // 0-12%: Mariano completo y estable
             if (progress < 0.12) {
-                if (layerReal) {
-                    layerReal.style.opacity = 1;
-                    layerReal.style.filter = "none";
-                }
-                if (layerTrans) {
-                    layerTrans.style.opacity = 0;
-                    layerTrans.style.filter = 'none';
-                    layerTrans.style.clipPath = 'none';
-                }
-                if (layerDigi) layerDigi.style.opacity = 0;
-                if (indicator) indicator.style.opacity = 1;
-            } 
-            // 12–30%: Transición y Glitch
-            else if (progress < 0.30) {
-                const p = (progress - 0.12) / 0.18;
-                if (layerReal) {
-                    layerReal.style.opacity = 1 - p;
-                    layerReal.style.filter = "none";
-                }
-                if (layerTrans) {
-                    layerTrans.style.opacity = p;
-                    if (p > 0.4 && p < 0.8) {
-                        const y = 30 + Math.random() * 40;
-                        const h = 0.5 + Math.random() * 1.5;
-                        const tx = Math.random() * 12 - 6;
-                        layerTrans.style.filter = 'drop-shadow(3px 0 0 #00E5FF) drop-shadow(-3px 0 0 #D4AF37)';
-                        layerTrans.style.clipPath = `polygon(0 ${y}%, 100% ${y}%, 100% ${y + h}%, 0 ${y + h}%)`;
-                        layerTrans.style.transform = `translateX(${tx}px)`;
-                    } else {
-                        layerTrans.style.filter = 'none';
-                        layerTrans.style.clipPath = 'none';
-                        layerTrans.style.transform = 'none';
-                    }
-                }
-                if (layerDigi) layerDigi.style.opacity = 0;
-                if (indicator) indicator.style.opacity = 1 - p;
+                setOpacity(layerReal, 1);
+                setOpacity(layerTrans, 0);
+                setOpacity(layerExp1, 0);
+                setOpacity(layerExp2, 0);
+                setOpacity(layerDigi, 0);
+                setOpacity(particles, 0);
+                setOpacity(energyField, 0);
+                setOpacity(textSeq, 0);
+                setOpacity(indicator, 1);
             }
-            // 30–44%: trans=1, digi=0
-            else if (progress < 0.44) {
-                if (layerReal) layerReal.style.opacity = 0;
-                if (layerTrans) {
-                    layerTrans.style.opacity = 1;
-                    layerTrans.style.filter = 'none';
-                    layerTrans.style.clipPath = 'none';
-                }
-                if (layerDigi) layerDigi.style.opacity = 0;
-                if (indicator) indicator.style.opacity = 0;
-            }
-            // 44–56%: trans=1-p y digi=p
-            else if (progress < 0.56) {
-                const p = (progress - 0.44) / 0.12;
-                if (layerReal) layerReal.style.opacity = 0;
-                if (layerTrans) layerTrans.style.opacity = 1 - p;
-                if (layerDigi) {
-                    layerDigi.style.opacity = p;
-                    layerDigi.style.transform = 'scale(1)';
-                    layerDigi.style.filter = 'none';
-                }
-                if (particles) particles.style.opacity = 0;
-            }
-            // 56–72%: Desde 56% en adelante: trans=0 explícitamente. Partículas comienzan.
-            else if (progress < 0.72) {
-                const p = (progress - 0.56) / 0.16;
-                if (layerReal) layerReal.style.opacity = 0;
-                if (layerTrans) layerTrans.style.opacity = 0;
-                if (layerDigi) {
-                    layerDigi.style.opacity = 1;
-                    layerDigi.style.transform = 'scale(1)';
-                    layerDigi.style.filter = 'none';
-                }
-                if (particles) particles.style.opacity = p * 0.5;
-                if (particlesCore) {
-                    particlesCore.style.opacity = p;
-                    particlesCore.style.transform = `scale(${0.8 + p * 0.2})`;
-                }
-                if (textSeq) {
-                    textSeq.style.opacity = 0;
-                    textSeq.style.pointerEvents = "none";
-                }
-            }
-            // 72–84%: digi se desvanece a 0
-            else if (progress < 0.84) {
-                const p = (progress - 0.72) / 0.12;
-                if (layerReal) layerReal.style.opacity = 0;
-                if (layerTrans) layerTrans.style.opacity = 0;
-                if (layerDigi) {
-                    layerDigi.style.opacity = 1 - p;
-                    layerDigi.style.transform = `scale(${1 + p * 0.05})`;
-                    layerDigi.style.filter = `blur(${p * 4}px)`;
-                }
-                if (particles) particles.style.opacity = 0.5 + p * 0.5;
-                if (particlesCore) {
-                    particlesCore.style.opacity = 1;
-                    particlesCore.style.transform = `scale(${1 + p * 0.5})`;
-                }
-                if (textSeq) {
-                    textSeq.style.opacity = 0;
-                    textSeq.style.pointerEvents = "none";
-                }
-            }
-            // 84–93%: 84% en adelante: real=0, trans=0, digi=0. Solo partículas/logo.
-            else if (progress < 0.93) {
-                const p = (progress - 0.84) / 0.09;
-                if (layerReal) layerReal.style.opacity = 0;
-                if (layerTrans) layerTrans.style.opacity = 0;
-                if (layerDigi) layerDigi.style.opacity = 0;
+            // 12-20%: Glitch corto, fino, cian/dorado
+            else if (progress < 0.20) {
+                const p = (progress - 0.12) / 0.08;
+                setOpacity(layerReal, 1);
+                setOpacity(layerTrans, p);
                 
-                if (particles) particles.style.opacity = 1 - p;
-                if (particlesCore) particlesCore.style.transform = `scale(${1.5 + p})`;
+                const y = 30 + Math.random() * 40;
+                const h = 0.5 + Math.random() * 1.5;
+                const tx = Math.random() * 12 - 6;
+                setFilter(layerTrans, 'drop-shadow(3px 0 0 #00E5FF) drop-shadow(-3px 0 0 #D4AF37)');
+                setClip(layerTrans, `polygon(0 ${y}%, 100% ${y}%, 100% ${y + h}%, 0 ${y + h}%)`);
+                setTransform(layerTrans, `translateX(${tx}px)`);
                 
-                if (textSeq) {
-                    textSeq.style.opacity = p;
-                    textSeq.style.transform = `translateY(${32 * (1 - p)}px)`;
-                    textSeq.style.pointerEvents = "auto";
-                }
-                if (logoMain) {
-                    logoMain.style.transform = 'scale(1)';
-                }
+                setOpacity(layerExp1, 0);
+                setOpacity(layerExp2, 0);
+                setOpacity(layerDigi, 0);
+                setOpacity(particles, 0);
+                setOpacity(energyField, 0);
+                setOpacity(textSeq, 0);
+                setOpacity(indicator, 1 - p);
             }
-            // 93–100%: Logo reduce suavemente
+            // 20-34%: Explosión radial controlada
+            else if (progress < 0.34) {
+                const p = (progress - 0.20) / 0.14;
+                setOpacity(layerReal, 1 - p*2); // Fades out fast
+                setOpacity(layerTrans, 0);
+                
+                if (p < 0.5) {
+                    setOpacity(layerExp1, p * 2);
+                    setOpacity(layerExp2, 0);
+                } else {
+                    setOpacity(layerExp1, 1 - (p-0.5)*2);
+                    setOpacity(layerExp2, (p-0.5)*2);
+                }
+                
+                setOpacity(layerDigi, 0);
+                setOpacity(particles, 0);
+                setOpacity(energyField, 0);
+                setOpacity(textSeq, 0);
+                setOpacity(indicator, 0);
+            }
+            // 34-52%: Fragmentos convergen y forman al vikingo digital
+            else if (progress < 0.52) {
+                const p = (progress - 0.34) / 0.18;
+                setOpacity(layerReal, 0);
+                setOpacity(layerTrans, 0);
+                setOpacity(layerExp1, 0);
+                setOpacity(layerExp2, 1 - p);
+                setOpacity(layerDigi, p);
+                
+                setOpacity(particles, 0);
+                setOpacity(energyField, 0);
+                setOpacity(textSeq, 0);
+                setOpacity(indicator, 0);
+            }
+            // 52-64%: Vikingo digital legible
+            else if (progress < 0.64) {
+                setOpacity(layerReal, 0);
+                setOpacity(layerTrans, 0);
+                setOpacity(layerExp1, 0);
+                setOpacity(layerExp2, 0);
+                setOpacity(layerDigi, 1);
+                
+                setOpacity(particles, 0);
+                setOpacity(energyField, 0);
+                setOpacity(textSeq, 0);
+                setOpacity(indicator, 0);
+            }
+            // 64-82%: Desintegración ascendente
+            else if (progress < 0.82) {
+                const p = (progress - 0.64) / 0.18;
+                setOpacity(layerReal, 0);
+                setOpacity(layerTrans, 0);
+                setOpacity(layerExp1, 0);
+                setOpacity(layerExp2, 0);
+                
+                setOpacity(layerDigi, 1 - p);
+                setTransform(layerDigi, `scale(${1 + p * 0.05}) translateY(-${p*2}%)`);
+                setFilter(layerDigi, `blur(${p * 4}px) brightness(${1 + p*0.5})`);
+                
+                setOpacity(particles, p);
+                setTransform(particlesCore, `scale(${0.8 + p * 0.4}) translateY(-${p*5}%)`);
+                
+                setOpacity(energyField, 0);
+                setOpacity(textSeq, 0);
+                setOpacity(indicator, 0);
+            }
+            // 82-94%: Partículas revelan VIKING IA LATAM
+            else if (progress < 0.94) {
+                const p = (progress - 0.82) / 0.12;
+                setOpacity(layerReal, 0);
+                setOpacity(layerTrans, 0);
+                setOpacity(layerExp1, 0);
+                setOpacity(layerExp2, 0);
+                setOpacity(layerDigi, 0);
+                
+                setOpacity(particles, 1 - p);
+                setTransform(particlesCore, `scale(${1.2 + p * 0.5}) translateY(-5%)`);
+                
+                setOpacity(energyField, p * 0.8);
+                setTransform(energyField, `scale(${0.9 + p * 0.1})`);
+                
+                setOpacity(textSeq, p);
+                if(textSeq) textSeq.style.pointerEvents = "auto";
+                setTransform(textSeq, `translateY(${32 * (1 - p)}px)`);
+                setOpacity(logoSub, 0);
+                setOpacity(indicator, 0);
+            }
+            // 94-100%: Aparece subtitulo
             else {
-                const p = (progress - 0.93) / 0.07;
-                if (layerReal) layerReal.style.opacity = 0;
-                if (layerTrans) layerTrans.style.opacity = 0;
-                if (layerDigi) layerDigi.style.opacity = 0;
-                if (particles) particles.style.opacity = 0;
+                const p = (progress - 0.94) / 0.06;
+                setOpacity(layerReal, 0);
+                setOpacity(layerTrans, 0);
+                setOpacity(layerExp1, 0);
+                setOpacity(layerExp2, 0);
+                setOpacity(layerDigi, 0);
+                setOpacity(particles, 0);
                 
-                if (textSeq) {
-                    textSeq.style.opacity = 1;
-                    textSeq.style.transform = `translateY(-${p * 15}px)`;
-                }
-                if (logoMain) {
-                    logoMain.style.transform = `scale(${1 - p * 0.05})`;
-                }
+                setOpacity(energyField, 0.8);
+                setTransform(energyField, `scale(1) translateY(${p*10}%)`);
+                
+                setOpacity(textSeq, 1);
+                if(textSeq) textSeq.style.pointerEvents = "auto";
+                setTransform(textSeq, `translateY(0px)`);
+                setOpacity(logoSub, p);
+                setOpacity(indicator, 0);
             }
         }
 
         // --- MOBILE INDEPENDENT CONTROLLER ---
         let mobileTicking = false;
         function onMobileScroll() {
-            console.log("onMobileScroll triggered");
             if (!mobileTicking) {
                 window.requestAnimationFrame(() => {
-                    console.log("rAF executing applyMobileTimeline");
                     applyMobileTimeline();
                     mobileTicking = false;
                 });
@@ -973,9 +992,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         
 
-        console.log("isMobile evaluated to:", isMobile, "innerWidth:", window.innerWidth);
-        if (isMobile) {
-            document.body.style.overflowX = 'visible';
+                if (isMobile) {
+            document.body.style.overflowX = 'hidden';
             window.addEventListener('scroll', onMobileScroll, { passive: true });
             // Llamada inicial
             onMobileScroll();

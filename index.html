@@ -239,7 +239,7 @@
 
 
     </style>    <!-- PORTFOLIO SECTION STYLES -->
-    <link rel="stylesheet" href="portfolio-section.css?v=final60">
+    <link rel="stylesheet" href="portfolio-section.css?v=final61">
 </head>
 
 <body id="inicio" class="text-white selection:bg-viking-gold selection:text-black font-sans">
@@ -336,7 +336,7 @@
     </svg>
 
     <!-- === MOBILE SCROLL SEQUENCE (<= 1024px) === -->
-    <div id="mobile-scroll-container" class="relative w-full h-[500vh] bg-[#02050a] z-40 mobile-only-block">
+    <div id="mobile-scroll-container" class="relative w-full h-[350vh] bg-[#02050a] z-40 mobile-only-block">
         <div class="sticky top-0 left-0 w-full h-[100svh] overflow-hidden flex items-center justify-center">
             
             <div id="mobile-hero-frame" class="absolute inset-0 w-full h-[100svh] origin-center will-change-transform">
@@ -348,15 +348,25 @@
                     <img id="mobile-layer-trans" src="assets/mobile-hero-trans.webp" class="absolute inset-0 w-full h-full object-cover object-[50%_15%]" alt="Transition" />
                 </div>
                 
-                <!-- Layer 3: Digital Viking -->
-                <div id="mobile-layer-digi-wrapper" class="absolute inset-0 w-full h-full z-[3] opacity-0 overflow-hidden">
+                <!-- Layer 3: Explosion 1 -->
+                <div id="mobile-layer-exp1-wrapper" class="absolute inset-0 w-full h-full z-[3] opacity-0 overflow-hidden">
+                    <img id="mobile-layer-exp1" src="assets/mobile-hero-exp1.webp" class="absolute inset-0 w-full h-full object-cover object-[50%_15%]" alt="Explosion 1" />
+                </div>
+
+                <!-- Layer 4: Explosion 2 -->
+                <div id="mobile-layer-exp2-wrapper" class="absolute inset-0 w-full h-full z-[4] opacity-0 overflow-hidden">
+                    <img id="mobile-layer-exp2" src="assets/mobile-hero-exp2.webp" class="absolute inset-0 w-full h-full object-cover object-[50%_15%]" alt="Explosion 2" />
+                </div>
+
+                <!-- Layer 5: Digital Viking -->
+                <div id="mobile-layer-digi-wrapper" class="absolute inset-0 w-full h-full z-[5] opacity-0 overflow-hidden">
                     <img id="mobile-layer-digi" src="assets/mobile-hero-digi.webp" class="absolute inset-0 w-full h-full object-cover object-[50%_15%]" alt="Viking" />
                 </div>
                 
-                <div class="absolute inset-0 z-[4] bg-gradient-to-b from-[#02050a]/10 via-transparent to-[#02050a]/95 pointer-events-none"></div>
+                <div class="absolute inset-0 z-[6] bg-gradient-to-b from-[#02050a]/10 via-transparent to-[#02050a]/95 pointer-events-none"></div>
             </div>
 
-            <div id="mobile-disintegration-particles" class="absolute inset-0 z-[5] opacity-0 pointer-events-none mix-blend-screen overflow-hidden">
+            <div id="mobile-disintegration-particles" class="absolute inset-0 z-[10] opacity-0 pointer-events-none mix-blend-screen overflow-hidden">
                 <div id="mobile-particles-container" class="absolute inset-0 w-full h-full opacity-0">
                     <script>
                         // Generar 30 partículas estáticas simulando el contorno
@@ -375,11 +385,30 @@
                 </div>
             </div>
             
-            <div id="mobile-text-sequence" class="absolute inset-0 z-30 flex flex-col items-center justify-center px-6 text-center opacity-0 pointer-events-none transform translate-y-8 will-change-transform">
+            <div id="mobile-energy-field" class="absolute inset-0 z-[20] opacity-0 pointer-events-none overflow-hidden mix-blend-screen flex items-center justify-center">
+                <div class="absolute w-[200vw] h-[200vw] max-w-[800px] max-h-[800px] rounded-full" style="background: radial-gradient(circle, rgba(0,229,255,0.08) 0%, rgba(212,175,55,0.05) 30%, transparent 70%);"></div>
+                <!-- Puntos conectores -->
+                <svg width="100%" height="100%" class="absolute inset-0" style="opacity: 0.3;">
+                    <line x1="20%" y1="30%" x2="40%" y2="45%" stroke="#00E5FF" stroke-width="0.5" />
+                    <line x1="80%" y1="20%" x2="60%" y2="40%" stroke="#D4AF37" stroke-width="0.5" />
+                    <line x1="30%" y1="70%" x2="50%" y2="55%" stroke="#D4AF37" stroke-width="0.5" />
+                    <line x1="70%" y1="80%" x2="55%" y2="60%" stroke="#00E5FF" stroke-width="0.5" />
+                    <circle cx="20%" cy="30%" r="1" fill="#00E5FF" />
+                    <circle cx="80%" cy="20%" r="1.5" fill="#D4AF37" />
+                    <circle cx="30%" cy="70%" r="1" fill="#D4AF37" />
+                    <circle cx="70%" cy="80%" r="1.5" fill="#00E5FF" />
+                    <circle cx="40%" cy="45%" r="1" fill="#00E5FF" />
+                    <circle cx="60%" cy="40%" r="1.5" fill="#D4AF37" />
+                    <circle cx="50%" cy="55%" r="1.5" fill="#D4AF37" />
+                    <circle cx="55%" cy="60%" r="1" fill="#00E5FF" />
+                </svg>
+            </div>
+
+            <div id="mobile-text-sequence" class="absolute inset-0 z-[30] flex flex-col items-center justify-center px-6 text-center opacity-0 pointer-events-none transform translate-y-8 will-change-transform">
                 <h2 id="mobile-logo-main" class="text-[26px] font-bold tracking-[0.2em] uppercase text-viking-champagne mb-4 drop-shadow-2xl">
                     VIKING<span class="text-viking-cyan font-extrabold ml-1">IA</span> LATAM
                 </h2>
-                <h3 class="text-[10px] tracking-[0.25em] uppercase text-gray-200 mb-6 font-semibold drop-shadow-md">
+                <h3 id="mobile-logo-sub" class="text-[10px] tracking-[0.25em] uppercase text-viking-champagne mb-6 font-semibold drop-shadow-md">
                     CREATIVIDAD · TECNOLOGÍA · ESTRATEGIA
                 </h3>
             </div>
@@ -1425,7 +1454,7 @@
         });
     </script>
     <!-- Portfolio 3D Cards Engine -->
-    <script src="portfolio-section.js?v=final76" defer></script>
+    <script src="portfolio-section.js?v=final77" defer></script>
 
     <!-- Modal de Proyecto -->
     <div id="project-modal" class="fixed inset-0 z-[100] flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-500">
