@@ -803,9 +803,12 @@ document.addEventListener("DOMContentLoaded", () => {
             const scrollableHeight = scrollContainer.offsetHeight - window.innerHeight;
             
             let progress = 0;
+            let overScroll = 0;
             if (scrollableHeight > 0) {
                 progress = Math.max(0, Math.min(1, startScroll / scrollableHeight));
+                overScroll = Math.max(0, startScroll - scrollableHeight);
             }
+            window.mobileTimelineProgress = progress;
             
             const layerReal = document.getElementById("mobile-layer-real");
             const layerDigi = document.getElementById("mobile-layer-digi-wrapper");
@@ -826,8 +829,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const setOpacity = (el, val) => { if (el) el.style.opacity = val; };
             const setTransform = (el, val) => { if (el) el.style.transform = val; };
             
-            // 0-16%: Mariano estable
-            if (progress < 0.16) {
+            // 0-3%: Mariano estable
+            if (progress < 0.03) {
                 setOpacity(layerReal, 1);
                 if(glitchWrapper) {
                     glitchWrapper.classList.remove('is-glitching');
@@ -841,12 +844,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 setOpacity(particlesCore, 0);
                 setOpacity(textSeq, 0);
                 if(textSeq) textSeq.classList.remove('logo-revealed');
-                setOpacity(indicator, 1 - (progress/0.16));
+                setOpacity(indicator, 1 - (progress/0.03));
                 setOpacity(connector, 0);
             }
-            // 16-29%: Glitch / Interferencia
-            else if (progress >= 0.16 && progress < 0.29) {
-                const p = (progress - 0.16) / 0.13;
+            // 3-16%: Glitch / Interferencia
+            else if (progress >= 0.03 && progress < 0.16) {
+                const p = (progress - 0.03) / 0.13;
                 setOpacity(layerReal, Math.random() > 0.5 ? 0.8 : 1);
                 if(glitchWrapper) {
                     glitchWrapper.classList.add('is-glitching');
@@ -867,8 +870,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 setOpacity(indicator, 0);
                 setOpacity(connector, 0);
             }
-            // 29-65%: Vikingo HQ
-            else if (progress >= 0.29 && progress < 0.65) {
+            // 16-65%: Vikingo HQ
+            else if (progress >= 0.16 && progress < 0.65) {
                 setOpacity(layerReal, 0);
                 if(glitchWrapper) {
                     glitchWrapper.classList.remove('is-glitching');
@@ -885,7 +888,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 setOpacity(indicator, 0);
                 setOpacity(connector, 0);
             }
-            // 65-84%: Desintegración (máscara real)
+            // 65-84%: Desintegración (máscara real) + DESTELLO OJOS
             else if (progress >= 0.65 && progress < 0.84) {
                 const p = (progress - 0.65) / 0.19;
                 setOpacity(layerReal, 0);
@@ -913,6 +916,28 @@ document.addEventListener("DOMContentLoaded", () => {
                     setTransform(particlesCore, `translateY(-${p*30}vh)`);
                 }
                 
+                // --- Destello de ojos: p ~0.0-0.2 → flash breve ---
+                var flashL = document.getElementById('mobile-eye-flash-l');
+                var flashR = document.getElementById('mobile-eye-flash-r');
+                if (flashL && flashR) {
+                    // flash ramp: 0→peak at p=0.08, back to 0 at p=0.20
+                    var flashP = 0;
+                    if (p >= 0 && p < 0.08) {
+                        flashP = p / 0.08; // ramp up
+                    } else if (p >= 0.08 && p < 0.20) {
+                        flashP = 1 - ((p - 0.08) / 0.12); // ramp down
+                    }
+                    flashP = Math.max(0, Math.min(1, flashP));
+                    var flashOp = flashP * 0.95;
+                    var flashScale = 0.5 + flashP * 1.0;
+                    flashL.style.opacity = flashOp;
+                    flashR.style.opacity = flashOp;
+                    flashL.style.boxShadow = '0 0 ' + (6 + flashP * 12) + 'px ' + (2 + flashP * 4) + 'px rgba(0,229,255,' + (0.4 + flashP * 0.5) + '), 0 0 ' + (2 + flashP * 4) + 'px 1px #fff';
+                    flashR.style.boxShadow = flashL.style.boxShadow;
+                    flashL.style.transform = 'translate(-50%,-50%) scale(' + flashScale + ')';
+                    flashR.style.transform = 'translate(-50%,-50%) scale(' + flashScale + ')';
+                }
+                
                 setOpacity(textSeq, 0);
                 if(textSeq) textSeq.classList.remove('logo-revealed');
                 setOpacity(indicator, 0);
@@ -933,13 +958,23 @@ document.addEventListener("DOMContentLoaded", () => {
                     layerDigi.style.maskImage = 'none';
                 }
                 
+                // Clear eye flashes
+                var fl = document.getElementById('mobile-eye-flash-l');
+                var fr = document.getElementById('mobile-eye-flash-r');
+                if(fl) fl.style.opacity = 0;
+                if(fr) fr.style.opacity = 0;
+                
                 if(particlesCore) {
                     setOpacity(particlesCore, Math.max(0, 1 - p*2));
                     setTransform(particlesCore, `translateY(-30vh)`);
                 }
                 
                 if(textSeq) {
-                    setOpacity(textSeq, p);
+                    let logoOp = p;
+                    if (overScroll > 0) {
+                        logoOp = Math.max(0, logoOp - (overScroll / 150));
+                    }
+                    setOpacity(textSeq, logoOp);
                     setTransform(textSeq, `translateY(${20 * (1 - p)}px)`);
                     if (p > 0.1 && !textSeq.classList.contains('logo-revealed')) {
                         textSeq.classList.add('logo-revealed');
@@ -957,24 +992,223 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
+        // --- MOBILE FLOW LINE ENGINE ---
+        var _flowSvg = document.getElementById('mobile-flow-svg');
+        var _flowLine = document.getElementById('mobile-flow-line');
+        var _flowGlow = document.getElementById('mobile-flow-line-glow');
+        var _flowNodes = [];   // {cx, cy, el, activated}
+        var _flowPath = '';    // full SVG path d string
+        var _flowLen = 0;      // total path length
+        var _flowCardEls = []; // card DOM refs
+        var _flowCardTops = []; // y of each card relative to page
+        var _flowOriginY = 0;  // y origin (below logo)
+        var _flowBuilt = false;
+
+        function buildFlowGeometry() {
+            if (!window.matchMedia('(max-width: 767px)').matches) return;
+            var cardsWrapper = document.getElementById('portfolio-cards-wrapper');
+            var textSeqEl = document.getElementById('mobile-text-sequence');
+            if (!cardsWrapper || !textSeqEl || !_flowSvg) return;
+
+            var wW = window.innerWidth;
+            var cardEls = cardsWrapper.querySelectorAll('.portfolio-card');
+            if (cardEls.length === 0) return;
+
+            _flowCardEls = Array.from(cardEls);
+
+            var scrollContainer = document.getElementById("mobile-scroll-container");
+            var endStickyY = scrollContainer ? (scrollContainer.offsetTop + scrollContainer.offsetHeight - window.innerHeight) : window.scrollY;
+
+            // Origin: center bottom of the text-sequence container in absolute document coords when sticky ends
+            var logoSubEl = document.getElementById('mobile-logo-sub');
+            var originX = wW / 2;
+            if (logoSubEl) {
+                var subRect = logoSubEl.getBoundingClientRect();
+                var hasTransform = !textSeqEl.classList.contains('logo-revealed');
+                var viewportBottom = subRect.bottom;
+                if (hasTransform && viewportBottom > 0) viewportBottom -= 32;
+                _flowOriginY = endStickyY + viewportBottom + 16;
+            } else {
+                var textRect = textSeqEl.getBoundingClientRect();
+                _flowOriginY = endStickyY + textRect.bottom + 16;
+            }
+
+            // Collect card positions
+            _flowCardTops = [];
+            var nodePositions = [];
+            _flowCardEls.forEach(function(card, i) {
+                var r = card.getBoundingClientRect();
+                var cardTop = r.top + window.scrollY;
+                var cardMidY = cardTop + r.height / 2;
+                _flowCardTops.push(cardTop);
+                // Alternate nodes left/right of center (in the gaps between cards)
+                var nodeX = (i % 2 === 0) ? wW * 0.22 : wW * 0.78;
+                var nodeY = cardTop - 18; // just above the card
+                nodePositions.push({ x: nodeX, y: nodeY, cardIdx: i });
+            });
+
+            // Build SVG path: M origin, then curve to each node
+            var d = 'M ' + originX + ' ' + _flowOriginY;
+            var prevX = originX;
+            var prevY = _flowOriginY;
+            for (var i = 0; i < nodePositions.length; i++) {
+                var nx = nodePositions[i].x;
+                var ny = nodePositions[i].y;
+                var midY = (prevY + ny) / 2;
+                // Cubic bezier: smooth S-curve
+                d += ' C ' + prevX + ' ' + midY + ', ' + nx + ' ' + midY + ', ' + nx + ' ' + ny;
+                prevX = nx;
+                prevY = ny;
+            }
+            _flowPath = d;
+
+            // Apply full path to measure length
+            _flowLine.setAttribute('d', _flowPath);
+            _flowGlow.setAttribute('d', _flowPath);
+            _flowLen = _flowLine.getTotalLength();
+            _flowLine.style.strokeDasharray = _flowLen;
+            _flowLine.style.strokeDashoffset = _flowLen;
+            _flowGlow.style.strokeDasharray = _flowLen;
+            _flowGlow.style.strokeDashoffset = _flowLen;
+
+            // Make SVG cover full document height
+            var docH = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+            _flowSvg.setAttribute('viewBox', '0 0 ' + wW + ' ' + docH);
+            _flowSvg.style.width = wW + 'px';
+            _flowSvg.style.height = docH + 'px';
+            _flowSvg.style.position = 'absolute';
+            _flowSvg.style.top = '0';
+
+            // Create node circles inside SVG
+            // Remove old nodes
+            _flowNodes.forEach(function(n) { if (n.el && n.el.parentNode) n.el.parentNode.removeChild(n.el); });
+            _flowNodes = [];
+            for (var i = 0; i < nodePositions.length; i++) {
+                var circ = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circ.setAttribute('cx', nodePositions[i].x);
+                circ.setAttribute('cy', nodePositions[i].y);
+                circ.setAttribute('r', '4');
+                circ.setAttribute('fill', '#D4AF37');
+                circ.setAttribute('stroke', '#00E5FF');
+                circ.setAttribute('stroke-width', '1.5');
+                circ.setAttribute('class', 'flow-node');
+                circ.style.opacity = '0';
+                _flowSvg.appendChild(circ);
+                _flowNodes.push({ cx: nodePositions[i].x, cy: nodePositions[i].y, el: circ, activated: false, cardIdx: nodePositions[i].cardIdx });
+            }
+
+            _flowBuilt = true;
+        }
+
+        function updateFlowLine() {
+            if (!_flowBuilt || !_flowSvg || _flowLen === 0) return;
+
+            var currentProgress = window.mobileTimelineProgress || 0;
+            if (currentProgress < 0.86) {
+                _flowSvg.style.opacity = '0';
+                for (var i = 0; i < _flowNodes.length; i++) {
+                    _flowNodes[i].el.style.opacity = '0';
+                    _flowNodes[i].activated = false;
+                    if (_flowCardEls[_flowNodes[i].cardIdx]) {
+                        _flowCardEls[_flowNodes[i].cardIdx].classList.remove('is-in-view');
+                    }
+                }
+                return;
+            }
+
+            var scrollY = window.scrollY;
+            
+            var scrollContainer = document.getElementById("mobile-scroll-container");
+            var endStickyY = scrollContainer ? (scrollContainer.offsetTop + scrollContainer.offsetHeight - window.innerHeight) : 0;
+            var svgOffset = 0;
+            if (scrollY < endStickyY) {
+                svgOffset = scrollY - endStickyY;
+            }
+            _flowSvg.style.transform = 'translateY(' + svgOffset + 'px)';
+
+            var viewBottom = scrollY + window.innerHeight;
+
+            // Determine how much of the line to show based on how far scroll has reached
+            // The line starts drawing when the origin enters viewport
+            var drawStart = _flowOriginY - window.innerHeight * 0.8;
+            var lastNodeY = _flowNodes.length > 0 ? _flowNodes[_flowNodes.length - 1].cy + 100 : _flowOriginY + 500;
+            var drawEnd = lastNodeY;
+            var drawRange = drawEnd - drawStart;
+            if (drawRange <= 0) drawRange = 1;
+
+            var drawProgress = Math.max(0, Math.min(1, (scrollY - drawStart) / drawRange));
+            var offset = _flowLen * (1 - drawProgress);
+            _flowLine.style.strokeDashoffset = offset;
+            _flowGlow.style.strokeDashoffset = offset;
+
+            // Show/hide SVG
+            _flowSvg.style.opacity = drawProgress > 0.001 ? '1' : '0';
+
+            // Get the point on the path at the current draw position
+            var drawnLength = _flowLen * drawProgress;
+
+            // Activate nodes and cards when line reaches them
+            for (var i = 0; i < _flowNodes.length; i++) {
+                var node = _flowNodes[i];
+                // Find what fraction of the path this node is at
+                // Use the point's y position relative to origin
+                var pointAtNode = _flowLine.getPointAtLength(_flowLen * (i + 1) / (_flowNodes.length + 0.3));
+                var nodePathLen = _flowLen * (i + 1) / (_flowNodes.length + 0.3);
+
+                if (drawnLength >= nodePathLen) {
+                    // Activate
+                    node.el.style.opacity = '1';
+                    if (!node.activated) {
+                        node.activated = true;
+                        node.el.classList.add('pulse-once');
+                        setTimeout(function(el) { el.classList.remove('pulse-once'); }, 700, node.el);
+                    }
+                    // Activate card
+                    if (_flowCardEls[node.cardIdx]) {
+                        _flowCardEls[node.cardIdx].classList.add('is-in-view');
+                    }
+                } else {
+                    // Deactivate (scroll up)
+                    node.el.style.opacity = '0';
+                    node.activated = false;
+                    if (_flowCardEls[node.cardIdx]) {
+                        _flowCardEls[node.cardIdx].classList.remove('is-in-view');
+                    }
+                }
+            }
+        }
+
         // --- MOBILE INDEPENDENT CONTROLLER ---
-        let mobileTicking = false;
+        var mobileTicking = false;
         function onMobileScroll() {
             if (!mobileTicking) {
-                window.requestAnimationFrame(() => {
+                window.requestAnimationFrame(function() {
                     applyMobileTimeline();
+                    updateFlowLine();
                     mobileTicking = false;
                 });
                 mobileTicking = true;
             }
         }
-        
 
-                if (isMobile) {
+        if (isMobile) {
             document.body.style.overflowX = 'hidden';
+            // Build flow geometry after layout settles
+            setTimeout(function() {
+                buildFlowGeometry();
+                onMobileScroll();
+            }, 300);
             window.addEventListener('scroll', onMobileScroll, { passive: true });
-            // Llamada inicial
-            onMobileScroll();
+            window.addEventListener('resize', function() {
+                buildFlowGeometry();
+                updateFlowLine();
+            });
+            window.addEventListener('orientationchange', function() {
+                setTimeout(function() {
+                    buildFlowGeometry();
+                    updateFlowLine();
+                }, 500);
+            });
         }
 
         // --- LOOP PRINCIPAL DE ANIMACIÓN ---
@@ -1065,20 +1299,13 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
 
+        // Card activation now handled by flow line in mobile
         if (window.matchMedia('(max-width: 767px)').matches) {
-            const mobileCards = document.querySelectorAll('#portfolio-cards-wrapper .portfolio-card');
-            if ('IntersectionObserver' in window) {
-                const cardObserver = new IntersectionObserver((entries, observer) => {
-                    entries.forEach((entry) => {
-                        if (entry.isIntersecting) {
-                            entry.target.classList.add('is-in-view');
-                            observer.unobserve(entry.target);
-                        }
-                    });
-                }, { threshold: 0.15, rootMargin: '0px 0px -40px' });
-                mobileCards.forEach((card) => cardObserver.observe(card));
-            } else {
-                mobileCards.forEach((card) => card.classList.add('is-in-view'));
+            // Flow line handles activation via updateFlowLine()
+            // Fallback for non-flow: if SVG not supported, show all cards
+            if (!_flowSvg) {
+                var mobileCards = document.querySelectorAll('#portfolio-cards-wrapper .portfolio-card');
+                mobileCards.forEach(function(card) { card.classList.add('is-in-view'); });
             }
         }
 

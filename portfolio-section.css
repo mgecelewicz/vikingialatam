@@ -1170,8 +1170,10 @@ body.portfolio-active #portfolio-scene-nav {
         opacity: 1 !important;
         pointer-events: auto !important;
         z-index: 40;
-        padding: 4rem 1.5rem !important;
-        background-color: #030303 !important;
+        padding: 1rem 1.5rem 4rem !important;
+        padding-top: 0 !important;
+        margin-top: -30vh !important;
+        background-color: transparent !important;
     }
     #portfolio-rays-svg, 
     #portfolio-particles, 
@@ -1272,12 +1274,17 @@ body.mobile-menu-active {
         
         /* Animación de entrada */
         opacity: 0;
-        transform: translateY(18px);
-        transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1), transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    .portfolio-card:nth-child(odd) {
+        transform: scale(0.96) translate(-10px, 15px);
+    }
+    .portfolio-card:nth-child(even) {
+        transform: scale(0.96) translate(10px, 15px);
     }
     .portfolio-card.is-in-view {
         opacity: 1 !important;
-        transform: translateY(0) !important;
+        transform: scale(1) translate(0, 0) !important;
     }
     
     /* Borde / Marco animado */
@@ -1480,5 +1487,54 @@ body.mobile-menu-active {
     .logo-revealed #mobile-logo-main::after {
         animation: logo-sweep 1.5s ease-out forwards;
         animation-delay: 0.5s;
+    }
+}
+
+/* === Mobile-only: Eye Flashes, Flow SVG, Body BG === */
+@media (max-width: 767px) {
+    body {
+        background-color: #02050a !important;
+    }
+    #mobile-scroll-container {
+        background-color: transparent !important;
+    }
+
+    /* Destellos de ojos */
+    .mobile-eye-flash {
+        position: absolute;
+        width: 6px;
+        height: 6px;
+        background: #ffffff;
+        border-radius: 50%;
+        opacity: 0;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        z-index: 12;
+        mix-blend-mode: screen;
+        will-change: opacity;
+    }
+    #mobile-eye-flash-l {
+        left: var(--mob-eye-lx, 40.5%);
+        top: var(--mob-eye-ly, 29.0%);
+    }
+    #mobile-eye-flash-r {
+        left: var(--mob-eye-rx, 67.0%);
+        top: var(--mob-eye-ry, 29.0%);
+    }
+
+    /* SVG flow line */
+    #mobile-flow-svg {
+        display: block !important;
+    }
+    .flow-node {
+        transition: opacity 0.35s ease-out;
+    }
+    .flow-node.pulse-once {
+        animation: flowNodePulse 0.6s ease-out;
+    }
+    @keyframes flowNodePulse {
+        0% { filter: drop-shadow(0 0 0px #00E5FF); }
+        50% { filter: drop-shadow(0 0 10px #00E5FF); }
+        100% { filter: drop-shadow(0 0 2px #00E5FF); }
     }
 }

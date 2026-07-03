@@ -239,7 +239,7 @@
 
 
     </style>    <!-- PORTFOLIO SECTION STYLES -->
-    <link rel="stylesheet" href="portfolio-section.css?v=final65">
+    <link rel="stylesheet" href="portfolio-section.css?v=final66">
 </head>
 
 <body id="inicio" class="text-white selection:bg-viking-gold selection:text-black font-sans">
@@ -252,7 +252,7 @@
             </h1>
             <p class="text-[10px] tracking-[0.2em] text-gray-400 uppercase font-light mb-8">Private Preview</p>
             <input type="password" id="viking-lock-input" placeholder="Access Code" 
-                   class="w-full bg-black/50 border border-viking-gold/30 text-white text-center tracking-[0.2em] uppercase text-xs py-4 px-4 rounded-lg focus:outline-none focus:border-viking-gold transition-colors mb-6">
+                   class="w-full bg-black/50 border border-viking-gold/30 text-white text-center tracking-[0.2em] uppercase text-[16px] md:text-xs py-4 px-4 rounded-lg focus:outline-none focus:border-viking-gold transition-colors mb-6">
             <button id="viking-lock-btn" 
                     class="w-full bg-viking-gold/10 hover:bg-viking-gold/20 border border-viking-gold/50 text-viking-gold tracking-[0.2em] uppercase text-[10px] py-4 rounded-lg transition-all duration-300">
                 Enter
@@ -353,6 +353,8 @@
                 <!-- Layer 5: Digital Viking -->
                 <div id="mobile-layer-digi-wrapper" class="absolute inset-0 w-full h-full z-[5] opacity-0 overflow-hidden">
                     <img id="mobile-layer-digi" src="assets/mobile-hero-viking-hq.webp" class="absolute inset-0 w-full h-full object-cover object-[50%_15%]" alt="Viking" />
+                    <div id="mobile-eye-flash-l" class="mobile-eye-flash"></div>
+                    <div id="mobile-eye-flash-r" class="mobile-eye-flash"></div>
                 </div>
                 
                 <div class="absolute inset-0 z-[6] bg-gradient-to-b from-[#02050a]/10 via-transparent to-[#02050a]/95 pointer-events-none"></div>
@@ -402,6 +404,12 @@
             </div>
         </div>
     </div>
+
+    <!-- SVG de flujo móvil -->
+    <svg id="mobile-flow-svg" class="mobile-only-block" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 35; display: none; overflow: visible;">
+        <path id="mobile-flow-line-glow" fill="none" stroke="rgba(0, 229, 255, 0.15)" stroke-width="6" stroke-linecap="round" />
+        <path id="mobile-flow-line" fill="none" stroke="#00E5FF" stroke-width="2" stroke-linecap="round" />
+    </svg>
 
     <!-- === DESKTOP & PORTFOLIO WRAPPER === -->
     <div id="scroll-wrapper" class="relative w-full h-[750vh] bg-black">
@@ -1436,7 +1444,7 @@
         });
     </script>
     <!-- Portfolio 3D Cards Engine -->
-    <script src="portfolio-section.js?v=final82" defer></script>
+    <script src="portfolio-section.js?v=final83" defer></script>
 
     <!-- Modal de Proyecto -->
     <div id="project-modal" class="fixed inset-0 z-[100] flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-500">
