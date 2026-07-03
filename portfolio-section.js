@@ -870,27 +870,43 @@ document.addEventListener("DOMContentLoaded", () => {
                 setOpacity(indicator, 0);
                 setOpacity(connector, 0);
             }
-            // 16-65%: Vikingo HQ
-            else if (progress >= 0.16 && progress < 0.65) {
+            // 16-25%: Destello Ojos (Viking digital aparece)
+            else if (progress >= 0.16 && progress < 0.25) {
+                const p = (progress - 0.16) / 0.09;
                 setOpacity(layerReal, 0);
                 if(glitchWrapper) {
                     glitchWrapper.classList.remove('is-glitching');
                     setOpacity(glitchWrapper, 0);
                 }
                 setOpacity(layerDigi, 1);
-                if(layerDigi) {
-                    layerDigi.style.webkitMaskImage = 'none';
-                    layerDigi.style.maskImage = 'none';
+                if (layerDigi) layerDigi.style.filter = 'none';
+                
+                var flashL = document.getElementById('mobile-eye-flash-l');
+                var flashR = document.getElementById('mobile-eye-flash-r');
+                if (flashL && flashR) {
+                    var flashP = p;
+                    if (flashP > 0.5) flashP = 1 - (flashP - 0.5) * 2;
+                    else flashP = flashP * 2;
+                    
+                    var flashOp = flashP * 0.95;
+                    var flashScale = 0.5 + flashP * 0.5;
+                    flashL.style.opacity = flashOp;
+                    flashR.style.opacity = flashOp;
+                    flashL.style.boxShadow = '0 0 ' + (4 + flashP * 8) + 'px ' + (1 + flashP * 2) + 'px rgba(0,229,255,' + (0.4 + flashP * 0.5) + ')';
+                    flashR.style.boxShadow = flashL.style.boxShadow;
+                    flashL.style.transform = 'translate(-50%,-50%) scale(' + flashScale + ')';
+                    flashR.style.transform = 'translate(-50%,-50%) scale(' + flashScale + ')';
                 }
+                
                 setOpacity(particlesCore, 0);
                 setOpacity(textSeq, 0);
                 if(textSeq) textSeq.classList.remove('logo-revealed');
                 setOpacity(indicator, 0);
                 setOpacity(connector, 0);
             }
-            // 65-84%: Desintegración (máscara real) + DESTELLO OJOS
-            else if (progress >= 0.65 && progress < 0.84) {
-                const p = (progress - 0.65) / 0.19;
+            // 25-84%: Desintegración Granular
+            else if (progress >= 0.25 && progress < 0.84) {
+                const p = (progress - 0.25) / 0.59;
                 setOpacity(layerReal, 0);
                 if(glitchWrapper) {
                     glitchWrapper.classList.remove('is-glitching');
@@ -898,45 +914,43 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
                 
                 setOpacity(layerDigi, 1);
+                
+                // Add SVG filter if not present
+                if (!document.getElementById('mobile-disintegrate-svg')) {
+                    const svgDiv = document.createElement('div');
+                    svgDiv.innerHTML = `<svg id="mobile-disintegrate-svg" style="position:absolute; width:0; height:0; pointer-events:none;">
+                        <defs>
+                            <filter id="disintegrate-filter" color-interpolation-filters="sRGB">
+                                <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" result="noise" />
+                                <feColorMatrix id="disintegrate-matrix" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  50 0 0 0 0" in="noise" result="alphaNoise" />
+                                <feComposite operator="in" in="SourceGraphic" in2="alphaNoise" />
+                            </filter>
+                        </defs>
+                    </svg>`;
+                    document.body.appendChild(svgDiv);
+                }
+                
+                let matrix = document.getElementById('disintegrate-matrix');
+                if (matrix) {
+                    let offset = - (p * 55);
+                    matrix.setAttribute('values', `0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  50 0 0 0 ${offset}`);
+                    if (layerDigi) layerDigi.style.filter = 'url(#disintegrate-filter)';
+                }
+                
                 if(layerDigi) {
-                    if (p <= 0.01) {
-                        layerDigi.style.webkitMaskImage = 'none';
-                        layerDigi.style.maskImage = 'none';
-                    } else {
-                        const transparentUntil = Math.min(100, p * 110);
-                        const featherEnd = Math.min(100, transparentUntil + 12);
-                        const maskStr = `linear-gradient(to top, transparent 0%, transparent ${transparentUntil}%, black ${featherEnd}%, black 100%)`;
-                        layerDigi.style.webkitMaskImage = maskStr;
-                        layerDigi.style.maskImage = maskStr;
-                    }
+                    layerDigi.style.webkitMaskImage = 'none';
+                    layerDigi.style.maskImage = 'none';
                 }
                 
                 if(particlesCore) {
-                    setOpacity(particlesCore, Math.min(1, p*2));
-                    setTransform(particlesCore, `translateY(-${p*30}vh)`);
+                    setOpacity(particlesCore, p);
+                    setTransform(particlesCore, `translateY(-${p*40}vh)`);
                 }
                 
-                // --- Destello de ojos: p ~0.0-0.2 → flash breve ---
-                var flashL = document.getElementById('mobile-eye-flash-l');
-                var flashR = document.getElementById('mobile-eye-flash-r');
-                if (flashL && flashR) {
-                    // flash ramp: 0→peak at p=0.08, back to 0 at p=0.20
-                    var flashP = 0;
-                    if (p >= 0 && p < 0.08) {
-                        flashP = p / 0.08; // ramp up
-                    } else if (p >= 0.08 && p < 0.20) {
-                        flashP = 1 - ((p - 0.08) / 0.12); // ramp down
-                    }
-                    flashP = Math.max(0, Math.min(1, flashP));
-                    var flashOp = flashP * 0.95;
-                    var flashScale = 0.5 + flashP * 1.0;
-                    flashL.style.opacity = flashOp;
-                    flashR.style.opacity = flashOp;
-                    flashL.style.boxShadow = '0 0 ' + (6 + flashP * 12) + 'px ' + (2 + flashP * 4) + 'px rgba(0,229,255,' + (0.4 + flashP * 0.5) + '), 0 0 ' + (2 + flashP * 4) + 'px 1px #fff';
-                    flashR.style.boxShadow = flashL.style.boxShadow;
-                    flashL.style.transform = 'translate(-50%,-50%) scale(' + flashScale + ')';
-                    flashR.style.transform = 'translate(-50%,-50%) scale(' + flashScale + ')';
-                }
+                var fl = document.getElementById('mobile-eye-flash-l');
+                var fr = document.getElementById('mobile-eye-flash-r');
+                if(fl) fl.style.opacity = 0;
+                if(fr) fr.style.opacity = 0;
                 
                 setOpacity(textSeq, 0);
                 if(textSeq) textSeq.classList.remove('logo-revealed');
@@ -953,7 +967,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
                 
                 setOpacity(layerDigi, 0);
-                if(layerDigi) {
+                if (layerDigi) {
+                    layerDigi.style.filter = 'none';
                     layerDigi.style.webkitMaskImage = 'none';
                     layerDigi.style.maskImage = 'none';
                 }
@@ -1039,27 +1054,18 @@ document.addEventListener("DOMContentLoaded", () => {
             _flowCardEls.forEach(function(card, i) {
                 var r = card.getBoundingClientRect();
                 var cardTop = r.top + window.scrollY;
-                var cardMidY = cardTop + r.height / 2;
                 _flowCardTops.push(cardTop);
-                // Alternate nodes left/right of center (in the gaps between cards)
-                var nodeX = (i % 2 === 0) ? wW * 0.22 : wW * 0.78;
-                var nodeY = cardTop - 18; // just above the card
+                
+                var nodeX = originX;
+                var nodeY = cardTop; // exact top edge
                 nodePositions.push({ x: nodeX, y: nodeY, cardIdx: i });
             });
 
-            // Build SVG path: M origin, then curve to each node
+            // Build SVG path: perfectly vertical straight line
             var d = 'M ' + originX + ' ' + _flowOriginY;
-            var prevX = originX;
-            var prevY = _flowOriginY;
-            for (var i = 0; i < nodePositions.length; i++) {
-                var nx = nodePositions[i].x;
-                var ny = nodePositions[i].y;
-                var midY = (prevY + ny) / 2;
-                // Cubic bezier: smooth S-curve
-                d += ' C ' + prevX + ' ' + midY + ', ' + nx + ' ' + midY + ', ' + nx + ' ' + ny;
-                prevX = nx;
-                prevY = ny;
-            }
+            var lastY = nodePositions.length > 0 ? nodePositions[nodePositions.length - 1].y + 1500 : _flowOriginY + 1500;
+            d += ' L ' + originX + ' ' + lastY;
+            
             _flowPath = d;
 
             // Apply full path to measure length
