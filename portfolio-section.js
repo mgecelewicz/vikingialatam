@@ -793,8 +793,18 @@ document.addEventListener("DOMContentLoaded", () => {
             requestAnimationFrame(() => globalMotor());
         }
 
+        // --- MOBILE STATE VARIABLES ---
+        let _eyeFlashPlayed = false;
+        let _logoSweepPlayed = false;
+        let _logoSweepComplete = false;
+        let _flowArmed = false;
+        let _lastSweepScrollY = 0;
+        let _lastGestureScrollY = 0;
+        
+        window.addEventListener('touchstart', function() { _lastGestureScrollY = window.scrollY; }, {passive: true});
+        window.addEventListener('wheel', function() { _lastGestureScrollY = window.scrollY; }, {passive: true});
 
-                        function applyMobileTimeline() {
+        function applyMobileTimeline() {
             const scrollContainer = document.getElementById("mobile-scroll-container");
             if (!scrollContainer) return;
             
@@ -870,9 +880,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 setOpacity(indicator, 0);
                 setOpacity(connector, 0);
             }
-            // 16-25%: Destello Ojos (Viking digital aparece)
-            else if (progress >= 0.16 && progress < 0.25) {
-                const p = (progress - 0.16) / 0.09;
+            // 16-30%: Destello Ojos (Viking digital aparece)
+            else if (progress >= 0.16 && progress < 0.30) {
+                const p = (progress - 0.16) / 0.14;
                 setOpacity(layerReal, 0);
                 if(glitchWrapper) {
                     glitchWrapper.classList.remove('is-glitching');
@@ -881,21 +891,34 @@ document.addEventListener("DOMContentLoaded", () => {
                 setOpacity(layerDigi, 1);
                 if (layerDigi) layerDigi.style.filter = 'none';
                 
-                var flashL = document.getElementById('mobile-eye-flash-l');
-                var flashR = document.getElementById('mobile-eye-flash-r');
-                if (flashL && flashR) {
-                    var flashP = p;
-                    if (flashP > 0.5) flashP = 1 - (flashP - 0.5) * 2;
-                    else flashP = flashP * 2;
+                // Play Eye Flash once
+                if (!_eyeFlashPlayed) {
+                    _eyeFlashPlayed = true;
                     
-                    var flashOp = flashP * 0.95;
-                    var flashScale = 0.5 + flashP * 0.5;
-                    flashL.style.opacity = flashOp;
-                    flashR.style.opacity = flashOp;
-                    flashL.style.boxShadow = '0 0 ' + (4 + flashP * 8) + 'px ' + (1 + flashP * 2) + 'px rgba(0,229,255,' + (0.4 + flashP * 0.5) + ')';
-                    flashR.style.boxShadow = flashL.style.boxShadow;
-                    flashL.style.transform = 'translate(-50%,-50%) scale(' + flashScale + ')';
-                    flashR.style.transform = 'translate(-50%,-50%) scale(' + flashScale + ')';
+                    // Create eyes if they don't exist
+                    let flashL = document.getElementById('mobile-eye-mask-l');
+                    let flashR = document.getElementById('mobile-eye-mask-r');
+                    if (!flashL) {
+                        flashL = document.createElement('div');
+                        flashL.id = 'mobile-eye-mask-l';
+                        flashL.className = 'mobile-eye-mask';
+                        document.body.appendChild(flashL);
+                        
+                        flashR = document.createElement('div');
+                        flashR.id = 'mobile-eye-mask-r';
+                        flashR.className = 'mobile-eye-mask';
+                        document.body.appendChild(flashR);
+                    }
+                    
+                    // Animate them independently of scroll
+                    flashL.style.transition = 'opacity 125ms ease-in';
+                    flashR.style.transition = 'opacity 125ms ease-in';
+                    flashL.style.opacity = '1';
+                    flashR.style.opacity = '1';
+                    setTimeout(() => {
+                        if(flashL) flashL.style.opacity = '0';
+                        if(flashR) flashR.style.opacity = '0';
+                    }, 150);
                 }
                 
                 setOpacity(particlesCore, 0);
@@ -904,9 +927,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 setOpacity(indicator, 0);
                 setOpacity(connector, 0);
             }
-            // 25-84%: Desintegración Granular
-            else if (progress >= 0.25 && progress < 0.84) {
-                const p = (progress - 0.25) / 0.59;
+            // 30-52%: Desintegración Granular
+            else if (progress >= 0.30 && progress < 0.52) {
+                const p = (progress - 0.30) / 0.22;
                 setOpacity(layerReal, 0);
                 if(glitchWrapper) {
                     glitchWrapper.classList.remove('is-glitching');
@@ -915,14 +938,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 
                 setOpacity(layerDigi, 1);
                 
-                // Add SVG filter if not present
                 if (!document.getElementById('mobile-disintegrate-svg')) {
                     const svgDiv = document.createElement('div');
                     svgDiv.innerHTML = `<svg id="mobile-disintegrate-svg" style="position:absolute; width:0; height:0; pointer-events:none;">
                         <defs>
                             <filter id="disintegrate-filter" color-interpolation-filters="sRGB">
-                                <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" result="noise" />
-                                <feColorMatrix id="disintegrate-matrix" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  50 0 0 0 0" in="noise" result="alphaNoise" />
+                                <feTurbulence type="fractalNoise" baseFrequency="0.22" numOctaves="1" result="noise" />
+                                <feColorMatrix id="disintegrate-matrix" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  40 0 0 0 0" in="noise" result="alphaNoise" />
                                 <feComposite operator="in" in="SourceGraphic" in2="alphaNoise" />
                             </filter>
                         </defs>
@@ -932,8 +954,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 
                 let matrix = document.getElementById('disintegrate-matrix');
                 if (matrix) {
-                    let offset = - (p * 55);
-                    matrix.setAttribute('values', `0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  50 0 0 0 ${offset}`);
+                    let offset = - (p * 45); // Adjust threshold to eliminate large blobs
+                    matrix.setAttribute('values', `0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  40 0 0 0 ${offset}`);
                     if (layerDigi) layerDigi.style.filter = 'url(#disintegrate-filter)';
                 }
                 
@@ -947,19 +969,14 @@ document.addEventListener("DOMContentLoaded", () => {
                     setTransform(particlesCore, `translateY(-${p*40}vh)`);
                 }
                 
-                var fl = document.getElementById('mobile-eye-flash-l');
-                var fr = document.getElementById('mobile-eye-flash-r');
-                if(fl) fl.style.opacity = 0;
-                if(fr) fr.style.opacity = 0;
-                
                 setOpacity(textSeq, 0);
                 if(textSeq) textSeq.classList.remove('logo-revealed');
                 setOpacity(indicator, 0);
                 setOpacity(connector, 0);
             }
-            // 84-100%: Logo
+            // 52-100%: Logo y Linea
             else {
-                const p = (progress - 0.84) / 0.16;
+                const p = (progress - 0.52) / 0.48;
                 setOpacity(layerReal, 0);
                 if(glitchWrapper) {
                     glitchWrapper.classList.remove('is-glitching');
@@ -973,26 +990,48 @@ document.addEventListener("DOMContentLoaded", () => {
                     layerDigi.style.maskImage = 'none';
                 }
                 
-                // Clear eye flashes
-                var fl = document.getElementById('mobile-eye-flash-l');
-                var fr = document.getElementById('mobile-eye-flash-r');
-                if(fl) fl.style.opacity = 0;
-                if(fr) fr.style.opacity = 0;
-                
                 if(particlesCore) {
-                    setOpacity(particlesCore, Math.max(0, 1 - p*2));
+                    setOpacity(particlesCore, Math.max(0, 1 - p*3));
                     setTransform(particlesCore, `translateY(-30vh)`);
                 }
                 
                 if(textSeq) {
-                    let logoOp = p;
+                    let logoOp = p > 0.05 ? 1 : (p / 0.05);
                     if (overScroll > 0) {
                         logoOp = Math.max(0, logoOp - (overScroll / 150));
                     }
                     setOpacity(textSeq, logoOp);
-                    setTransform(textSeq, `translateY(${20 * (1 - p)}px)`);
-                    if (p > 0.1 && !textSeq.classList.contains('logo-revealed')) {
+                    
+                    // Solo activar la clase si hay suficiente opacidad, sin trasladar
+                    setTransform(textSeq, `translateY(0px)`);
+                    
+                    if (p > 0.05) {
                         textSeq.classList.add('logo-revealed');
+                        
+                        if (!_logoSweepPlayed) {
+                            _logoSweepPlayed = true;
+                            // Reset animation
+                            textSeq.classList.remove('logo-scan-active');
+                            void textSeq.offsetWidth; // trigger reflow
+                            textSeq.classList.add('logo-scan-active');
+                            
+                            // Attach listener once
+                            if (!textSeq.dataset.sweepListener) {
+                                textSeq.dataset.sweepListener = "true";
+                                textSeq.addEventListener('animationend', function(e) {
+                                    if (e.animationName === 'logo-sweep') {
+                                        _logoSweepComplete = true;
+                                        _lastSweepScrollY = window.scrollY; // anchor point
+                                    }
+                                });
+                            }
+                        }
+                    } else {
+                        textSeq.classList.remove('logo-revealed');
+                        textSeq.classList.remove('logo-scan-active');
+                        _logoSweepPlayed = false;
+                        _logoSweepComplete = false;
+                        _flowArmed = false;
                     }
                 }
                 
@@ -1063,7 +1102,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             // Build SVG path: perfectly vertical straight line
             var d = 'M ' + originX + ' ' + _flowOriginY;
-            var lastY = nodePositions.length > 0 ? nodePositions[nodePositions.length - 1].y + 1500 : _flowOriginY + 1500;
+            var lastY = nodePositions.length > 0 ? nodePositions[nodePositions.length - 1].y : _flowOriginY;
             d += ' L ' + originX + ' ' + lastY;
             
             _flowPath = d;
@@ -1109,8 +1148,20 @@ document.addEventListener("DOMContentLoaded", () => {
         function updateFlowLine() {
             if (!_flowBuilt || !_flowSvg || _flowLen === 0) return;
 
+            var scrollY = window.scrollY;
             var currentProgress = window.mobileTimelineProgress || 0;
-            if (currentProgress < 0.86) {
+            
+            // Re-arm flash state if we scroll back up
+            if (currentProgress < 0.16) {
+                _eyeFlashPlayed = false;
+            }
+
+            // Arm Flow Line ONLY if sweep is complete AND a new gesture happened
+            if (_logoSweepComplete && _lastGestureScrollY >= _lastSweepScrollY) {
+                _flowArmed = true;
+            }
+
+            if (currentProgress < 0.75 || !_flowArmed) {
                 _flowSvg.style.opacity = '0';
                 for (var i = 0; i < _flowNodes.length; i++) {
                     _flowNodes[i].el.style.opacity = '0';
@@ -1122,8 +1173,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            var scrollY = window.scrollY;
-            
             var scrollContainer = document.getElementById("mobile-scroll-container");
             var endStickyY = scrollContainer ? (scrollContainer.offsetTop + scrollContainer.offsetHeight - window.innerHeight) : 0;
             var svgOffset = 0;
@@ -1132,34 +1181,25 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             _flowSvg.style.transform = 'translateY(' + svgOffset + 'px)';
 
-            var viewBottom = scrollY + window.innerHeight;
-
-            // Determine how much of the line to show based on how far scroll has reached
-            // The line starts drawing when the origin enters viewport
-            var drawStart = _flowOriginY - window.innerHeight * 0.8;
-            var lastNodeY = _flowNodes.length > 0 ? _flowNodes[_flowNodes.length - 1].cy + 100 : _flowOriginY + 500;
-            var drawEnd = lastNodeY;
-            var drawRange = drawEnd - drawStart;
-            if (drawRange <= 0) drawRange = 1;
-
-            var drawProgress = Math.max(0, Math.min(1, (scrollY - drawStart) / drawRange));
+            // Draw line strictly according to distance
+            var startDrawY = endStickyY + 100; // when scrolling past logo
+            var drawDist = Math.max(0, scrollY - startDrawY);
+            var drawProgress = Math.min(1, drawDist / _flowLen);
             var offset = _flowLen * (1 - drawProgress);
+            
             _flowLine.style.strokeDashoffset = offset;
             _flowGlow.style.strokeDashoffset = offset;
 
-            // Show/hide SVG
-            _flowSvg.style.opacity = drawProgress > 0.001 ? '1' : '0';
+            _flowSvg.style.opacity = '1';
 
-            // Get the point on the path at the current draw position
             var drawnLength = _flowLen * drawProgress;
+            var drawnAbsoluteY = _flowOriginY + drawnLength;
 
             // Activate nodes and cards when line reaches them
             for (var i = 0; i < _flowNodes.length; i++) {
                 var node = _flowNodes[i];
-                // Find what fraction of the path this node is at
-                // Use the point's y position relative to origin
-                var pointAtNode = _flowLine.getPointAtLength(_flowLen * (i + 1) / (_flowNodes.length + 0.3));
-                var nodePathLen = _flowLen * (i + 1) / (_flowNodes.length + 0.3);
+                // Use the true distance down the straight line
+                var nodePathLen = node.cy - _flowOriginY;
 
                 if (drawnLength >= nodePathLen) {
                     // Activate
