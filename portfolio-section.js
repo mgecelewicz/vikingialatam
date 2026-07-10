@@ -800,6 +800,135 @@ document.addEventListener("DOMContentLoaded", () => {
         let _flowArmed = false;
         let _lastSweepScrollY = 0;
         let _lastGestureScrollY = 0;
+
+        let _gl = null;
+        let _glCanvas = null;
+        let _glProgram = null;
+        let _glProgressLoc = null;
+        let _glReady = false;
+        let _glLastProgress = -1;
+        let _glAnimFrame = null;
+
+        function initMobileWebGL() {
+            if (_glCanvas) return;
+            const frame = document.getElementById('mobile-hero-frame');
+            if (!frame) return;
+
+            _glCanvas = document.createElement('canvas');
+            _glCanvas.id = 'mobile-webgl-canvas';
+            _glCanvas.style.position = 'absolute';
+            _glCanvas.style.top = '0';
+            _glCanvas.style.left = '0';
+            _glCanvas.style.width = '100%';
+            _glCanvas.style.height = '100%';
+            _glCanvas.style.pointerEvents = 'none';
+            _glCanvas.style.zIndex = '5';
+            _glCanvas.style.opacity = '0';
+            frame.appendChild(_glCanvas);
+
+            const gl = _glCanvas.getContext('webgl', { alpha: true, premultipliedAlpha: false });
+            if (!gl) return;
+            _gl = gl;
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            _glCanvas.width = frame.clientWidth * dpr;
+            _glCanvas.height = frame.clientHeight * dpr;
+            gl.viewport(0, 0, _glCanvas.width, _glCanvas.height);
+
+            const vsSource = `
+                attribute vec2 position;
+                varying vec2 vUv;
+                void main() {
+                    vUv = position * 0.5 + 0.5;
+                    vUv.y = 1.0 - vUv.y;
+                    gl_Position = vec4(position, 0.0, 1.0);
+                }
+            `;
+            const fsSource = `
+                precision highp float;
+                varying vec2 vUv;
+                uniform sampler2D uTex;
+                uniform float uProgress;
+                
+                float rand(vec2 n) { 
+                    return fract(sin(dot(n, vec2(12.9898, 4.1414))) * 43758.5453);
+                }
+                float noise(vec2 p){
+                    vec2 ip = floor(p);
+                    vec2 u = fract(p);
+                    u = u*u*(3.0-2.0*u);
+                    float res = mix(
+                        mix(rand(ip),rand(ip+vec2(1.0,0.0)),u.x),
+                        mix(rand(ip+vec2(0.0,1.0)),rand(ip+vec2(1.0,1.0)),u.x),u.y);
+                    return res*res;
+                }
+
+                void main() {
+                    vec4 color = texture2D(uTex, vUv);
+                    if (color.a < 0.05) discard;
+                    
+                    float n = noise(vUv * 150.0);
+                    float threshold = uProgress * 1.5; 
+                    
+                    if (n < threshold) {
+                        discard;
+                    } else if (n < threshold + 0.06) {
+                        gl_FragColor = vec4(0.0, 0.9, 1.0, color.a);
+                    } else {
+                        gl_FragColor = color;
+                    }
+                }
+            `;
+
+            function createShader(type, source) {
+                const s = gl.createShader(type);
+                gl.shaderSource(s, source);
+                gl.compileShader(s);
+                return s;
+            }
+            const prog = gl.createProgram();
+            gl.attachShader(prog, createShader(gl.VERTEX_SHADER, vsSource));
+            gl.attachShader(prog, createShader(gl.FRAGMENT_SHADER, fsSource));
+            gl.linkProgram(prog);
+            gl.useProgram(prog);
+            _glProgram = prog;
+
+            const buffer = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+                -1, -1,  1, -1,  -1,  1,
+                -1,  1,  1, -1,   1,  1
+            ]), gl.STATIC_DRAW);
+
+            const posLoc = gl.getAttribLocation(prog, 'position');
+            gl.enableVertexAttribArray(posLoc);
+            gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+            _glProgressLoc = gl.getUniformLocation(prog, 'uProgress');
+
+            const tex = gl.createTexture();
+            const img = new Image();
+            img.src = 'assets/mobile-hero-viking-hq.webp';
+            img.onload = () => {
+                gl.bindTexture(gl.TEXTURE_2D, tex);
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+                _glReady = true;
+            };
+        }
+
+        function renderMobileWebGL(progress) {
+            if (!_gl || !_glReady) return;
+            if (Math.abs(progress - _glLastProgress) < 0.001) return;
+            _glLastProgress = progress;
+            
+            _gl.clearColor(0,0,0,0);
+            _gl.clear(_gl.COLOR_BUFFER_BIT);
+            _gl.uniform1f(_glProgressLoc, progress);
+            _gl.drawArrays(_gl.TRIANGLES, 0, 6);
+        }
         
         window.addEventListener('touchstart', function() { _lastGestureScrollY = window.scrollY; }, {passive: true});
         window.addEventListener('wheel', function() { _lastGestureScrollY = window.scrollY; }, {passive: true});
@@ -891,34 +1020,45 @@ document.addEventListener("DOMContentLoaded", () => {
                 setOpacity(layerDigi, 1);
                 if (layerDigi) layerDigi.style.filter = 'none';
                 
+                if (_glCanvas) _glCanvas.style.opacity = '0';
+                
                 // Play Eye Flash once
                 if (!_eyeFlashPlayed) {
                     _eyeFlashPlayed = true;
                     
-                    // Create eyes if they don't exist
+                    let frame = document.getElementById('mobile-hero-frame');
                     let flashL = document.getElementById('mobile-eye-mask-l');
                     let flashR = document.getElementById('mobile-eye-mask-r');
-                    if (!flashL) {
+                    if (!flashL && frame) {
                         flashL = document.createElement('div');
                         flashL.id = 'mobile-eye-mask-l';
                         flashL.className = 'mobile-eye-mask';
-                        document.body.appendChild(flashL);
+                        frame.appendChild(flashL);
                         
                         flashR = document.createElement('div');
                         flashR.id = 'mobile-eye-mask-r';
                         flashR.className = 'mobile-eye-mask';
-                        document.body.appendChild(flashR);
+                        frame.appendChild(flashR);
                     }
                     
                     // Animate them independently of scroll
-                    flashL.style.transition = 'opacity 125ms ease-in';
-                    flashR.style.transition = 'opacity 125ms ease-in';
-                    flashL.style.opacity = '1';
-                    flashR.style.opacity = '1';
-                    setTimeout(() => {
-                        if(flashL) flashL.style.opacity = '0';
-                        if(flashR) flashR.style.opacity = '0';
-                    }, 150);
+                    if (flashL && flashR) {
+                        flashL.style.transition = 'none';
+                        flashR.style.transition = 'none';
+                        flashL.style.opacity = '1';
+                        flashR.style.opacity = '1';
+                        
+                        // Force reflow
+                        void flashL.offsetWidth;
+                        
+                        flashL.style.transition = 'opacity 220ms ease-out';
+                        flashR.style.transition = 'opacity 220ms ease-out';
+                        
+                        setTimeout(() => {
+                            if(flashL) flashL.style.opacity = '0';
+                            if(flashR) flashR.style.opacity = '0';
+                        }, 50);
+                    }
                 }
                 
                 setOpacity(particlesCore, 0);
@@ -936,32 +1076,19 @@ document.addEventListener("DOMContentLoaded", () => {
                     setOpacity(glitchWrapper, 0);
                 }
                 
-                setOpacity(layerDigi, 1);
+                // Initialize WebGL if needed
+                initMobileWebGL();
                 
-                if (!document.getElementById('mobile-disintegrate-svg')) {
-                    const svgDiv = document.createElement('div');
-                    svgDiv.innerHTML = `<svg id="mobile-disintegrate-svg" style="position:absolute; width:0; height:0; pointer-events:none;">
-                        <defs>
-                            <filter id="disintegrate-filter" color-interpolation-filters="sRGB">
-                                <feTurbulence type="fractalNoise" baseFrequency="0.22" numOctaves="1" result="noise" />
-                                <feColorMatrix id="disintegrate-matrix" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  40 0 0 0 0" in="noise" result="alphaNoise" />
-                                <feComposite operator="in" in="SourceGraphic" in2="alphaNoise" />
-                            </filter>
-                        </defs>
-                    </svg>`;
-                    document.body.appendChild(svgDiv);
-                }
-                
-                let matrix = document.getElementById('disintegrate-matrix');
-                if (matrix) {
-                    let offset = - (p * 45); // Adjust threshold to eliminate large blobs
-                    matrix.setAttribute('values', `0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  40 0 0 0 ${offset}`);
-                    if (layerDigi) layerDigi.style.filter = 'url(#disintegrate-filter)';
-                }
-                
-                if(layerDigi) {
-                    layerDigi.style.webkitMaskImage = 'none';
-                    layerDigi.style.maskImage = 'none';
+                if (_glReady) {
+                    setOpacity(layerDigi, 0);
+                    if (_glCanvas) {
+                        _glCanvas.style.opacity = '1';
+                        renderMobileWebGL(p);
+                    }
+                } else {
+                    // Fallback CSS Fade
+                    setOpacity(layerDigi, 1 - p);
+                    if (_glCanvas) _glCanvas.style.opacity = '0';
                 }
                 
                 if(particlesCore) {
@@ -984,11 +1111,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
                 
                 setOpacity(layerDigi, 0);
-                if (layerDigi) {
-                    layerDigi.style.filter = 'none';
-                    layerDigi.style.webkitMaskImage = 'none';
-                    layerDigi.style.maskImage = 'none';
-                }
+                if (_glCanvas) _glCanvas.style.opacity = '0';
                 
                 if(particlesCore) {
                     setOpacity(particlesCore, Math.max(0, 1 - p*3));
@@ -1058,6 +1181,8 @@ document.addEventListener("DOMContentLoaded", () => {
         var _flowOriginY = 0;  // y origin (below logo)
         var _flowBuilt = false;
 
+        var _flowSegments = [];
+
         function buildFlowGeometry() {
             if (!window.matchMedia('(max-width: 767px)').matches) return;
             var cardsWrapper = document.getElementById('portfolio-cards-wrapper');
@@ -1100,22 +1225,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 nodePositions.push({ x: nodeX, y: nodeY, cardIdx: i });
             });
 
-            // Build SVG path: perfectly vertical straight line
-            var d = 'M ' + originX + ' ' + _flowOriginY;
-            var lastY = nodePositions.length > 0 ? nodePositions[nodePositions.length - 1].y : _flowOriginY;
-            d += ' L ' + originX + ' ' + lastY;
-            
-            _flowPath = d;
-
-            // Apply full path to measure length
-            _flowLine.setAttribute('d', _flowPath);
-            _flowGlow.setAttribute('d', _flowPath);
-            _flowLen = _flowLine.getTotalLength();
-            _flowLine.style.strokeDasharray = _flowLen;
-            _flowLine.style.strokeDashoffset = _flowLen;
-            _flowGlow.style.strokeDasharray = _flowLen;
-            _flowGlow.style.strokeDashoffset = _flowLen;
-
             // Make SVG cover full document height
             var docH = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
             _flowSvg.setAttribute('viewBox', '0 0 ' + wW + ' ' + docH);
@@ -1124,11 +1233,55 @@ document.addEventListener("DOMContentLoaded", () => {
             _flowSvg.style.position = 'absolute';
             _flowSvg.style.top = '0';
 
-            // Create node circles inside SVG
-            // Remove old nodes
+            // Hide old monolithic path
+            if (_flowLine) _flowLine.style.display = 'none';
+            if (_flowGlow) _flowGlow.style.display = 'none';
+
+            // Clean up old segments and nodes
+            _flowSegments.forEach(function(s) { 
+                if (s.line && s.line.parentNode) s.line.parentNode.removeChild(s.line);
+                if (s.glow && s.glow.parentNode) s.glow.parentNode.removeChild(s.glow);
+            });
+            _flowSegments = [];
             _flowNodes.forEach(function(n) { if (n.el && n.el.parentNode) n.el.parentNode.removeChild(n.el); });
             _flowNodes = [];
+
+            // Build Segments
+            let currentY = _flowOriginY;
             for (var i = 0; i < nodePositions.length; i++) {
+                let targetY = nodePositions[i].y;
+                let len = targetY - currentY;
+                
+                let glow = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                glow.setAttribute('x1', originX);
+                glow.setAttribute('y1', currentY);
+                glow.setAttribute('x2', originX);
+                glow.setAttribute('y2', targetY);
+                glow.setAttribute('stroke', 'rgba(0, 229, 255, 0.15)');
+                glow.setAttribute('stroke-width', '4');
+                glow.style.strokeDasharray = len;
+                glow.style.strokeDashoffset = len;
+                _flowSvg.appendChild(glow);
+
+                let line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', originX);
+                line.setAttribute('y1', currentY);
+                line.setAttribute('x2', originX);
+                line.setAttribute('y2', targetY);
+                line.setAttribute('stroke', '#00E5FF');
+                line.setAttribute('stroke-width', '1');
+                line.style.strokeDasharray = len;
+                line.style.strokeDashoffset = len;
+                _flowSvg.appendChild(line);
+
+                _flowSegments.push({
+                    line: line,
+                    glow: glow,
+                    startY: currentY,
+                    endY: targetY,
+                    len: len
+                });
+
                 var circ = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
                 circ.setAttribute('cx', nodePositions[i].x);
                 circ.setAttribute('cy', nodePositions[i].y);
@@ -1140,8 +1293,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 circ.style.opacity = '0';
                 _flowSvg.appendChild(circ);
                 _flowNodes.push({ cx: nodePositions[i].x, cy: nodePositions[i].y, el: circ, activated: false, cardIdx: nodePositions[i].cardIdx });
+                
+                currentY = targetY;
             }
-
+            
+            _flowLen = currentY - _flowOriginY;
             _flowBuilt = true;
         }
 
@@ -1181,27 +1337,53 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             _flowSvg.style.transform = 'translateY(' + svgOffset + 'px)';
 
+            _flowSvg.style.opacity = '1';
+
             // Draw line strictly according to distance
             var startDrawY = endStickyY + 100; // when scrolling past logo
             var drawDist = Math.max(0, scrollY - startDrawY);
-            var drawProgress = Math.min(1, drawDist / _flowLen);
-            var offset = _flowLen * (1 - drawProgress);
             
-            _flowLine.style.strokeDashoffset = offset;
-            _flowGlow.style.strokeDashoffset = offset;
+            var drawnAbsoluteY = _flowOriginY + drawDist;
 
-            _flowSvg.style.opacity = '1';
-
-            var drawnLength = _flowLen * drawProgress;
-            var drawnAbsoluteY = _flowOriginY + drawnLength;
+            // Iterate through segments
+            for (var i = 0; i < _flowSegments.length; i++) {
+                let seg = _flowSegments[i];
+                
+                if (drawnAbsoluteY < seg.startY) {
+                    // Not reached yet
+                    seg.line.style.strokeDashoffset = seg.len;
+                    seg.glow.style.strokeDashoffset = seg.len;
+                    seg.line.style.opacity = '1';
+                    seg.glow.style.opacity = '1';
+                } else if (drawnAbsoluteY >= seg.endY) {
+                    // Fully drawn
+                    seg.line.style.strokeDashoffset = 0;
+                    seg.glow.style.strokeDashoffset = 0;
+                    
+                    // If the node at the end of this segment is activated, dim this segment
+                    if (_flowNodes[i].activated) {
+                        seg.line.style.opacity = '0.25';
+                        seg.glow.style.opacity = '0.25';
+                    } else {
+                        seg.line.style.opacity = '1';
+                        seg.glow.style.opacity = '1';
+                    }
+                } else {
+                    // Currently drawing
+                    let progress = (drawnAbsoluteY - seg.startY) / seg.len;
+                    let offset = seg.len * (1 - progress);
+                    seg.line.style.strokeDashoffset = offset;
+                    seg.glow.style.strokeDashoffset = offset;
+                    seg.line.style.opacity = '1';
+                    seg.glow.style.opacity = '1';
+                }
+            }
 
             // Activate nodes and cards when line reaches them
             for (var i = 0; i < _flowNodes.length; i++) {
                 var node = _flowNodes[i];
-                // Use the true distance down the straight line
-                var nodePathLen = node.cy - _flowOriginY;
 
-                if (drawnLength >= nodePathLen) {
+                if (drawnAbsoluteY >= node.cy) {
                     // Activate
                     node.el.style.opacity = '1';
                     if (!node.activated) {

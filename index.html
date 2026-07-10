@@ -280,7 +280,7 @@
                 <path d="M12 2v20M4 6l8-4 8 4M4 12l8-4 8 4" />
             </svg>
             <span class="text-[9px] md:text-[10px] tracking-[0.2em] md:tracking-[0.3em] uppercase font-semibold text-viking-champagne">
-                VIKING<span class="text-viking-cyan font-bold">IA</span> LATAM
+                VIKING<span class="text-viking-cyan font-bold">IA</span>LATAM
             </span>
         </div>
         <nav
@@ -336,7 +336,7 @@
     </svg>
 
     <!-- === MOBILE SCROLL SEQUENCE (<= 1024px) === -->
-    <div id="mobile-scroll-container" class="relative w-full h-[350vh] bg-[#02050a] z-40 mobile-only-block">
+    <div id="mobile-scroll-container" class="relative w-full h-[350vh] bg-black z-40 mobile-only-block">
         <div class="sticky top-0 left-0 w-full h-[100svh] overflow-hidden flex items-center justify-center">
             
             <div id="mobile-hero-frame" class="absolute inset-0 w-full h-[100svh] origin-center will-change-transform">
@@ -357,7 +357,7 @@
                     <div id="mobile-eye-flash-r" class="mobile-eye-flash"></div>
                 </div>
                 
-                <div class="absolute inset-0 z-[6] bg-gradient-to-b from-[#02050a]/10 via-transparent to-[#02050a]/95 pointer-events-none"></div>
+                <div class="absolute inset-0 z-[6] bg-gradient-to-b from-transparent via-transparent to-transparent pointer-events-none"></div>
             </div>
 
             <div id="mobile-disintegration-particles" class="absolute inset-0 z-[10] opacity-0 pointer-events-none mix-blend-screen overflow-hidden">
@@ -393,7 +393,7 @@
                 </h3>
                 <!-- Conector -->
                 <div id="mobile-connector-line" class="absolute bottom-[-10vh] left-1/2 w-[2px] h-[15vh] -translate-x-1/2 opacity-0">
-                    <div class="w-full h-full bg-gradient-to-b from-[#00E5FF] to-transparent"></div>
+                    <div class="w-full h-full bg-gradient-to-b from-transparent to-transparent"></div>
                     <div class="connector-pulse absolute top-0 left-[-1px] w-[4px] h-[10px] bg-white rounded-full shadow-[0_0_8px_#00E5FF]"></div>
                 </div>
             </div>
@@ -502,7 +502,7 @@
                 </div>
 
 
-                <div id="portfolio-logo-reveal" class="desktop-only absolute z-[10] flex flex-col items-center justify-center opacity-0 pointer-events-none transition-opacity duration-200">
+                <div id="portfolio-logo-reveal" class="desktop-only absolute z-[30] flex flex-col items-center justify-center opacity-0 pointer-events-none transition-opacity duration-200">
                     <h1 id="portfolio-logo-text" class="relative text-5xl md:text-6xl font-bold uppercase drop-shadow-2xl z-10 flex select-none mb-8">
                         <!-- VIKING (Dorado/Champagne) -->
                         <span class="logo-word flex text-viking-champagne">
@@ -529,7 +529,7 @@
                     </h1>
                     
                     <!-- Bloque Estratégico -->
-                    <div id="portfolio-strategy-block" class="z-10 text-center max-w-[760px] px-6 opacity-0 translate-y-8 transition-all duration-300 delay-100">
+                    <div id="portfolio-strategy-block" class="z-[30] text-center max-w-[760px] px-6 opacity-0 translate-y-8 transition-all duration-300 delay-100">
                         <h2 class="text-2xl md:text-3xl font-light text-white mb-4 drop-shadow-lg">Visión estratégica activada</h2>
                         <p class="text-lg text-gray-300 mb-10 font-light max-w-2xl mx-auto drop-shadow-md">Creatividad, tecnología y estrategia para transformar ideas en experiencias digitales.</p>
                         
@@ -557,7 +557,7 @@
                             <path d="M12 2v20M4 6l8-4 8 4M4 12l8-4 8 4" />
                         </svg>
                         <span class="text-[10px] md:text-[11px] tracking-[0.3em] uppercase font-semibold" style="color: #e2c799;">
-                            VIKING<span style="color: #67e8f9; font-weight: 800;">IA</span> LATAM
+                            VIKING<span style="color: #67e8f9; font-weight: 800;">IA</span>LATAM
                         </span>
                     </div>
                 </div>
@@ -754,7 +754,7 @@
             <div class="content-shell about-layout">
                 <div>
                     <div class="section-kicker">Sobre mí</div>
-                    <h2>VikingIA Latam nace para unir contenido para redes, marketing digital y producción visual.</h2>
+                    <h2><i style="font-style: italic; font-weight: 300;">VIKING<span style="color: #00E5FF; font-weight: 800;">IA</span>LATAM</i> nace para unir contenido para redes, marketing digital y producción visual.</h2>
                 </div>
                 <div class="about-copy">
                     <p>Soy Mariano Gecelewicz. AI Content Creator, Community Manager y Video Editor. Este proyecto funciona como laboratorio y portfolio: una forma de mostrar cómo la IA puede potenciar el contenido, la edición y las campañas digitales.</p>
@@ -1110,15 +1110,22 @@
                     heroVideo.src = heroVideo.dataset.src || heroVideo.getAttribute('data-src');
                     heroVideo.load();
                     
+                    let videoStarted = false;
                     const onMetadata = () => {
+                        if (videoStarted) return;
+                        videoStarted = true;
                         startMotor();
                         heroVideo.removeEventListener('loadedmetadata', onMetadata);
+                        heroVideo.removeEventListener('canplay', onMetadata);
                     };
                     
                     if (heroVideo.readyState >= 1) {
                         onMetadata();
                     } else {
                         heroVideo.addEventListener('loadedmetadata', onMetadata);
+                        heroVideo.addEventListener('canplay', onMetadata);
+                        // Failsafe timeout to prevent infinite loading screen on first visit
+                        setTimeout(onMetadata, 2500);
                     }
                 }
                 
@@ -1460,10 +1467,10 @@
             
             <div class="grid grid-cols-1 md:grid-cols-2 h-full">
                 <!-- Imagen/Media -->
-                <div class="relative h-64 md:h-auto overflow-hidden bg-black">
+                <div class="relative h-64 md:h-auto overflow-hidden bg-transparent">
                     <img id="modal-img" src="assets/hero-final-frame-fixed.jpg" alt="Project Preview" class="absolute inset-0 w-full h-full object-cover opacity-80" />
                     <!-- Efecto overlay holográfico -->
-                    <div class="absolute inset-0 bg-gradient-to-t from-[#0a0f18] to-transparent md:bg-gradient-to-r md:from-transparent md:to-[#0a0f18]"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-transparent to-transparent md:bg-gradient-to-r md:from-transparent md:to-transparent"></div>
                 </div>
                 
                 <!-- Info -->
@@ -1486,5 +1493,9 @@
             </div>
         </div>
     </div>
+    <!-- Three.js (Stable CDN for standalone module) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+    <!-- WebGL Background -->
+    <script src="js/quantum-field.js" defer></script>
 </body>
 </html>
