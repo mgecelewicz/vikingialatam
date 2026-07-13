@@ -1,4 +1,0 @@
-# Reglas de Trabajo para el Proyecto
-
-- **Control de Calidad Visual:** Al realizar cualquier cambio de UI, animaciones o estilos, debo realizar una verificación mental exhaustiva paso a paso (y en código) de los impactos colaterales. Cuando el usuario me pida cambios, siempre debo controlar cómo afecta a las animaciones y asegurar que el efecto deseado se visualiza correctamente, en lugar de asumir que la lógica matemática se va a pintar bien en pantalla por defecto.
-- **División de roles con Codex:** Codex no debe modificar archivos ni ejecutar cambios directos en este proyecto. Codex solo acompaña como estratega, revisor de diseño/producto y redactor de instrucciones. Toda implementación, edición de código, ajuste visual, refactor, cambio de assets o modificación del sitio debe ser ejecutada por Antigravity. Antes de cualquier cambio, Codex debe entregar un brief claro para Antigravity o pedir confirmación al usuario.

@@ -1,4 +1,29 @@
+﻿# Local/admin tooling
+curation_server.py
+scan_ugc.py
+ugc-curator.html
+ugc-curation.html
 assets/ugc-staging/
 assets/data/backups/
 assets/data/ugc-curation.json
+
+# QA, scratch, generated work files
+.agents/
+assets/scratch/
+assets/qa_*.png
+assets/screenshot_*.png
+screenshot*.png
+screenshots_log*.txt
+temp_*/
+*_backup*
+*-backup*
+diff.txt
+console_output.txt
+check_errors*.txt
+scroll_test.txt
+val_output.txt
+*.py
+
+# OS files
 desktop.ini
+Thumbs.db
