@@ -248,7 +248,7 @@
     <div id="viking-lock-screen" class="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#030811] transition-opacity duration-1000 ease-in-out">
         <div class="flex flex-col items-center max-w-sm w-full px-6 text-center">
             <h1 class="font-bold tracking-[0.25em] uppercase leading-none drop-shadow-2xl mb-8">
-                <span class="metallic-text text-xl">VIKING</span><span class="neon-text-cyan font-extrabold text-xl">IA</span> <span class="metallic-text text-xl">LATAM</span>
+                <span class="metallic-text text-xl">VIKING</span><span class="neon-text-cyan font-extrabold text-xl">IA</span><span class="metallic-text text-xl">LATAM</span>
             </h1>
             <p class="text-[10px] tracking-[0.2em] text-gray-400 uppercase font-light mb-8">Private Preview</p>
             <input type="password" id="viking-lock-input" placeholder="Access Code" 
@@ -412,7 +412,7 @@
     </svg>
 
     <!-- === DESKTOP & PORTFOLIO WRAPPER === -->
-    <div id="scroll-wrapper" class="relative w-full h-[750vh] bg-black">
+    <div id="scroll-wrapper" class="relative w-full h-[750vh] bg-black/60">
         <div class="sticky top-0 left-0 w-full h-screen overflow-hidden">
 
             <video id="hero-video" data-src="assets/FINAL_scrub.mp4?v=2" playsinline muted preload="none" class="desktop-only absolute inset-0 w-full h-full object-cover object-[50%_10%] z-0"></video>
@@ -567,8 +567,8 @@
                     <p class="text-[8px] md:text-[9px] tracking-[0.25em] uppercase mb-3" style="color: rgba(212,175,55,0.6);">
                         Creatividad · Tecnología · Estrategia
                     </p>
-                    <h2 class="text-2xl md:text-[2.4rem] font-bold leading-[1.15] mb-4" style="color: #e2c799; font-family: Georgia, 'Times New Roman', serif;">
-                        Transformo ideas<br>en experiencias<br><em class="not-italic" style="color: rgba(212,175,55,0.75);">que conectan.</em>
+                    <h2 id="portfolio-editorial-text" class="text-2xl md:text-[2.4rem] font-bold leading-[1.15] mb-4" style="font-family: Georgia, 'Times New Roman', serif;">
+                        Transformo ideas<br>en experiencias<br><em class="not-italic" style="color: #D4AF37;">que conectan.</em>
                     </h2>
                     <p class="text-[9px] md:text-[10px] leading-relaxed text-gray-500 mb-5 max-w-[320px]">
                         Soluciones digitales de alto impacto que combinan diseño, tecnología y estrategia para marcas que buscan liderar en la nueva era.
@@ -597,7 +597,7 @@
                     <!-- Cards (Derecha) - Grid Holográfico 3D -->
                     <div id="portfolio-cards-wrapper" class="portfolio-cards-wrapper grid grid-cols-1 md:grid-cols-3 gap-6 max-w-[1250px] w-full mr-4 md:mr-12 lg:mr-24 perspective-1500" style="will-change: opacity, transform; opacity: 0; transform: translateY(40px);">
                         <!-- CARD 1 -->
-                        <div class="portfolio-card group cursor-pointer pointer-events-auto" data-index="0">
+                        <div id="card-ugc-lab" class="portfolio-card group cursor-pointer pointer-events-auto" data-index="0">
                             <div class="card-holographic-frame"></div>
                             <div class="card-top-edge">
                                 <span class="edge-line"></span>
@@ -1452,6 +1452,35 @@
     </script>
     <!-- Portfolio 3D Cards Engine -->
     <script src="portfolio-section.js?v=final83" defer></script>
+    <script src="js/ugc-lab.js?v=final1" defer></script>
+
+    <!-- UGC Lab Modal -->
+    <div id="ugc-modal" class="fixed inset-0 z-[110] flex flex-col opacity-0 pointer-events-none transition-opacity duration-500">
+        <!-- Overlay -->
+        <div id="ugc-modal-overlay" class="absolute inset-0 bg-[#02050a]/95 backdrop-blur-xl"></div>
+        
+        <!-- Header -->
+        <div class="relative z-10 w-full p-6 md:px-12 flex justify-between items-center border-b border-viking-cyan/10 bg-black/40">
+            <h2 class="text-xl md:text-2xl tracking-[0.2em] font-bold uppercase text-white"><span class="neon-text-cyan">UGC</span> Lab</h2>
+            <button id="ugc-modal-close" class="text-white hover:text-viking-cyan transition-colors bg-white/5 p-3 rounded-full backdrop-blur-sm border border-white/10 hover:border-viking-cyan/50">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <!-- Scrollable Gallery -->
+        <div class="relative z-10 flex-1 overflow-y-auto overflow-x-hidden p-6 md:p-12" style="scrollbar-width: thin; scrollbar-color: rgba(0,229,255,0.3) transparent;">
+            <div id="ugc-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-[1400px] mx-auto">
+                <!-- Videos will be injected here via JS -->
+            </div>
+            
+            <!-- Secondary CTA -->
+            <div class="mt-20 text-center pb-12">
+                <a href="https://vikinglatamugc.my.canva.site/" target="_blank" rel="noopener noreferrer" class="inline-block bg-viking-gold/10 hover:bg-viking-gold/20 border border-viking-gold/30 text-viking-gold px-8 py-4 rounded-lg tracking-[0.15em] uppercase text-xs transition-all duration-300 shadow-[0_0_20px_rgba(212,175,55,0.1)] hover:shadow-[0_0_30px_rgba(212,175,55,0.2)]">
+                    Ver portfolio completo en Canva
+                </a>
+            </div>
+        </div>
+    </div>
 
     <!-- Modal de Proyecto -->
     <div id="project-modal" class="fixed inset-0 z-[100] flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-500">
@@ -1466,11 +1495,35 @@
             </button>
             
             <div class="grid grid-cols-1 md:grid-cols-2 h-full">
-                <!-- Imagen/Media -->
-                <div class="relative h-64 md:h-auto overflow-hidden bg-transparent">
-                    <img id="modal-img" src="assets/hero-final-frame-fixed.jpg" alt="Project Preview" class="absolute inset-0 w-full h-full object-cover opacity-80" />
-                    <!-- Efecto overlay holográfico -->
-                    <div class="absolute inset-0 bg-gradient-to-t from-transparent to-transparent md:bg-gradient-to-r md:from-transparent md:to-transparent"></div>
+                <!-- Imagen/Media y Contenedor Carrusel 3D UGC -->
+                <div class="relative h-64 md:h-auto overflow-hidden bg-transparent perspective-[1000px]" id="modal-left-panel">
+                    <!-- Imagen de fallback para proyectos normales -->
+                    <img id="modal-img" src="assets/hero-final-frame-fixed.jpg" alt="Project Preview" class="absolute inset-0 w-full h-full object-cover opacity-80 transition-opacity duration-300" />
+                    
+                    <!-- Contenedor del Carrusel 3D UGC -->
+                    <div id="ugc-carousel-container" class="absolute inset-0 w-full h-full flex flex-col items-center justify-center bg-[#05080f] opacity-0 pointer-events-none transition-opacity duration-300 z-20">
+                        
+                        <!-- Filtros (Arriba) -->
+                        <div id="ugc-carousel-filters" class="absolute top-4 left-0 w-full z-30 flex gap-3 overflow-x-auto px-6 py-2 custom-scrollbar">
+                            <!-- Los filtros se inyectan por JS -->
+                        </div>
+
+                        <!-- Pista 3D Central -->
+                        <div id="ugc-3d-track" class="relative w-full h-[65%] mt-12 flex items-center justify-center transform-style-3d perspective-[1200px]">
+                            <!-- Slides generados por JS -->
+                        </div>
+
+                        <!-- Flechas de navegación -->
+                        <button id="ugc-carousel-prev" class="absolute left-4 top-1/2 -translate-y-1/2 z-40 text-white/50 hover:text-white bg-black/60 p-3 rounded-full backdrop-blur transition border border-white/10 hover:border-viking-cyan/50 shadow-[0_0_15px_rgba(0,0,0,0.5)] flex items-center justify-center">
+                            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+                        </button>
+                        <button id="ugc-carousel-next" class="absolute right-4 top-1/2 -translate-y-1/2 z-40 text-white/50 hover:text-white bg-black/60 p-3 rounded-full backdrop-blur transition border border-white/10 hover:border-viking-cyan/50 shadow-[0_0_15px_rgba(0,0,0,0.5)] flex items-center justify-center">
+                            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+                        </button>
+                    </div>
+
+                    <!-- Efecto overlay holográfico para proyectos normales -->
+                    <div id="modal-holo-overlay" class="absolute inset-0 bg-gradient-to-t from-transparent to-transparent md:bg-gradient-to-r md:from-transparent md:to-transparent"></div>
                 </div>
                 
                 <!-- Info -->
@@ -1484,11 +1537,19 @@
                         <!-- Llenado dinámico -->
                     </ul>
                     
-                    <!-- CTA -->
-                    <a href="#contacto" data-section="contacto" aria-label="Ir a Contacto" title="Ir a Contacto" class="inline-flex items-center gap-3 px-6 py-3 bg-viking-gold/10 border border-viking-gold text-viking-gold hover:bg-viking-gold hover:text-black transition-colors rounded uppercase tracking-widest text-xs font-semibold w-max group">
-                        <span>Iniciar Proyecto Similar</span>
-                        <svg class="transform group-hover:translate-x-1 transition-transform" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                    </a>
+                    <!-- CTAs -->
+                    <div class="flex flex-col sm:flex-row gap-4 items-center">
+                        <!-- Primary CTA (viene de portfolioDetails) -->
+                        <a id="modal-link" href="#" target="_blank" class="w-full sm:w-auto inline-flex items-center gap-2 px-6 py-3 bg-viking-gold text-black hover:bg-white transition-colors rounded uppercase tracking-widest text-xs font-semibold">
+                            Acceder al proyecto
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8z"/></svg>
+                        </a>
+                        
+                        <!-- Secondary CTA (Solo para UGC) -->
+                        <button id="modal-ugc-secondary-cta" class="hidden w-full sm:w-auto inline-flex items-center gap-2 px-6 py-3 bg-transparent border border-viking-cyan/50 text-viking-cyan hover:bg-viking-cyan/10 transition-colors rounded uppercase tracking-widest text-xs font-semibold">
+                            Ver UGC Lab Completo
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1497,5 +1558,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
     <!-- WebGL Background -->
     <script src="js/quantum-field.js" defer></script>
+    <script src="js/ugc-carousel.js?v=1" defer></script>
 </body>
 </html>

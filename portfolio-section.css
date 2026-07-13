@@ -357,15 +357,22 @@ body.eyes-closed-mode #portfolio-strategy-block {
 }
 
 body.eyes-closed-mode #viking-closed-eyes {
-    opacity: 0.05 !important;
+    opacity: 1 !important;
     visibility: visible !important;
     mix-blend-mode: screen;
+    -webkit-mask-image: linear-gradient(to right, black 0%, black 30%, transparent 50%);
+    mask-image: linear-gradient(to right, black 0%, black 30%, transparent 50%);
 }
 
+body.eyes-closed-mode #hero-video,
+body.eyes-closed-mode #bridge-image,
 body.eyes-closed-mode #hero2-transition-video,
+body.eyes-closed-mode #hero2-bridge-container,
 body.eyes-closed-mode #viking-open-eyes-static,
 body.eyes-closed-mode #portfolio-viking-overlay {
     opacity: 0 !important;
+    visibility: hidden !important;
+    display: none !important;
     pointer-events: none !important;
     transition: opacity 0.5s ease;
 }
@@ -373,7 +380,8 @@ body.eyes-closed-mode #portfolio-viking-overlay {
 /* Elevate the quantum field canvas specifically during eyes-closed-mode */
 body.eyes-closed-mode #quantum-field-canvas {
     z-index: 28 !important;
-    opacity: 1 !important;
+    opacity: 0.35 !important;
+    filter: brightness(0.55) contrast(0.9) !important;
 }
 
 body.eyes-closed-mode #portfolio-rays-svg,
@@ -397,28 +405,29 @@ body.eyes-closed-mode #portfolio-scene-nav {
 #portfolio-scene-nav {
     position: fixed;
     top: clamp(2.5rem, 5vh, 4rem);
-    right: clamp(5rem, 7vw, 8rem);
-    width: min(58vw, 1050px);
+    right: clamp(4rem, 6vw, 7rem);
+    width: min(62vw, 1100px);
     display: flex;
     justify-content: center;
-    gap: clamp(1.5rem, 2.4vw, 3rem);
-    transform: none !important;
-    z-index: 80;
-    pointer-events: none;
+    gap: clamp(1.5rem, 2.5vw, 3rem);
     opacity: 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     padding-bottom: 0.75rem;
     transition: opacity 0.4s ease-in-out, transform 0.4s ease-in-out;
+    z-index: 50;
 }
 body.portfolio-active #portfolio-scene-nav {
     opacity: 1 !important;
     pointer-events: auto !important;
+    transform: translateY(0);
 }
 #portfolio-scene-nav a {
-    color: transparent; /* Champagne claro muy visible */
+    color: #e2e8f0; /* Soft gray/champagne instead of transparent */
     transition: color 0.3s ease, border-color 0.3s ease, text-shadow 0.3s ease;
     border-bottom: 1.5px solid transparent;
     text-transform: uppercase;
+    letter-spacing: 0.25em;
+    font-size: 11px;
 }
 #portfolio-scene-nav a:hover {
     color: #d4af37; /* Dorado */
@@ -805,7 +814,7 @@ body.portfolio-active #portfolio-scene-nav {
 .site-content {
     position: relative;
     background:
-        linear-gradient(180deg, rgba(0, 0, 0, 0.94) 0%, #05070b 32%, #030303 100%);
+        linear-gradient(180deg, rgba(0, 0, 0, 0.94) 0%, rgba(5, 7, 11, 0.85) 32%, rgba(3, 3, 3, 0.9) 100%);
     color: #f7f7f4;
     overflow: hidden;
 }
@@ -1776,3 +1785,65 @@ body.mobile-menu-active {
         100% { filter: drop-shadow(0 0 2px #00E5FF); }
     }
 }
+
+#portfolio-editorial-text {
+    color: #f5e6cd; /* Brighter champagne for baseline contrast */
+    text-shadow: 0 4px 10px rgba(0,0,0,0.8), 0 1px 3px rgba(0,0,0,1); /* Deep drop shadow for legibility */
+}
+
+/* Letras individuales envueltas por JS */
+#portfolio-editorial-text .char {
+    display: inline-block;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    white-space: pre;
+}
+
+body.eyes-closed-mode #portfolio-editorial-text.editorial-scan-active .char {
+    animation: charWave 0.8s ease-in-out both;
+}
+
+@keyframes charWave {
+    0% { transform: scale(1); filter: brightness(1); }
+    50% { 
+        transform: scale(1.15) translateY(-2px); 
+        color: #ffffff; 
+        text-shadow: 0 0 12px rgba(212,175,55,0.9), 0 0 20px rgba(0,229,255,0.5); 
+        filter: brightness(1.5);
+    }
+    100% { transform: scale(1); filter: brightness(1); }
+}
+
+/* Animación de escaneo editorial (Glow final) */
+body.eyes-closed-mode #portfolio-editorial-text.editorial-scan-active {
+    /* Retraso de 2.4s para que empiece justo cuando terminan las letras de hacer la ola (stagger más lento) */
+    animation: editorialGlowPass 1.8s ease-out 2.4s 1 both;
+}
+
+@keyframes editorialGlowPass {
+    0% {
+        filter: brightness(1) contrast(1);
+    }
+    25% {
+        text-shadow:
+            0 0 15px rgba(212,175,55,0.8),
+            0 0 30px rgba(0,229,255,0.6);
+        filter: brightness(1.5) contrast(1.1);
+    }
+    55% {
+        text-shadow:
+            0 0 20px rgba(212,175,55,1),
+            0 0 40px rgba(0,229,255,0.8);
+        filter: brightness(1.8) contrast(1.2);
+    }
+    100% {
+        filter: brightness(1) contrast(1);
+    }
+}
+
+/* 3D Carousel Utilities */
+.perspective-\[1000px\] { perspective: 1000px; }
+.perspective-\[1200px\] { perspective: 1200px; }
+.transform-style-3d { transform-style: preserve-3d; }
+.custom-scrollbar::-webkit-scrollbar { height: 4px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 4px; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0,229,255,0.5); border-radius: 4px; }

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es" class="bg-gray-900 text-gray-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UGC Lab - Curation Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    </style>
+</head>
+<body class="p-8 pb-32">
+    <header class="mb-8 border-b border-gray-700 pb-6 flex justify-between items-end">
+        <div>
+            <h1 class="text-3xl font-bold mb-2 text-cyan-400">VikingIA Latam: UGC Curation Lab</h1>
+            <p class="text-gray-400">Herramienta interna para catalogar, optimizar y publicar videos UGC.</p>
+        </div>
+        <div class="flex gap-4">
+            <input type="file" id="upload-input" accept="video/mp4,video/quicktime,video/webm" class="hidden">
+            <button id="upload-btn" class="bg-gray-700 hover:bg-gray-600 text-white px-6 py-2 rounded font-bold transition-all flex items-center gap-2 border border-gray-600">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/><path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708l3-3z"/></svg>
+                Subir Video
+            </button>
+            <button id="scan-btn" class="hidden bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-2 rounded font-bold shadow-lg shadow-indigo-500/20 transition-all items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/><path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/></svg>
+                Sincronizar Manualmente
+            </button>
+        </div>
+    </header>
+
+    <div id="status-message" class="hidden mb-6 p-4 rounded text-sm font-semibold"></div>
+
+    <div class="mb-6 flex justify-between items-center bg-gray-800 p-4 rounded border border-gray-700">
+        <div class="flex gap-4">
+            <button id="load-btn" class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded text-sm transition-colors">Recargar Datos</button>
+            <span id="stats" class="text-sm text-gray-400 self-center"></span>
+        </div>
+        <div class="flex gap-4">
+            <button id="save-btn" class="bg-gray-600 hover:bg-gray-500 text-white px-6 py-2 rounded font-bold text-sm transition-colors">Guardar Progreso</button>
+            <button id="publish-btn" class="bg-green-600 hover:bg-green-500 text-white px-6 py-2 rounded font-bold text-sm shadow-[0_0_15px_rgba(34,197,94,0.3)] transition-all">🚀 Publicar selección en portfolio</button>
+            <a href="/index.html#portfolio" target="_blank" class="bg-cyan-600 hover:bg-cyan-500 text-white px-6 py-2 rounded font-bold text-sm shadow-[0_0_15px_rgba(0,229,255,0.3)] transition-all flex items-center gap-2">
+                Ver UGC Lab en el sitio
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5z"/><path fill-rule="evenodd" d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0v-5z"/></svg>
+            </a>
+        </div>
+    </div>
+
+    <div id="gallery-preview" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <p class="text-gray-500">Cargando datos...</p>
+    </div>
+
+    <script>
+        let currentData = [];
+        const preview = document.getElementById('gallery-preview');
+        const statusEl = document.getElementById('status-message');
+
+        function showMessage(msg, isError = false, isSuccess = false) {
+            statusEl.innerText = msg;
+            statusEl.className = `mb-6 p-4 rounded text-sm font-semibold ${isError ? 'bg-red-900/50 text-red-200 border border-red-500' : isSuccess ? 'bg-green-900/50 text-green-200 border border-green-500' : 'bg-blue-900/50 text-blue-200 border border-blue-500'}`;
+            statusEl.classList.remove('hidden');
+            if(isSuccess) setTimeout(() => statusEl.classList.add('hidden'), 5000);
+        }
+
+        async function loadData() {
+            try {
+                const res = await fetch('assets/data/ugc-curation.json?t=' + Date.now());
+                if (!res.ok) throw new Error("JSON not found");
+                currentData = await res.json();
+                render();
+            } catch (err) {
+                preview.innerHTML = '<p class="text-gray-500">No hay datos aún. Tira videos en assets/ugc-staging/ y presiona "Escanear".</p>';
+            }
+        }
+
+        function extractDataFromUI() {
+            currentData.forEach((item, index) => {
+                const card = document.getElementById(`card-${index}`);
+                if (!card) return;
+                
+                item.title = card.querySelector('.input-title').value;
+                item.category = card.querySelector('.select-category').value;
+                item.description = card.querySelector('.input-desc').value;
+                item.platform = card.querySelector('.input-platform').value;
+                item.notes = card.querySelector('.input-notes').value;
+                item.selected = card.querySelector('.checkbox-selected').checked;
+            });
+        }
+
+        let scanInterval = null;
+
+        document.getElementById('upload-btn').addEventListener('click', () => {
+            document.getElementById('upload-input').click();
+        });
+
+        document.getElementById('upload-input').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            showMessage(`Subiendo ${file.name}... por favor espera.`, false, false);
+            try {
+                const res = await fetch('/api/upload', {
+                    method: 'POST',
+                    headers: { 'X-File-Name': file.name },
+                    body: file
+                });
+                
+                if (res.ok) {
+                    const data = await res.json();
+                    showMessage(`✅ Video subido a ${data.savedPath}. Procesando y optimizando de inmediato...`, false, false);
+                    e.target.value = ''; // reset
+                    // Auto trigger scan
+                    document.getElementById('scan-btn').click();
+                } else {
+                    showMessage("Error al subir archivo.", true);
+                }
+            } catch (err) {
+                showMessage("Error de red al subir archivo.", true);
+            }
+        });
+
+        document.getElementById('scan-btn').addEventListener('click', async () => {
+            if (scanInterval) return; // Ya está corriendo
+            
+            showMessage("Iniciando escaneo y optimización en background...", false, false);
+            try {
+                const res = await fetch('/api/scan', { method: 'POST' });
+                if (res.ok) {
+                    // Start polling
+                    scanInterval = setInterval(checkScanStatus, 2000);
+                } else {
+                    const data = await res.json();
+                    showMessage(`Error al iniciar escaneo: ${data.message}`, true);
+                }
+            } catch (err) {
+                showMessage("Error de red al iniciar escaneo. Asegúrate de usar curation_server.py", true);
+            }
+        });
+
+        async function checkScanStatus() {
+            try {
+                const res = await fetch('/api/scan-status');
+                const data = await res.json();
+                
+                if (data.status === 'running') {
+                    showMessage("⏳ Procesando video... Optimizando y generando posters. No cierres la página.", false, false);
+                } else if (data.status === 'finished') {
+                    clearInterval(scanInterval);
+                    scanInterval = null;
+                    showMessage("✅ Escaneo y optimización completados con éxito.", false, true);
+                    loadData();
+                } else if (data.status === 'error') {
+                    clearInterval(scanInterval);
+                    scanInterval = null;
+                    showMessage(`❌ Error en escaneo: ${data.error}`, true);
+                }
+            } catch (err) {
+                // Ignore network errors during polling in case server hiccups momentarily
+            }
+        }
+
+        document.getElementById('load-btn').addEventListener('click', loadData);
+
+        document.getElementById('save-btn').addEventListener('click', async () => {
+            extractDataFromUI();
+            showMessage("Guardando...", false, false);
+            try {
+                const res = await fetch('/api/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(currentData)
+                });
+                if (res.ok) showMessage("Progreso guardado correctamente.", false, true);
+                else showMessage("Error al guardar.", true);
+            } catch (err) {
+                showMessage("Error de red al guardar.", true);
+            }
+        });
+
+        document.getElementById('publish-btn').addEventListener('click', async () => {
+            extractDataFromUI();
+            showMessage("Publicando...", false, false);
+            try {
+                // First save to make sure current state is persisted
+                await fetch('/api/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(currentData)
+                });
+                
+                const res = await fetch('/api/publish', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(currentData)
+                });
+                
+                if (res.ok) {
+                    const respData = await res.json();
+                    const msg = respData.message || "Portfolio UGC actualizado.";
+                    showMessage(`✨ ${msg} <a href="/index.html#portfolio" target="_blank" class="underline font-bold text-white ml-2">Ver en sitio</a>`, false, true);
+                    // Add a tiny delay to allow reading before render resets it
+                    setTimeout(() => render(), 1000);
+                } else {
+                    showMessage("Error al publicar.", true);
+                }
+            } catch (err) {
+                showMessage("Error de red al publicar.", true);
+            }
+        });
+
+        function render() {
+            preview.innerHTML = '';
+            let selectedCount = 0;
+            
+            const categories = ["Sin categorizar", "UGC para marcas", "Videos para redes", "Ads orgánicos"];
+            
+            currentData.forEach((item, index) => {
+                if(item.deleted) return; // Completely hide deleted items
+                
+                if(item.selected) selectedCount++;
+                
+                const card = document.createElement('div');
+                card.id = `card-${index}`;
+                
+                card.className = `p-4 border rounded-xl flex gap-4 ${item.selected ? 'border-green-500 bg-gray-800 shadow-[0_0_15px_rgba(34,197,94,0.15)]' : 'border-gray-700 bg-gray-900'} transition-all`;
+                
+                const vidPath = item.optimizedVideo || item.video;
+                const posterPath = item.poster || '';
+                
+                let statusBadge = '';
+                if(item.status === 'Listo') statusBadge = '<span class="bg-green-900 text-green-300 px-2 py-1 rounded text-[10px] font-bold">LISTO</span>';
+                else if(item.status === 'Optimizando...') statusBadge = '<span class="bg-yellow-900 text-yellow-300 px-2 py-1 rounded text-[10px] font-bold">OPTIMIZANDO</span>';
+                else if(item.status === 'Error de conversión') statusBadge = '<span class="bg-red-900 text-red-300 px-2 py-1 rounded text-[10px] font-bold">ERROR</span>';
+                else if(item.status === 'No usar') statusBadge = '<span class="bg-red-900/50 text-red-400 px-2 py-1 rounded text-[10px] font-bold border border-red-800">NO USAR</span>';
+                else statusBadge = `<span class="bg-gray-800 text-gray-300 px-2 py-1 rounded text-[10px] font-bold">${item.status || 'OK'}</span>`;
+
+                let sizeInfo = `${item.size_mb} MB`;
+                if(item.opt_size_mb && item.opt_size_mb !== item.size_mb) {
+                    sizeInfo = `<span class="line-through text-gray-500">${item.size_mb} MB</span> <span class="text-green-400">-> ${item.opt_size_mb} MB</span>`;
+                }
+
+                card.innerHTML = `
+                    <div class="w-1/3 shrink-0 flex flex-col gap-2">
+                        <div class="aspect-[9/16] bg-black rounded overflow-hidden relative">
+                            ${vidPath ? `<video src="${vidPath}" poster="${posterPath}" controls preload="none" class="w-full h-full object-cover"></video>` : '<div class="absolute inset-0 flex items-center justify-center text-gray-700 text-xs text-center p-2">Sin archivo</div>'}
+                        </div>
+                        <div class="flex justify-between items-center text-[10px]">
+                            ${statusBadge}
+                            <span class="text-gray-400">${item.duration_sec}s | ${sizeInfo}</span>
+                        </div>
+                        <div class="text-[9px] text-gray-400 bg-gray-900/50 p-2 rounded flex flex-col gap-1 overflow-hidden mt-1 font-mono">
+                            <div class="truncate text-gray-500" title="assets/ugc-staging/${item.filename}">Orig: assets/ugc-staging/${item.filename}</div>
+                            ${vidPath ? `<div class="truncate text-green-500/70" title="${vidPath}">Opt: ${vidPath}</div>` : ''}
+                            ${posterPath ? `<div class="truncate text-cyan-500/70" title="${posterPath}">Img: ${posterPath}</div>` : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="w-2/3 flex flex-col gap-3">
+                        <div class="flex items-center justify-between bg-black/30 p-2 rounded border border-gray-800">
+                            <label class="flex items-center gap-2 cursor-pointer font-bold ${item.selected ? 'text-green-400' : 'text-gray-400'}">
+                                <input type="checkbox" class="checkbox-selected w-4 h-4 rounded border-gray-600 bg-gray-700 text-green-500 focus:ring-green-500 focus:ring-offset-gray-900" ${item.selected ? 'checked' : ''}>
+                                USAR EN SITIO
+                            </label>
+                            
+                            <button class="btn-delete text-xs text-red-400 hover:text-red-300 hover:bg-red-900/30 px-3 py-1 rounded transition-colors flex items-center gap-1 border border-transparent hover:border-red-800">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/><path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/></svg>
+                                Eliminar del Lab
+                            </button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-[10px] text-gray-400 uppercase tracking-widest mb-1">Título</label>
+                            <input type="text" class="input-title w-full bg-gray-800 border border-gray-700 rounded p-2 text-sm text-white focus:border-cyan-500 focus:outline-none" value="${item.title || ''}" placeholder="Ej. Video UGC producto">
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] text-gray-400 uppercase tracking-widest mb-1">Categoría</label>
+                                <select class="select-category w-full bg-gray-800 border border-gray-700 rounded p-2 text-sm text-white focus:border-cyan-500 focus:outline-none">
+                                    ${categories.map(c => `<option value="${c}" ${item.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-gray-400 uppercase tracking-widest mb-1">Plataforma</label>
+                                <input type="text" class="input-platform w-full bg-gray-800 border border-gray-700 rounded p-2 text-sm text-white focus:border-cyan-500 focus:outline-none" value="${item.platform || 'Instagram / TikTok'}" placeholder="Reels / TikTok">
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="block text-[10px] text-gray-400 uppercase tracking-widest">Descripción (Visible en portfolio)</label>
+                                <button type="button" class="btn-seo text-[10px] bg-purple-900/50 hover:bg-purple-800 text-purple-300 px-2 py-0.5 rounded border border-purple-700 transition-colors">✨ Generar sugerencia SEO</button>
+                            </div>
+                            <textarea class="input-desc w-full h-16 bg-gray-800 border border-gray-700 rounded p-2 text-xs text-white focus:border-cyan-500 focus:outline-none resize-none">${item.description || ''}</textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] text-gray-400 uppercase tracking-widest mb-1">Notas internas</label>
+                            <input type="text" class="input-notes w-full bg-gray-800 border border-gray-700 rounded p-2 text-xs text-gray-400 focus:border-gray-500 focus:outline-none" value="${item.notes || ''}" placeholder="Notas solo para ti...">
+                        </div>
+                    </div>
+                `;
+                
+                // Add event listener to checkbox to re-render card style live
+                const checkbox = card.querySelector('.checkbox-selected');
+                checkbox.addEventListener('change', (e) => {
+                    extractDataFromUI();
+                    render();
+                });
+                
+                // Add event listener for SEO button
+                const seoBtn = card.querySelector('.btn-seo');
+                if (seoBtn) {
+                    seoBtn.addEventListener('click', () => {
+                        const title = card.querySelector('.input-title').value || "Video UGC";
+                        const category = card.querySelector('.select-category').value || "su nicho";
+                        const platform = card.querySelector('.input-platform').value || "redes sociales";
+                        
+                        const seoText = `Video vertical optimizado para ${platform} enfocado en ${category}. Formato de alto impacto ideal para contenido de marca, retención de audiencia y campañas orgánicas.`;
+                        
+                        card.querySelector('.input-desc').value = seoText;
+                        extractDataFromUI();
+                    });
+                }
+                
+                // Add event listener for delete/no usar button
+                const delBtn = card.querySelector('.btn-delete');
+                delBtn.addEventListener('click', () => {
+                    extractDataFromUI();
+                    currentData[index].status = 'Eliminado';
+                    currentData[index].selected = false;
+                    currentData[index].deleted = true;
+                    render();
+                    showMessage("Video eliminado del Lab. El archivo original no fue borrado.", false, false);
+                    
+                    // Auto save quietly
+                    fetch('/api/save', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(currentData)
+                    });
+                });
+
+                preview.appendChild(card);
+            });
+            
+            document.getElementById('stats').innerText = `Total: ${currentData.length} | Seleccionados: ${selectedCount}`;
+        }
+
+        // Init
+        loadData();
+    </script>
+</body>
+</html>

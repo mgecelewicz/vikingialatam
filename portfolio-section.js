@@ -10,6 +10,37 @@ document.addEventListener("DOMContentLoaded", () => {
         const svgRays = document.getElementById("portfolio-rays-svg");
         const particlesContainer = document.getElementById("portfolio-particles");
         const sceneNav = document.getElementById("portfolio-scene-nav");
+        
+        // Wrap editorial text letters for wave animation
+        const editorialText = document.getElementById('portfolio-editorial-text');
+        if (editorialText) {
+            const wrapLetters = (node) => {
+                if (node.nodeType === 3) {
+                    const text = node.nodeValue;
+                    const frag = document.createDocumentFragment();
+                    for (let i = 0; i < text.length; i++) {
+                        if (text[i].trim() === "") {
+                            frag.appendChild(document.createTextNode(text[i]));
+                        } else {
+                            const span = document.createElement('span');
+                            span.className = 'char';
+                            span.textContent = text[i];
+                            frag.appendChild(span);
+                        }
+                    }
+                    node.parentNode.replaceChild(frag, node);
+                } else if (node.nodeType === 1) {
+                    Array.from(node.childNodes).forEach(wrapLetters);
+                }
+            };
+            Array.from(editorialText.childNodes).forEach(wrapLetters);
+            
+            // Assign stagger delays
+            const chars = editorialText.querySelectorAll('.char');
+            chars.forEach((c, idx) => {
+                c.style.animationDelay = `${idx * 0.04}s`; // 40ms stagger per letter
+            });
+        }
 
         const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
         const mapRange = (v, a, b, c, d) => c + (d - c) * clamp((v - a) / (b - a), 0, 1);
@@ -690,6 +721,8 @@ document.addEventListener("DOMContentLoaded", () => {
                         if (logoText) {
                             logoText.classList.remove('logo-scan-active');
                         }
+                        const editorialText = document.getElementById('portfolio-editorial-text');
+                        if (editorialText) editorialText.classList.remove('editorial-scan-active');
                     }
                     return;
                 }
@@ -703,6 +736,8 @@ document.addEventListener("DOMContentLoaded", () => {
                         if (logoText) {
                             logoText.classList.remove('logo-scan-active');
                         }
+                        const editorialText = document.getElementById('portfolio-editorial-text');
+                        if (editorialText) editorialText.classList.remove('editorial-scan-active');
                     }
                     return;
                 }
@@ -758,6 +793,16 @@ document.addEventListener("DOMContentLoaded", () => {
                             logoText.classList.add('logo-scan-active');
                         }
                         
+                        const editorialText = document.getElementById('portfolio-editorial-text');
+                        if (editorialText) {
+                            editorialText.classList.remove('editorial-scan-active'); // restart trick
+                            void editorialText.offsetWidth; // trigger reflow
+                            editorialText.classList.add('editorial-scan-active');
+                            setTimeout(() => {
+                                if (editorialText) editorialText.classList.remove('editorial-scan-active');
+                            }, 4500);
+                        }
+                        
                         svgRays.style.transition = "opacity 0.18s ease-out, mask-image 0.18s ease-out";
                         cardsWrapper.style.transition = "opacity 0.18s ease-out, transform 0.1s";
                     }
@@ -769,6 +814,8 @@ document.addEventListener("DOMContentLoaded", () => {
                         if (logoText) {
                             logoText.classList.remove('logo-scan-active');
                         }
+                        const editorialText = document.getElementById('portfolio-editorial-text');
+                        if (editorialText) editorialText.classList.remove('editorial-scan-active');
                         setTimeout(() => {
                             svgRays.style.transition = "";
                             cardsWrapper.style.transition = "";
@@ -786,6 +833,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (logoText) {
                         logoText.classList.remove('logo-scan-active');
                     }
+                    const editorialText = document.getElementById('portfolio-editorial-text');
+                    if (editorialText) editorialText.classList.remove('editorial-scan-active');
                 }
             });
             
@@ -1481,26 +1530,50 @@ document.addEventListener("DOMContentLoaded", () => {
                 });
             }
             
-            // Configurar CTA
-            const modalCta = document.querySelector('#modal-content-box .group');
-            if (modalCta) {
-                const ctaSpan = modalCta.querySelector('span');
+            // Configurar CTA Primario
+            if (modalLink) {
                 if (data.ctaText) {
-                    ctaSpan.innerText = data.ctaText;
+                    modalLink.innerHTML = `${data.ctaText} <svg class="group-hover:translate-x-1 transition-transform" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8z"/></svg>`;
                 }
                 if (data.ctaLink) {
-                    modalCta.href = data.ctaLink;
-                    modalCta.target = "_blank";
-                    modalCta.rel = "noopener noreferrer";
-                    modalCta.removeAttribute('data-section');
+                    modalLink.href = data.ctaLink;
+                    modalLink.target = "_blank";
+                    modalLink.rel = "noopener noreferrer";
+                    modalLink.removeAttribute('data-section');
                 } else {
-                    modalCta.href = "#contacto";
-                    modalCta.removeAttribute("target");
-                    modalCta.removeAttribute("rel");
-                    modalCta.setAttribute('data-section', 'contacto');
+                    modalLink.href = "#contacto";
+                    modalLink.removeAttribute("target");
+                    modalLink.removeAttribute("rel");
+                    modalLink.setAttribute('data-section', 'contacto');
                 }
             }
             
+            // Lógica UGC 3D Carousel vs Imagen normal
+            const ugcContainer = document.getElementById("ugc-carousel-container");
+            const secondaryCta = document.getElementById("modal-ugc-secondary-cta");
+            const holoOverlay = document.getElementById("modal-holo-overlay");
+
+            if (data.type === "ugc") {
+                if (modalImg) modalImg.classList.add("opacity-0");
+                if (holoOverlay) holoOverlay.classList.add("opacity-0");
+                if (ugcContainer) {
+                    ugcContainer.classList.remove("opacity-0", "pointer-events-none");
+                    if (typeof window.initUGC3DCarousel === 'function') window.initUGC3DCarousel();
+                }
+                if (secondaryCta) {
+                    secondaryCta.classList.remove("hidden");
+                    secondaryCta.onclick = () => {
+                        closeModal();
+                        if (typeof openUgcModal === 'function') openUgcModal();
+                    };
+                }
+            } else {
+                if (modalImg) modalImg.classList.remove("opacity-0");
+                if (holoOverlay) holoOverlay.classList.remove("opacity-0");
+                if (ugcContainer) ugcContainer.classList.add("opacity-0", "pointer-events-none");
+                if (secondaryCta) secondaryCta.classList.add("hidden");
+            }
+
             // Mostrar modal
             modal.classList.remove("opacity-0", "pointer-events-none");
             modalContentBox.classList.remove("scale-95");
@@ -1512,6 +1585,8 @@ document.addEventListener("DOMContentLoaded", () => {
             modal.classList.add("opacity-0", "pointer-events-none");
             modalContentBox.classList.remove("scale-100");
             modalContentBox.classList.add("scale-95");
+            
+            if (typeof window.stopUGC3DCarousel === 'function') window.stopUGC3DCarousel();
         }
         
         if (modalOverlay) modalOverlay.addEventListener("click", closeModal);
