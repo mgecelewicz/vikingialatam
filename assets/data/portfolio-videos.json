@@ -1,1 +1,20 @@
-[]
+[
+  {
+    "title": "Guinda",
+    "category": "UGC para marcas",
+    "poster": "assets/ugc/ugc-6e0312.webp",
+    "video": "assets/ugc/ugc-6e0312.mp4",
+    "description": "Video vertical optimizado para Instagram / TikTok enfocado en Sin categorizar. Formato de alto impacto ideal para contenido de marca, retención de audiencia y campañas orgánicas.",
+    "platform": "Instagram / TikTok",
+    "ctaLabel": "Consultar un video similar"
+  },
+  {
+    "title": "Kit Primont Barba - Ugc - Mariano Gecelewicz",
+    "category": "Sin categorizar",
+    "poster": "assets/ugc/ugc-001.webp",
+    "video": "assets/ugc/ugc-001.mp4",
+    "description": "",
+    "platform": "Instagram / TikTok",
+    "ctaLabel": "Consultar un video similar"
+  }
+]
