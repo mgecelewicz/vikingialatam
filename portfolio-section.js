@@ -1,5 +1,81 @@
 // portfolio-section.js — Video Bridge & Portfolio Logic
 
+window.openEmbedOverlay = function(src) {
+    const overlay = document.createElement('div');
+    overlay.className = 'fixed inset-0 z-[9999] bg-[#030303]/95 backdrop-blur-md flex flex-col p-4 md:p-8 transition-opacity duration-300 opacity-0';
+    overlay.innerHTML = `
+        <div class="flex justify-end mb-4 gap-6 flex-shrink-0 items-center">
+            <button onclick="window.open('${src.replace('?embed=true', '')}', '_blank')" class="text-gray-400 hover:text-white flex items-center gap-2 text-xs uppercase tracking-[0.2em] transition-colors"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg> Abrir sitio completo</button>
+            <button onclick="this.closest('.fixed').style.opacity=0; setTimeout(()=>this.closest('.fixed').remove(), 300)" class="text-viking-gold hover:text-white transition-colors" title="Cerrar overlay"><svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+        </div>
+        <div class="flex-grow w-full border border-white/10 rounded-xl overflow-hidden relative shadow-2xl bg-black">
+            <iframe src="${src}" class="absolute inset-0 w-full h-full border-none"></iframe>
+        </div>
+    `;
+    document.body.appendChild(overlay);
+    requestAnimationFrame(() => {
+        overlay.style.opacity = '1';
+    });
+};
+
+// --- SISTEMA DE AUDIO GLOBAL PARA VIDEOS DE PORTFOLIO ---
+window._vikingVideoAudioActive = false;
+window._vikingBgMusicWasPlaying = false;
+
+window.toggleVideoAudio = function(btn, video) {
+    if (video.muted) {
+        // Silenciar cualquier otro video que estuviera sonando
+        document.querySelectorAll('.portfolio-case-video').forEach(v => {
+            if (v !== video && !v.muted) {
+                v.muted = true;
+                const b = v.parentElement.querySelector('.mute-toggle');
+                if (b) {
+                    b.querySelector('.icon-muted').classList.remove('hidden');
+                    b.querySelector('.icon-unmuted').classList.add('hidden');
+                }
+            }
+        });
+        
+        video.muted = false;
+        btn.querySelector('.icon-muted').classList.add('hidden');
+        btn.querySelector('.icon-unmuted').classList.remove('hidden');
+        
+        // Manejar música global
+        window._vikingVideoAudioActive = true;
+        if (window._vikingBgMusic && !window._vikingBgMusic.paused) {
+            window._vikingBgMusicWasPlaying = true;
+            window._vikingBgMusic.pause();
+        } else {
+            window._vikingBgMusicWasPlaying = false;
+        }
+    } else {
+        video.muted = true;
+        btn.querySelector('.icon-muted').classList.remove('hidden');
+        btn.querySelector('.icon-unmuted').classList.add('hidden');
+        
+        window._vikingVideoAudioActive = false;
+        if (window._vikingBgMusicWasPlaying && window._vikingBgMusic) {
+            window._vikingBgMusic.play().catch(e => {});
+        }
+    }
+};
+
+window.muteAllPortfolioVideos = function() {
+    let wasActive = window._vikingVideoAudioActive;
+    document.querySelectorAll('.portfolio-case-video').forEach(v => {
+        v.muted = true;
+        const b = v.parentElement.querySelector('.mute-toggle');
+        if (b) {
+            b.querySelector('.icon-muted').classList.remove('hidden');
+            b.querySelector('.icon-unmuted').classList.add('hidden');
+        }
+    });
+    window._vikingVideoAudioActive = false;
+    if (wasActive && window._vikingBgMusicWasPlaying && window._vikingBgMusic) {
+        window._vikingBgMusic.play().catch(e => {});
+    }
+};
+
 document.addEventListener("DOMContentLoaded", () => {
     try {
                 const portfolio = document.getElementById("portfolio");
@@ -38,7 +114,7 @@ document.addEventListener("DOMContentLoaded", () => {
             // Assign stagger delays
             const chars = editorialText.querySelectorAll('.char');
             chars.forEach((c, idx) => {
-                c.style.animationDelay = `${idx * 0.04}s`; // 40ms stagger per letter
+                c.style.animationDelay = `${idx * 0.08}s`; // 80ms stagger per letter (slower)
             });
         }
 
@@ -59,17 +135,18 @@ document.addEventListener("DOMContentLoaded", () => {
                 image: "assets/video1_frame_0_from_capcut.png",
                 desc: "Producción de contenido en video para redes, demostraciones de producto, piezas orgánicas y formatos UGC con criterio de marketing.",
                 points: ["Guiones, hooks y estructura del mensaje.", "Grabación y edición de piezas para redes.", "Adaptación a Reels, Shorts, TikTok y anuncios."],
-                ctaText: "Ver portfolio de videos",
-                ctaLink: "https://vikinglatamugc.my.canva.site/"
+                ctaText: "Ver portfolio UGC completo",
+                ctaLink: "ugc-portfolio.html"
             },
             {
-                type: "service",
-                category: "Community Management",
-                title: "Gestión de redes sociales",
-                image: "assets/holographic_data_globe_1781971334406.png",
-                desc: "Planificación y gestión de presencia digital para marcas, proyectos o creadores que necesitan comunicar con constancia y criterio.",
-                points: ["Calendario editorial y planificación.", "Copies, publicaciones y coordinación de contenidos.", "Seguimiento de comunidad, interacción y oportunidades."],
-                ctaText: "Consultar por este servicio"
+                type: "case",
+                category: "CONTENT OPERATIONS",
+                title: "Gestión de contenidos y redes",
+                image: "assets/holographic_data_globe_1781971334406.png", // Will be hidden by slider
+                desc: "Gestión multiplataforma, criterio editorial y soporte creativo",
+                points: ["Septiembre de 2025 a marzo/abril de 2026.", "Trabajo como proveedor para Alan Daitch."],
+                ctaText: "Consultar gestión de contenidos",
+                ctaLink: "#contacto"
             },
             {
                 type: "service",
@@ -90,22 +167,24 @@ document.addEventListener("DOMContentLoaded", () => {
                 ctaText: "Consultar por este servicio"
             },
             {
-                type: "service",
+                type: "case",
                 category: "Marketing Digital",
-                title: "Campañas y contenido digital",
-                image: "assets/tech_laptop_ui_1781971293842.png",
-                desc: "Acompañamiento en contenidos y campañas digitales desde la estrategia, la creatividad y la lectura básica de resultados.",
-                points: ["Creatividades para anuncios y redes.", "Optimización de títulos, descripciones y CTAs.", "Lectura de métricas para mejorar contenido."],
-                ctaText: "Consultar por este servicio"
+                title: "Campañas institucionales y educativas",
+                image: "assets/tech_laptop_ui_1781971293842.png", // Will be hidden by slider
+                desc: "Coordinación, seguimiento, producción multiformato y criterio creativo dentro de agencia para campañas del ámbito educativo.",
+                points: ["Piezas gráficas y vía pública.", "Contenido digital y social media.", "Trabajo conjunto con equipo de diseño."],
+                ctaText: "Consultar por este servicio",
+                ctaLink: "#contacto"
             },
             {
                 type: "case",
                 category: "Caso Propio",
-                title: "VikingIA Latam",
+                title: "VikingIALatam",
                 image: "assets/hero-final-frame-fixed.jpg",
-                desc: "Este sitio funciona como caso insignia de VikingIA Latam: una experiencia propia donde Mariano combina marketing, contenido, IA, estética visual y narrativa digital.",
-                points: ["Marca personal/proyecto propio.", "Dirección visual con herramientas de IA.", "Experiencia web como laboratorio creativo."],
-                ctaText: "Consultar por una experiencia similar"
+                desc: "Este sitio funciona como caso insignia de VikingIALatam: una experiencia web interactiva integrando AI agents, desarrollo frontend fluido y un administrador UGC conectado con bases de datos en tiempo real.",
+                points: ["Desarrollo frontend dinámico.", "Integración con API backend en Python.", "Visuales interactivas y 3D en WebGL."],
+                ctaText: "Consultar por desarrollo web",
+                ctaLink: "#contacto"
             }
         ];
 
@@ -385,7 +464,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (openEyesStatic) openEyesStatic.style.opacity = portOp;
             }
 
-            // Fade out the hero UI (VikingIA LATAM text)
+            // Fade out the hero UI (VikingIALatam text)
             const uiOp = mapRange(p, 0.0, 0.20, 1, 0);
             document.documentElement.style.setProperty("--port-ui-opacity", uiOp);
 
@@ -1548,14 +1627,20 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             }
             
-            // Lógica UGC 3D Carousel vs Imagen normal
+            // Lógica UGC 3D Carousel vs Imagen normal vs Caso Alan Daitch
             const ugcContainer = document.getElementById("ugc-carousel-container");
             const secondaryCta = document.getElementById("modal-ugc-secondary-cta");
             const holoOverlay = document.getElementById("modal-holo-overlay");
+            const caseSliderContainer = document.getElementById("case-slider-container");
+            const modalCaseSection = document.getElementById("modal-case-section");
+            const modalBulletsContainer = document.getElementById("modal-bullets");
 
             if (data.type === "ugc") {
                 if (modalImg) modalImg.classList.add("opacity-0");
                 if (holoOverlay) holoOverlay.classList.add("opacity-0");
+                if (caseSliderContainer) caseSliderContainer.classList.add("opacity-0", "pointer-events-none");
+                if (modalCaseSection) modalCaseSection.classList.add("hidden");
+                if (modalBulletsContainer) modalBulletsContainer.classList.remove("hidden");
                 if (ugcContainer) {
                     ugcContainer.classList.remove("opacity-0", "pointer-events-none");
                     if (typeof window.initUGC3DCarousel === 'function') window.initUGC3DCarousel();
@@ -1567,11 +1652,226 @@ document.addEventListener("DOMContentLoaded", () => {
                         if (typeof openUgcModal === 'function') openUgcModal();
                     };
                 }
+            } else if (index === 1 || index === 3 || index === 4 || index === 5) {
+                if (modalImg) modalImg.classList.add("opacity-0");
+                if (holoOverlay) holoOverlay.classList.add("opacity-0");
+                if (ugcContainer) ugcContainer.classList.add("opacity-0", "pointer-events-none");
+                if (secondaryCta) secondaryCta.classList.add("hidden");
+                if (modalBulletsContainer) modalBulletsContainer.classList.add("hidden");
+                
+                let slidesHtml = '';
+                let caseSectionHtml = '';
+                
+                if (index === 1) {
+                    slidesHtml = `
+                            <div class="case-slide absolute inset-0 transition-opacity duration-500 opacity-100 flex flex-col p-4 text-left">
+                                <div class="w-full aspect-[16/9] rounded-xl border border-white/10 shadow-lg overflow-hidden mb-4 relative bg-black flex-shrink-0 group">
+                                    <img src="assets/alan-daitch-case.webp" class="w-full h-full object-contain opacity-90 group-hover:opacity-100 transition-opacity" alt="Gestión Alan Daitch" />
+                                </div>
+                                <div class="flex-grow flex flex-col justify-start px-2">
+                                    <h4 class="text-white font-bold text-xl mb-2">Gestión editorial y distribución multiplataforma</h4>
+                                    <p class="text-gray-300 text-sm leading-relaxed mb-3">Planificación en Trello, programación y seguimiento con Metricool y Meta Business Suite, adaptación de copies/SEO y distribución en Instagram, TikTok, LinkedIn, Threads, X y YouTube Shorts.</p>
+                                </div>
+                            </div>
+                    `;
+                    caseSectionHtml = `
+                        <h4 class="text-viking-cyan font-bold text-sm uppercase mb-2 tracking-wide">Caso: Alan Daitch</h4>
+                        <p class="text-xs text-gray-400 mb-3 italic">Proveedor independiente (Sept 2025 - Mar 2026).</p>
+                        <p class="text-sm text-gray-300 leading-relaxed mb-4">Acompañé la operación editorial organizando la publicación, adaptación y distribución de contenidos multiplataforma.</p>
+                    `;
+                } else if (index === 3) {
+                    slidesHtml = `
+                            <div class="case-slide absolute inset-0 transition-opacity duration-500 opacity-100 flex flex-col p-4 text-left">
+                                <div class="w-full aspect-video rounded-xl border border-white/10 shadow-lg overflow-hidden mb-4 relative bg-black flex-shrink-0 group cursor-pointer" onclick="toggleAlanVideo(this.querySelector('video'), this.querySelector('.play-btn-overlay'))">
+                                    <video src="assets/portfolio/alan-daitch/Alan-Youtube1_web.mp4" poster="assets/portfolio/alan-daitch/Alan-Youtube1_poster.webp" class="portfolio-case-video w-full h-full object-contain opacity-90 group-hover:opacity-100 transition-opacity" preload="metadata" playsinline muted></video>
+                                    <div class="play-btn-overlay absolute inset-0 flex items-center justify-center bg-black/40 transition-opacity duration-300 pointer-events-none">
+                                        <div class="w-16 h-16 rounded-full bg-viking-gold/80 backdrop-blur border border-white/20 flex items-center justify-center shadow-lg transform group-hover:scale-110 transition-transform">
+                                            <svg class="w-8 h-8 text-white ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex-grow flex flex-col justify-start px-2">
+                                    <h4 class="text-white font-bold text-xl mb-2">Edición de video largo</h4>
+                                    <p class="text-gray-300 text-sm leading-relaxed mb-3">Trabajo de ritmo, cortes precisos y retención de audiencia para YouTube.</p>
+                                </div>
+                            </div>
+                            <div class="case-slide absolute inset-0 transition-opacity duration-500 opacity-0 pointer-events-none flex flex-col p-4 text-left">
+                                <div class="w-full aspect-video rounded-xl border border-white/10 shadow-lg overflow-hidden mb-4 relative bg-black flex-shrink-0 group cursor-pointer" onclick="toggleAlanVideo(this.querySelector('video'), this.querySelector('.play-btn-overlay'))">
+                                    <video src="assets/portfolio/alan-daitch/Alan-Youtube2_web.mp4" poster="assets/portfolio/alan-daitch/Alan-Youtube2_poster.webp" class="portfolio-case-video w-full h-full object-contain opacity-90 group-hover:opacity-100 transition-opacity" preload="metadata" playsinline muted></video>
+                                    <div class="play-btn-overlay absolute inset-0 flex items-center justify-center bg-black/40 transition-opacity duration-300 pointer-events-none">
+                                        <div class="w-16 h-16 rounded-full bg-viking-gold/80 backdrop-blur border border-white/20 flex items-center justify-center shadow-lg transform group-hover:scale-110 transition-transform">
+                                            <svg class="w-8 h-8 text-white ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex-grow flex flex-col justify-start px-2">
+                                    <h4 class="text-white font-bold text-xl mb-2">Edición de Shorts</h4>
+                                    <p class="text-gray-300 text-sm leading-relaxed mb-3">Dinamismo y soporte visual ágil para redes verticales.</p>
+                                </div>
+                            </div>
+                            <div class="case-slide absolute inset-0 transition-opacity duration-500 opacity-0 pointer-events-none flex flex-col p-4 text-left">
+                                <div class="w-full aspect-video rounded-xl border border-white/10 shadow-lg overflow-hidden mb-4 relative bg-black flex-shrink-0 group">
+                                    <iframe class="w-full h-full yt-player-iframe" data-src="https://www.youtube.com/embed/k0r4vqjXwyU?enablejsapi=1&rel=0&playsinline=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                                </div>
+                                <div class="flex-grow flex flex-col justify-start px-2">
+                                    <h4 class="text-white font-bold text-xl mb-2">Publicación original en YouTube</h4>
+                                </div>
+                            </div>
+                            <div class="case-slide absolute inset-0 transition-opacity duration-500 opacity-0 pointer-events-none flex flex-col p-4 text-left">
+                                <div class="w-full aspect-video rounded-xl border border-white/10 shadow-lg overflow-hidden mb-4 relative bg-black flex-shrink-0 group">
+                                    <iframe class="w-full h-full yt-player-iframe" data-src="https://www.youtube.com/embed/FoOhKZIj-Tc?enablejsapi=1&rel=0&playsinline=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                                </div>
+                                <div class="flex-grow flex flex-col justify-start px-2">
+                                    <h4 class="text-white font-bold text-xl mb-2">Short: Inteligencia Artificial</h4>
+                                </div>
+                            </div>
+                            <div class="case-slide absolute inset-0 transition-opacity duration-500 opacity-0 pointer-events-none flex flex-col p-4 text-left">
+                                <div class="w-full aspect-video rounded-xl border border-white/10 shadow-lg overflow-hidden mb-4 relative bg-black flex-shrink-0 group">
+                                    <iframe class="w-full h-full yt-player-iframe" data-src="https://www.youtube.com/embed/AK9hFc8krdM?enablejsapi=1&rel=0&playsinline=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                                </div>
+                                <div class="flex-grow flex flex-col justify-start px-2">
+                                    <h4 class="text-white font-bold text-xl mb-2">Short: Casos de uso</h4>
+                                </div>
+                            </div>
+                            <div class="case-slide absolute inset-0 transition-opacity duration-500 opacity-0 pointer-events-none flex flex-col p-4 text-left">
+                                <div class="w-full aspect-video rounded-xl border border-white/10 shadow-lg overflow-hidden mb-4 relative bg-black flex-shrink-0 group">
+                                    <iframe class="w-full h-full yt-player-iframe" data-src="https://www.youtube.com/embed/m2vjUZW2jdM?enablejsapi=1&rel=0&playsinline=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                                </div>
+                                <div class="flex-grow flex flex-col justify-start px-2">
+                                    <h4 class="text-white font-bold text-xl mb-2">Short: Automatización</h4>
+                                </div>
+                            </div>
+                            <div class="case-slide absolute inset-0 transition-opacity duration-500 opacity-0 pointer-events-none flex flex-col p-4 text-left">
+                                <div class="w-full aspect-video rounded-xl border border-white/10 shadow-lg overflow-hidden mb-4 relative bg-black flex-shrink-0 group">
+                                    <iframe class="w-full h-full yt-player-iframe" data-src="https://www.youtube.com/embed/NAp8V01z-0Y?enablejsapi=1&rel=0&playsinline=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                                </div>
+                                <div class="flex-grow flex flex-col justify-start px-2">
+                                    <h4 class="text-white font-bold text-xl mb-2">Short: Productividad</h4>
+                                </div>
+                            </div>
+                    `;
+                    caseSectionHtml = `
+                        <h4 class="text-viking-cyan font-bold text-sm uppercase mb-2 tracking-wide">Caso: Alan Daitch</h4>
+                        <p class="text-xs text-gray-400 mb-3 italic">Proveedor independiente (Sept 2025 - Mar 2026).</p>
+                        <p class="text-sm text-gray-300 leading-relaxed mb-4">Edición de videos cortos y largos en CapCut, trabajando cortes, ritmo, transiciones, música y recursos visuales para ordenar la explicación y mantener la atención.</p>
+                    `;
+                } else if (index === 4) {
+                    slidesHtml = `
+                            <div class="case-slide absolute inset-0 transition-opacity duration-500 opacity-100 flex flex-col p-4 text-left">
+                                <div class="w-full aspect-video rounded-xl border border-white/10 shadow-lg overflow-hidden mb-4 relative bg-black flex-shrink-0 group">
+                                    <img src="assets/portfolio/uces-mctree/uces-farolas-tigre-vista-03.jpg" class="w-full h-full object-contain opacity-90 group-hover:opacity-100 transition-opacity" />
+                                </div>
+                                <div class="flex-grow flex flex-col justify-start px-2">
+                                    <h4 class="text-white font-bold text-xl mb-2">Campaña Vía Pública</h4>
+                                    <p class="text-gray-300 text-sm leading-relaxed">Producción, seguimiento y adaptación de creatividades para circuitos de vía pública y gráfica.</p>
+                                </div>
+                            </div>
+                            <div class="case-slide absolute inset-0 transition-opacity duration-500 opacity-0 pointer-events-none flex flex-col p-4 text-left">
+                                <div class="w-full aspect-video rounded-xl border border-white/10 shadow-lg overflow-hidden mb-4 relative bg-black flex-shrink-0 group">
+                                    <img src="assets/portfolio/uces-mctree/uces-coaching-redes.jpg" class="w-full h-full object-contain opacity-90 group-hover:opacity-100 transition-opacity" />
+                                </div>
+                                <div class="flex-grow flex flex-col justify-start px-2">
+                                    <h4 class="text-white font-bold text-xl mb-2">Contenido Digital</h4>
+                                    <p class="text-gray-300 text-sm leading-relaxed">Gestión de material para redes sociales. Coordinación con diseñadores para mantener la línea institucional.</p>
+                                </div>
+                            </div>
+                            <div class="case-slide absolute inset-0 transition-opacity duration-500 opacity-0 pointer-events-none flex flex-col p-4 text-left">
+                                <div class="w-full aspect-video rounded-xl border border-white/10 shadow-lg overflow-hidden mb-4 relative bg-black flex-shrink-0 group">
+                                    <img src="assets/portfolio/uces-mctree/uces-direccion-negocios-redes.jpg" class="w-full h-full object-contain opacity-90 group-hover:opacity-100 transition-opacity" />
+                                </div>
+                                <div class="flex-grow flex flex-col justify-start px-2">
+                                    <h4 class="text-white font-bold text-xl mb-2">Publicidad en Redes</h4>
+                                    <p class="text-gray-300 text-sm leading-relaxed">Adaptación de múltiples carreras y programas para campañas en Facebook e Instagram Ads.</p>
+                                </div>
+                            </div>
+                            <div class="case-slide absolute inset-0 transition-opacity duration-500 opacity-0 pointer-events-none flex flex-col p-4 text-left">
+                                <div class="w-full aspect-video rounded-xl border border-white/10 shadow-lg overflow-hidden mb-4 relative bg-black flex-shrink-0 group flex flex-col gap-4 p-4 items-center justify-center">
+                                    <img src="assets/portfolio/uces-mctree/uces-banner-posgrados-700x90.jpg" class="w-full max-w-lg object-contain opacity-90 group-hover:opacity-100 transition-opacity" />
+                                    <img src="assets/portfolio/uces-mctree/uces-banner-universidades-700x90.jpg" class="w-full max-w-lg object-contain opacity-90 group-hover:opacity-100 transition-opacity" />
+                                </div>
+                                <div class="flex-grow flex flex-col justify-start px-2">
+                                    <h4 class="text-white font-bold text-xl mb-2">Banners Display</h4>
+                                    <p class="text-gray-300 text-sm leading-relaxed">Diseño y exportación masiva de banners HTML5 y estáticos para Google Ads.</p>
+                                </div>
+                            </div>
+                            <div class="case-slide absolute inset-0 transition-opacity duration-500 opacity-0 pointer-events-none flex flex-col p-4 text-left">
+                                <div class="w-full aspect-video rounded-xl border border-white/10 shadow-lg overflow-hidden mb-4 relative bg-black flex-shrink-0 group">
+                                    <img src="assets/portfolio/uces-mctree/grafica/uces-folleto-adulto-mayor-frente.jpg" class="w-full h-full object-contain opacity-90 group-hover:opacity-100 transition-opacity" />
+                                </div>
+                                <div class="flex-grow flex flex-col justify-start px-2">
+                                    <h4 class="text-white font-bold text-xl mb-2">Piezas Editoriales</h4>
+                                    <p class="text-gray-300 text-sm leading-relaxed">Revisión de textos, diagramación básica y control de calidad antes de impresión.</p>
+                                </div>
+                            </div>
+                    `;
+                    caseSectionHtml = `
+                        <h4 class="text-viking-cyan font-bold text-sm uppercase mb-2 tracking-wide">Caso: Agencia McTree / UCES</h4>
+                        <p class="text-xs text-gray-400 mb-3 italic">Coordinación y Producción (2016–2022).</p>
+                        <p class="text-sm text-gray-300 leading-relaxed mb-4">Trabajo de agencia donde coordiné la producción de piezas gráficas, digitales y vía pública para UCES.</p>
+                        <p class="text-[10px] text-gray-500 leading-relaxed border-t border-white/5 pt-3">Mi rol no fue de diseñador primario, sino coordinación de cuentas, redacción de copies, validación visual y seguimiento con el equipo de diseño gráfico.</p>
+                        <div class="mt-4 border-t border-white/5 pt-3">
+                            <a href="https://www.uces.edu.ar/" target="_blank" rel="noopener noreferrer" class="text-[10px] text-viking-cyan hover:text-white transition-colors uppercase tracking-wider inline-flex items-center gap-1 relative z-20 pointer-events-auto">Visitar sitio de UCES ↗</a>
+                        </div>
+                    `;
+                } else if (index === 5) {
+                    slidesHtml = `
+                            <div class="case-slide absolute inset-0 transition-opacity duration-500 opacity-100 flex flex-col items-center justify-center p-6 text-center">
+                                <div class="w-full aspect-[21/9] max-w-4xl rounded-xl border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.8)] overflow-hidden mb-6 relative bg-[#05080f] flex-shrink-0 group flex items-center justify-center">
+                                    <div class="relative w-[95%] h-[95%] max-w-full max-h-full flex items-center justify-center">
+                                        <img src="assets/hero-final-frame-fixed.jpg" class="absolute inset-0 w-full h-full object-cover object-top opacity-80" alt="Captura Home VikingIALatam" />
+                                        <img src="assets/portfolio/vikingialatam-monitor-frame.png" class="absolute inset-0 w-full h-full object-contain pointer-events-none z-10 drop-shadow-2xl" alt="Monitor frame" />
+                                    </div>
+                                </div>
+                                <h4 class="text-white font-bold text-xl mb-3">Desarrollo Propio</h4>
+                                <p class="text-gray-300 text-sm leading-relaxed mb-4">Integración de diseño, interactividad 3D y sistemas de agentes IA.</p>
+                                <a href="index.html" target="_blank" rel="noopener noreferrer" class="relative z-50 mb-10 w-full text-center inline-block mt-4 px-6 py-2 bg-viking-cyan text-black font-bold rounded-lg shadow-[0_0_15px_rgba(34,211,238,0.4)] hover:shadow-[0_0_25px_rgba(34,211,238,0.6)] hover:bg-white transition-all uppercase tracking-wide text-xs cursor-pointer">Abrir sitio completo</a>
+                            </div>
+                    `;
+                    caseSectionHtml = `
+                        <h4 class="text-viking-cyan font-bold text-sm uppercase mb-2 tracking-wide">Caso: VikingIALatam</h4>
+                        <p class="text-xs text-gray-400 mb-3 italic">Proyecto Personal (Julio 2026).</p>
+                        <p class="text-sm text-gray-300 leading-relaxed mb-4">Diseño y desarrollo de una experiencia web inmersiva para presentar mi propio portfolio. Uso intensivo de IA para código, assets visuales y optimización.</p>
+                    `;
+                }
+
+                document.getElementById('case-slides-wrapper').innerHTML = slidesHtml;
+                
+                if (modalCaseSection) {
+                    modalCaseSection.innerHTML = caseSectionHtml;
+                    modalCaseSection.classList.remove("hidden");
+                    modalCaseSection.scrollTop = 0;
+                }
+                
+                if (caseSliderContainer) {
+                    caseSliderContainer.classList.remove("opacity-0", "pointer-events-none");
+                    // Refresh dot UI based on number of slides
+                    const dotsContainer = document.getElementById('case-slider-dots');
+                    if (dotsContainer) {
+                        const numSlides = (slidesHtml.match(/case-slide/g) || []).length;
+                        let dotsHtml = '';
+                        for(let i = 0; i < numSlides; i++) {
+                            dotsHtml += `<span class="case-dot w-2 h-2 rounded-full ${i===0 ? 'bg-viking-cyan' : 'bg-white/20'} transition-colors duration-300 cursor-pointer"></span>`;
+                        }
+                        dotsContainer.innerHTML = dotsHtml;
+                    }
+                    
+                    if (typeof window.initCaseSlider === 'function') {
+                        // Force re-init to grab new slides and dots
+                        window.destroyCaseSlider(); 
+                        // reset flag so it re-adds listeners
+                        caseSliderInitialized = false; 
+                        window.initCaseSlider();
+                    }
+                }
             } else {
                 if (modalImg) modalImg.classList.remove("opacity-0");
                 if (holoOverlay) holoOverlay.classList.remove("opacity-0");
                 if (ugcContainer) ugcContainer.classList.add("opacity-0", "pointer-events-none");
                 if (secondaryCta) secondaryCta.classList.add("hidden");
+                
+                if (caseSliderContainer) caseSliderContainer.classList.add("opacity-0", "pointer-events-none");
+                if (modalCaseSection) modalCaseSection.classList.add("hidden");
+                if (modalBulletsContainer) modalBulletsContainer.classList.remove("hidden");
             }
 
             // Mostrar modal
@@ -1587,11 +1887,170 @@ document.addEventListener("DOMContentLoaded", () => {
             modalContentBox.classList.add("scale-95");
             
             if (typeof window.stopUGC3DCarousel === 'function') window.stopUGC3DCarousel();
+            if (typeof window.destroyCaseSlider === 'function') window.destroyCaseSlider();
+        }
+
+        // --- Lógica del Slider de Caso Alan Daitch ---
+        let caseSlideIndex = 0;
+        let caseSliderInitialized = false;
+        let caseTouchStartX = 0;
+        let caseTouchEndX = 0;
+
+        window.initCaseSlider = function() {
+            const prevBtn = document.getElementById("case-slider-prev");
+            const nextBtn = document.getElementById("case-slider-next");
+            const dots = document.querySelectorAll(".case-dot");
+            const wrapper = document.getElementById("case-slides-wrapper");
+            
+            caseSlideIndex = 0;
+            
+            if (prevBtn) prevBtn.onclick = () => { caseSlideIndex--; updateCaseSlider(); };
+            if (nextBtn) nextBtn.onclick = () => { caseSlideIndex++; updateCaseSlider(); };
+            
+            dots.forEach((dot, idx) => {
+                dot.onclick = () => {
+                    caseSlideIndex = idx;
+                    updateCaseSlider();
+                };
+            });
+
+            if (wrapper) {
+                wrapper.ontouchstart = e => {
+                    caseTouchStartX = e.changedTouches[0].screenX;
+                };
+                wrapper.ontouchend = e => {
+                    caseTouchEndX = e.changedTouches[0].screenX;
+                    handleCaseSwipe();
+                };
+            }
+            
+            document.removeEventListener('keydown', handleCaseKeydown);
+            document.addEventListener('keydown', handleCaseKeydown);
+
+            caseSliderInitialized = true;
+            updateCaseSlider();
+        };
+
+        window.destroyCaseSlider = function() {
+            document.removeEventListener('keydown', handleCaseKeydown);
+            caseSliderInitialized = false;
+            
+            const prevBtn = document.getElementById("case-slider-prev");
+            const nextBtn = document.getElementById("case-slider-next");
+            const wrapper = document.getElementById("case-slides-wrapper");
+            
+            if (prevBtn) prevBtn.onclick = null;
+            if (nextBtn) nextBtn.onclick = null;
+            if (wrapper) {
+                wrapper.ontouchstart = null;
+                wrapper.ontouchend = null;
+            }
+            
+            // Pause all local videos
+            document.querySelectorAll('#case-slides-wrapper video').forEach(v => {
+                v.pause();
+                const overlay = v.parentElement.querySelector('.play-btn-overlay');
+                if (overlay) overlay.classList.remove('opacity-0');
+            });
+            // Pause all YT players
+            for (let id in window.ytPlayers) {
+                if (window.ytPlayers[id] && typeof window.ytPlayers[id].pauseVideo === 'function') {
+                    window.ytPlayers[id].pauseVideo();
+                }
+            }
+            
+            // Cleanup audio state before closing
+            handleVideoAudioEnd();
+        };
+
+        function handleCaseSwipe() {
+            if (caseTouchEndX < caseTouchStartX - 30) {
+                caseSlideIndex++;
+                updateCaseSlider();
+            }
+            if (caseTouchEndX > caseTouchStartX + 30) {
+                caseSlideIndex--;
+                updateCaseSlider();
+            }
+        }
+
+        function handleCaseKeydown(e) {
+            const container = document.getElementById("case-slider-container");
+            if (!container || container.classList.contains("opacity-0")) return;
+            
+            if (e.key === 'ArrowLeft') {
+                caseSlideIndex--;
+                updateCaseSlider();
+            } else if (e.key === 'ArrowRight') {
+                caseSlideIndex++;
+                updateCaseSlider();
+            }
+        }
+
+        function updateCaseSlider() {
+            const slides = document.querySelectorAll(".case-slide");
+            const dots = document.querySelectorAll(".case-dot");
+            
+            if (!slides.length) return;
+            
+            if (caseSlideIndex < 0) caseSlideIndex = slides.length - 1;
+            if (caseSlideIndex >= slides.length) caseSlideIndex = 0;
+            
+            // Pause all local videos
+            document.querySelectorAll('#case-slides-wrapper video').forEach(v => {
+                v.pause();
+                const overlay = v.parentElement.querySelector('.play-btn-overlay');
+                if (overlay) overlay.classList.remove('opacity-0');
+            });
+            // Pause all YT players
+            for (let id in window.ytPlayers) {
+                if (window.ytPlayers[id] && typeof window.ytPlayers[id].pauseVideo === 'function') {
+                    window.ytPlayers[id].pauseVideo();
+                }
+            }
+            
+            // Inform audio coordinator
+            handleVideoAudioEnd();
+            
+            slides.forEach((slide, i) => {
+                if (i === caseSlideIndex) {
+                    slide.classList.remove("opacity-0", "pointer-events-none");
+                    slide.classList.add("opacity-100");
+                    
+                    // Lazy load iframe if present
+                    const iframe = slide.querySelector('.yt-player-iframe');
+                    if (iframe && iframe.getAttribute('data-src') && !iframe.getAttribute('src')) {
+                        iframe.setAttribute('src', iframe.getAttribute('data-src'));
+                        
+                        if (typeof window.YT === 'undefined' || !window.YT.Player) {
+                            if (typeof loadYouTubeAPI === 'function') loadYouTubeAPI();
+                        }
+                        
+                        if (typeof initActiveSlidePlayer === 'function') {
+                            // Slight delay to allow iframe to load before registering YT Player
+                            setTimeout(() => initActiveSlidePlayer(iframe), 500);
+                        }
+                    }
+                } else {
+                    slide.classList.remove("opacity-100");
+                    slide.classList.add("opacity-0", "pointer-events-none");
+                }
+            });
+            
+            dots.forEach((dot, i) => {
+                if (i === caseSlideIndex) {
+                    dot.classList.remove("bg-white/20");
+                    dot.classList.add("bg-viking-cyan");
+                } else {
+                    dot.classList.remove("bg-viking-cyan");
+                    dot.classList.add("bg-white/20");
+                }
+            });
         }
         
-        if (modalOverlay) modalOverlay.addEventListener("click", closeModal);
-        if (modalCloseBtn) modalCloseBtn.addEventListener("click", closeModal);
-        if (modalLink) modalLink.addEventListener("click", closeModal);
+        if (modalOverlay) modalOverlay.onclick = closeModal;
+        if (modalCloseBtn) modalCloseBtn.onclick = closeModal;
+        if (modalLink) modalLink.onclick = closeModal;
         
         cards.forEach(card => {
             card.addEventListener("click", () => {
@@ -1616,3 +2075,115 @@ document.addEventListener("DOMContentLoaded", () => {
         console.error("Portfolio Engine Exception:", err);
     }
 });
+
+
+// --- UNIFIED AUDIO COORDINATOR & MEDIA LOGIC ---
+window.ytPlayers = window.ytPlayers || {};
+let ytApiLoaded = false;
+window._vikingVideoAudioActive = false;
+
+function handleVideoAudioStart() {
+    window._vikingVideoAudioActive = true;
+    if (sessionStorage.getItem("viking_music_enabled") === "true") {
+        window._vikingBgMusicWasPlaying = true;
+        if (window.VikingAudioController && window.VikingAudioController.pauseTemporarily) {
+            window.VikingAudioController.pauseTemporarily();
+        } else if (window._vikingBgMusic) {
+            window._vikingBgMusic.pause();
+        }
+    }
+}
+
+function handleVideoAudioEnd() {
+    window._vikingVideoAudioActive = false;
+    let anyPlaying = false;
+    document.querySelectorAll('#case-slides-wrapper video').forEach(v => {
+        if (!v.paused && !v.muted) anyPlaying = true;
+    });
+    Object.values(window.ytPlayers).forEach(p => {
+        if (p && p.getPlayerState && p.getPlayerState() === 1) anyPlaying = true;
+    });
+    
+    if (!anyPlaying && window._vikingBgMusicWasPlaying && sessionStorage.getItem("viking_music_enabled") === "true") {
+        if (window.VikingAudioController && window.VikingAudioController.resumeTemporarily) {
+            window.VikingAudioController.resumeTemporarily();
+        } else if (window._vikingBgMusic) {
+            window._vikingBgMusic.play().catch(e => {});
+        }
+        window._vikingBgMusicWasPlaying = false;
+    }
+}
+
+function loadYouTubeAPI() {
+    if (ytApiLoaded) return;
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    const firstScriptTag = document.getElementsByTagName('script')[0];
+    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+    ytApiLoaded = true;
+}
+
+window.onYouTubeIframeAPIReady = function() {
+    // API is ready, init active iframe if needed
+    const slides = document.querySelectorAll('.case-slide.opacity-100');
+    if (slides.length > 0) {
+        const iframe = slides[0].querySelector('.yt-player-iframe');
+        if (iframe && iframe.getAttribute('src')) {
+            initActiveSlidePlayer(iframe);
+        }
+    }
+};
+
+function initActiveSlidePlayer(iframe) {
+    if (typeof YT === 'undefined' || !YT.Player) {
+        loadYouTubeAPI();
+        return;
+    }
+
+    // Extract video ID from src
+    const src = iframe.getAttribute('src');
+    if (!src) return;
+    const match = src.match(/embed\/([^?]+)/);
+    if (!match) return;
+    const ytId = match[1];
+    
+    // Set a unique ID on the iframe if it doesn't have one
+    if (!iframe.id) {
+        iframe.id = 'yt-player-' + ytId + '-' + Math.random().toString(36).substring(7);
+    }
+    
+    if (!window.ytPlayers[iframe.id]) {
+        window.ytPlayers[iframe.id] = new YT.Player(iframe.id, {
+            events: {
+                'onStateChange': function(event) {
+                    if (event.data === YT.PlayerState.PLAYING) {
+                        handleVideoAudioStart();
+                    } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+                        handleVideoAudioEnd();
+                    }
+                }
+            }
+        });
+    }
+}
+
+window.toggleAlanVideo = function(videoEl, overlayBtn) {
+    if (!videoEl) return;
+    if (videoEl.paused) {
+        handleVideoAudioStart();
+        videoEl.muted = false;
+        videoEl.play().catch(e => console.error("Error al reproducir video de Alan:", e));
+        if (overlayBtn) overlayBtn.classList.add('opacity-0');
+        
+        videoEl.onended = function() {
+            if (overlayBtn) overlayBtn.classList.remove('opacity-0');
+            handleVideoAudioEnd();
+        };
+    } else {
+        videoEl.pause();
+        if (overlayBtn) overlayBtn.classList.remove('opacity-0');
+        handleVideoAudioEnd();
+    }
+};
+
+
