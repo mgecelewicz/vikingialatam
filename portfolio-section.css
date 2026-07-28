@@ -714,6 +714,30 @@ body.portfolio-active #portfolio-scene-nav {
     border-top-right-radius: 7px;
     border-bottom: none;
 }
+
+/* ========= MEJORA DE CARDS SOLO EN DESKTOP (1024px+) ========= */
+@media (min-width: 1024px) {
+    /* 1. Aumentar aproximadamente un 25% el alto de la imagen */
+    .card-image-box {
+        height: 182px;
+    }
+
+    /* Suavizado de transición para enderezar y adelantar la card */
+    #portfolio.portfolio-interactive .portfolio-card {
+        transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.36s ease, z-index 0s;
+        will-change: transform;
+    }
+
+    /* 2. Hover: Enderezar de frente (rotate 0), adelantar (translateZ) y scale(1.05) */
+    #portfolio.portfolio-interactive .portfolio-card:hover {
+        transform: rotateX(-12deg) rotateY(38deg) rotateZ(0deg) translateZ(65px) scale(1.05);
+        z-index: 100 !important;
+        box-shadow: 
+            0 30px 60px rgba(0, 0, 0, 0.65),
+            0 0 35px rgba(212, 175, 55, 0.35),
+            0 0 25px rgba(0, 229, 255, 0.25);
+    }
+}
 .card-thumb-img {
     width: 100%;
     height: 100%;

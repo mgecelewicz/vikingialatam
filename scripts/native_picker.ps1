@@ -13,14 +13,14 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Threading;
 
-namespace WindowsNativePicker {
+namespace WindowsNativePickerV3 {
     [ComImport]
-    [Guid("DC27A265-12F6-4D46-880F-614D987D3200")]
+    [Guid("DC1C5A9C-E88A-4DDE-A5A1-60F82A20AEF7")]
     [ClassInterface(ClassInterfaceType.None)]
     public class FileOpenDialogRC { }
 
     [ComImport]
-    [Guid("d5738804-45a6-43f2-8187-0531976378e1")]
+    [Guid("D57C7288-D4AD-4768-BE02-9D969532D960")]
     [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     public interface IFileOpenDialog {
         [PreserveSig] int Show(IntPtr parent);
@@ -140,7 +140,7 @@ namespace WindowsNativePicker {
 "@
 
 try {
-    if (-not ([System.Management.Automation.PSTypeName]'WindowsNativePicker.FolderFilePicker').Type) {
+    if (-not ([System.Management.Automation.PSTypeName]'WindowsNativePickerV3.FolderFilePicker').Type) {
         Add-Type -TypeDefinition $code -ErrorAction Stop
     }
 } catch {
@@ -148,6 +148,6 @@ try {
 }
 
 $isFolder = ($Mode -eq "folders")
-$results = [WindowsNativePicker.FolderFilePicker]::OpenPicker($isFolder, $Title)
+$results = [WindowsNativePickerV3.FolderFilePicker]::OpenPicker($isFolder, $Title)
 
 $results | ConvertTo-Json -Compress
