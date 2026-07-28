@@ -268,7 +268,7 @@
 
 
     </style>    <!-- PORTFOLIO SECTION STYLES -->
-    <link rel="stylesheet" href="portfolio-section.css?v=final66">
+    <link rel="stylesheet" href="portfolio-section.css?v=20260722_final">
 </head>
 
 <body id="inicio" class="text-white selection:bg-viking-gold selection:text-black font-sans">
@@ -314,11 +314,11 @@
         </a>
         <nav
             class="hidden md:flex absolute left-1/2 space-x-4 md:space-x-12 text-[8px] md:text-[10px] tracking-[0.2em] md:tracking-[0.3em] text-gray-400 uppercase font-medium pointer-events-auto" style="translate: -50% 0;">
-            <a href="#inicio" data-section="inicio" aria-label="Ir a Inicio" title="Ir a Inicio" class="text-viking-gold border-b border-viking-gold pb-1">Inicio</a>
-            <a href="#portfolio" data-section="portfolio" aria-label="Ir a Portfolio" title="Ir a Portfolio" class="hover:text-viking-gold transition-colors">Portfolio</a>
-            <a href="#servicios" data-section="servicios" aria-label="Ir a Servicios" title="Ir a Servicios" class="hover:text-viking-gold transition-colors">Servicios</a>
-            <a href="#sobre-mi" data-section="sobre-mi" aria-label="Ir a Sobre Mí" title="Ir a Sobre Mí" class="hover:text-viking-gold transition-colors">Sobre Mí</a>
-            <a href="#contacto" data-section="contacto" aria-label="Ir a Contacto" title="Ir a Contacto" class="hover:text-viking-gold transition-colors">Contacto</a>
+            <a href="#inicio" data-section="inicio" data-label="Inicio" aria-label="Ir a Inicio" title="Ir a Inicio" class="text-viking-gold border-b border-viking-gold pb-1">Inicio</a>
+            <a href="#portfolio" data-section="portfolio" data-label="Portfolio" aria-label="Ir a Portfolio" title="Ir a Portfolio" class="hover:text-viking-gold transition-colors">Portfolio</a>
+            <a href="#servicios" data-section="servicios" data-label="Servicios" aria-label="Ir a Servicios" title="Ir a Servicios" class="hover:text-viking-gold transition-colors">Servicios</a>
+            <a href="#sobre-mi" data-section="sobre-mi" data-label="Sobre mí" aria-label="Ir a Sobre Mí" title="Ir a Sobre Mí" class="hover:text-viking-gold transition-colors">Sobre Mí</a>
+            <a href="#contacto" data-section="contacto" data-label="Contacto" aria-label="Ir a Contacto" title="Ir a Contacto" class="hover:text-viking-gold transition-colors">Contacto</a>
         </nav>
         
           <div class="flex items-center z-[110] pointer-events-auto">
@@ -595,7 +595,12 @@
                 </div>
 
                 <!-- PREVIEW: Logo identidad en escena Portfolio (arriba izquierda) -->
-                <div id="portfolio-brand" class="absolute top-6 left-6 md:top-8 md:left-8 z-[50] pointer-events-none">
+                <a id="portfolio-brand"
+                   href="#inicio"
+                   data-section="inicio"
+                   aria-label="Ir al inicio"
+                   title="Ir al inicio"
+                   class="absolute top-6 left-6 md:top-8 md:left-8 z-[80] pointer-events-auto cursor-pointer">
                     <div class="flex items-center gap-2">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.5">
                             <path d="M12 2v20M4 6l8-4 8 4M4 12l8-4 8 4" />
@@ -604,7 +609,7 @@
                             VIKING<span style="color: #67e8f9; font-weight: 800;">IA</span>LATAM
                         </span>
                     </div>
-                </div>
+                </a>
 
                 <!-- PREVIEW: Texto editorial (abajo izquierda) -->
                 <div id="portfolio-editorial" class="absolute bottom-10 left-6 md:bottom-14 md:left-8 z-[50] max-w-[400px] pointer-events-none desktop-only">
@@ -649,7 +654,7 @@
                                 <span class="edge-line"></span>
                             </div>
                             <div class="card-image-box">
-                                <img src="assets/video1_frame_0_from_capcut.png" class="card-thumb-img" alt="Videos UGC">
+                                <img src="assets/portfolio/cards/card-ugc.webp" class="card-thumb-img" alt="Videos UGC">
                                 <div class="card-thumb-glow"><span class="mobile-card-badge">UGC</span></div>
                             </div>
                             <div class="card-text-box">
@@ -668,13 +673,13 @@
                                 <span class="edge-line"></span>
                             </div>
                             <div class="card-image-box">
-                                <img src="assets/holographic_data_globe_1781971334406.png" class="card-thumb-img" alt="Content Operations">
+                                <img src="assets/portfolio/cards/card-gestion.webp" class="card-thumb-img" alt="Content Operations">
                                 <div class="card-thumb-glow"><span class="mobile-card-badge">CO</span></div>
                             </div>
                             <div class="card-text-box">
                                 <h3 class="card-title">Gestión de contenidos y redes</h3>
                                 <p class="card-subtitle">Calendario · Publicación · Multiplataforma</p>
-                                <div class="card-action"><span>CONSULTAR SERVICIO</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+                                <div class="card-action"><span>MÁS INFO</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
                             </div>
                         </div>
 
@@ -687,13 +692,13 @@
                                 <span class="edge-line"></span>
                             </div>
                             <div class="card-image-box">
-                                <img src="assets/glowing_3d_portal_1781971313014.png" class="card-thumb-img" alt="Contenido con IA">
+                                <img src="assets/portfolio/cards/card-produccion-ia.webp" class="card-thumb-img" alt="Contenido con IA">
                                 <div class="card-thumb-glow"><span class="mobile-card-badge">IA</span></div>
                             </div>
                             <div class="card-text-box">
                                 <h3 class="card-title">Producción asistida con IA</h3>
                                 <p class="card-subtitle">Ideas · Prompts · Piezas visuales</p>
-                                <div class="card-action"><span>CONSULTAR SERVICIO</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+                                <div class="card-action"><span>MÁS INFO</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
                             </div>
                         </div>
 
@@ -706,13 +711,13 @@
                                 <span class="edge-line"></span>
                             </div>
                             <div class="card-image-box">
-                                <img src="assets/video_frame_last.png" class="card-thumb-img" alt="Video y Edición">
+                                <img src="assets/portfolio/capcut_youtube_ui.jpg" class="card-thumb-img" alt="Video y Edición">
                                 <div class="card-thumb-glow"><span class="mobile-card-badge">ED</span></div>
                             </div>
                             <div class="card-text-box">
                                 <h3 class="card-title">Edición para redes y YouTube</h3>
                                 <p class="card-subtitle">CapCut · Shorts · Reels · YouTube</p>
-                                <div class="card-action"><span>CONSULTAR SERVICIO</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+                                <div class="card-action"><span>MÁS INFO</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
                             </div>
                         </div>
 
@@ -725,13 +730,13 @@
                                 <span class="edge-line"></span>
                             </div>
                             <div class="card-image-box">
-                                <img src="assets/tech_laptop_ui_1781971293842.png" class="card-thumb-img" alt="Marketing Digital">
+                                <img src="assets/portfolio/cards/card-campanas.webp" class="card-thumb-img" alt="Marketing Digital">
                                 <div class="card-thumb-glow"><span class="mobile-card-badge">MKT</span></div>
                             </div>
                             <div class="card-text-box">
                                 <h3 class="card-title">Campañas y contenido digital</h3>
                                 <p class="card-subtitle">Creatividades · Copies · Métricas</p>
-                                <div class="card-action"><span>CONSULTAR SERVICIO</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+                                <div class="card-action"><span>MÁS INFO</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
                             </div>
                         </div>
 
@@ -744,13 +749,13 @@
                                 <span class="edge-line"></span>
                             </div>
                             <div class="card-image-box">
-                                <img src="assets/hero-final-frame-fixed.jpg" class="card-thumb-img" alt="VikingIALatam">
+                                <img src="assets/portfolio/cards/card-vikingialatam.webp" class="card-thumb-img" alt="VikingIALatam">
                                 <div class="card-thumb-glow"><span class="mobile-card-badge">V</span></div>
                             </div>
                             <div class="card-text-box">
                                 <h3 class="card-title">VikingIALatam</h3>
                                 <p class="card-subtitle">Marca · IA · Experiencia web</p>
-                                <div class="card-action"><span>CONSULTAR EXPERIENCIA</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+                                <div class="card-action"><span>MÁS INFO</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
                             </div>
                         </div>
 
@@ -823,11 +828,11 @@
                 <div class="flex flex-col items-center md:items-end gap-6 max-w-5xl mx-auto">
                   <!-- Contactos Principales (Left) -->
                   <div class="flex flex-col sm:flex-row gap-4 w-full md:w-auto justify-center md:justify-end">
-                      <a id="link-whatsapp" href="https://wa.me/541125655600" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 px-5 py-3 border border-white/10 rounded text-sm text-gray-300 hover:text-[#25D366] hover:border-[#25D366]/50 transition-colors bg-black/30 backdrop-blur">
+                      <a id="link-whatsapp" href="https://wa.me/541125655600" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 px-5 py-3 border border-white/10 rounded text-sm text-gray-300 transition-colors bg-black/30 backdrop-blur">
                           <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
                           WhatsApp
                       </a>
-                      <a id="link-linkedin" href="https://www.linkedin.com/in/mgece/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 px-5 py-3 border rounded text-sm text-white transition-all duration-300 bg-[#0077B5] border-[#0077B5] hover:bg-[#005582] hover:border-[#005582] hover:shadow-[0_0_15px_rgba(0,119,181,0.6)] backdrop-blur">
+                      <a id="link-linkedin" href="https://www.linkedin.com/in/mgece/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 px-5 py-3 border border-white/10 rounded text-sm text-gray-300 transition-colors bg-black/30 backdrop-blur">
                           <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
                           LinkedIn
                       </a>
@@ -983,9 +988,22 @@
                                 if (isMobile) {
                                     startMobileLite();
                                 } else {
-                                    if (heroVideo.readyState >= 1) startMotor();
+                                    if (heroVideo && heroVideo.readyState >= 1) {
+                                        startMotor();
+                                    } else if (heroVideo) {
+                                        const onUnlockMeta = () => {
+                                            startMotor();
+                                            heroVideo.removeEventListener('loadedmetadata', onUnlockMeta);
+                                            heroVideo.removeEventListener('canplay', onUnlockMeta);
+                                        };
+                                        heroVideo.addEventListener('loadedmetadata', onUnlockMeta);
+                                        heroVideo.addEventListener('canplay', onUnlockMeta);
+                                        setTimeout(startMotor, 1200);
+                                    } else {
+                                        startMotor();
+                                    }
                                 }
-                            }, 1000);
+                            }, 500);
                         } else {
                             lockError.style.opacity = '1';
                             setTimeout(() => lockError.style.opacity = '0', 2000);
@@ -1610,7 +1628,7 @@
         });
     </script>
     <!-- Portfolio 3D Cards Engine -->
-    <script src="portfolio-section.js?v=final83" defer></script>
+    <script src="portfolio-section.js?v=20260722_final" defer></script>
     <script src="js/ugc-lab.js?v=final1" defer></script>
 
     <!-- UGC Lab Modal -->
@@ -1747,7 +1765,7 @@
     <!-- Three.js (Stable CDN for standalone module) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
     <!-- WebGL Background -->
-    <script src="js/quantum-field.js" defer></script>
+    <script src="js/quantum-field.js?v=20260722_final" defer></script>
     <script src="js/ugc-carousel.js?v=1" defer></script>
 
     <button id="audio-toggle-btn" class="fixed top-7 right-[4.5rem] md:top-7 md:right-10 text-viking-champagne opacity-50 hover:opacity-100 hover:text-viking-gold focus:outline-none z-[110] pointer-events-auto transition-all" aria-label="Activar o desactivar música de fondo" title="Música de fondo" >

@@ -1,4 +1,4 @@
-﻿# Local/admin tooling
+# Local/admin tooling
 curation_server.py
 scan_ugc.py
 ugc-curator.html
@@ -6,6 +6,7 @@ ugc-curation.html
 assets/ugc-staging/
 assets/data/backups/
 assets/data/ugc-curation.json
+assets/.cache/
 
 # QA, scratch, generated work files
 .agents/
@@ -27,3 +28,10 @@ val_output.txt
 # OS files
 desktop.ini
 Thumbs.db
+
+.env
+.env.*
+!.env.example
+js/ugc-curator.js
+vikingialatam-icon.ico
+*.lnk
