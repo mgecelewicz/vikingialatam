@@ -51,7 +51,7 @@ namespace WindowsNativePickerV3 {
     }
 
     [ComImport]
-    [Guid("4382691e-e718-42ee-bc55-a1e261c37bfe")]
+    [Guid("43826d1e-e718-42ee-bc55-a1e261c37bfe")]
     [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     public interface IShellItem {
         void BindToHandler(IntPtr pbc, ref Guid bhid, ref Guid riid, out IntPtr ppv);
@@ -125,7 +125,7 @@ namespace WindowsNativePickerV3 {
                     }
                     selectedPaths = list.ToArray();
                 } catch (Exception ex) {
-                    selectedPaths = new string[] { "ERROR: " + ex.Message };
+                    selectedPaths = new string[] { "ERROR: " + ex.GetType().Name + ": " + ex.Message.Replace("\u00f3", "o").Replace("\u00e9", "e").Replace("\u00e1", "a").Replace("\u00ed", "i").Replace("\u00fa", "u") };
                 }
             });
 
