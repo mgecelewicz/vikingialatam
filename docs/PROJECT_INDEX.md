@@ -58,6 +58,7 @@ Este índice es el mapa operativo de la documentación. La fuente técnica defin
 ## Ejecucion y recuperacion
 
 - [`LOCAL_RUNTIME.md`](LOCAL_RUNTIME.md): servidor publico seguro y lanzadores locales.
+- [`cleanup/README.md`](cleanup/README.md): mapa de los informes públicos de consolidación, publicación y restauración.
 - [`cleanup/UNTRACKED_FINAL_REVIEW.md`](cleanup/UNTRACKED_FINAL_REVIEW.md): clasificacion final de archivos no versionados.
 - [`cleanup/RESTORE_INSTRUCTIONS.md`](cleanup/RESTORE_INSTRUCTIONS.md): restauracion desde GitHub y limites del respaldo.
 

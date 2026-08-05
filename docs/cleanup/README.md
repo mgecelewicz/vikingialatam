@@ -13,3 +13,6 @@ Los inventarios exhaustivos, hashes de material excluido, rutas locales, listas 
 - [`ESTRATEGIA_GITHUB_Y_LFS.md`](ESTRATEGIA_GITHUB_Y_LFS.md): política de archivos grandes.
 - [`RESTORE_INSTRUCTIONS.md`](RESTORE_INSTRUCTIONS.md): restauración genérica.
 - [`PLAN_ELIMINACION_FINAL.md`](PLAN_ELIMINACION_FINAL.md): condiciones previas a cualquier limpieza local.
+- [`GITHUB_PUSH_REPORT.md`](GITHUB_PUSH_REPORT.md): publicación de la rama y el tag canónicos.
+- [`CLEAN_CLONE_VALIDATION.md`](CLEAN_CLONE_VALIDATION.md): reconstrucción verificada desde GitHub.
+- [`FINAL_DELETION_AUTHORIZATION.md`](FINAL_DELETION_AUTHORIZATION.md): estado de autorización para la limpieza local.
