@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es" class="bg-gray-900 text-gray-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UGC Lab CMS - VikingIALatam</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, 0.3); border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(0, 229, 255, 0.5); }
+        .tag-checkbox:checked + span { background-color: rgba(0, 229, 255, 0.2); border-color: rgba(0, 229, 255, 0.6); color: #00E5FF; }
+        .tag-checkbox:checked + span.primary-type { background-color: rgba(212, 175, 55, 0.2); border-color: rgba(212, 175, 55, 0.8); color: #d4af37; }
+        html.cms-embedded body { padding: 16px; }
+        html.cms-embedded body > header { display: none; }
+    </style>
+    <script>
+        if (new URLSearchParams(window.location.search).get("embedded") === "1") {
+            document.documentElement.classList.add("cms-embedded");
+        } else {
+            window.location.replace("/site-cms.html#videos");
+        }
+    </script>
+</head>
+<body class="p-4 md:p-8 pb-32 custom-scrollbar min-h-screen">
+    <header class="mb-4 border-b border-gray-700 pb-4 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+        <div>
+            <h1 class="text-3xl font-bold mb-2 text-cyan-400">VikingIALatam: UGC CMS</h1>
+            <p class="text-gray-400 text-sm md:text-base">Administrador de contenidos de video y portfolio UGC.</p>
+        </div>
+        <div class="flex flex-wrap gap-3 items-center">
+            <input type="file" id="upload-input" accept="video/mp4,video/quicktime,video/webm" multiple class="hidden">
+            <input type="file" id="upload-dir-input" webkitdirectory directory multiple class="hidden">
+
+            <button id="add-content-btn" onclick="openChoiceModal()" class="bg-cyan-600 hover:bg-cyan-500 text-white px-5 py-2 rounded text-sm font-bold transition-all flex items-center gap-2 shadow-[0_0_12px_rgba(0,229,255,0.3)] border border-cyan-400 cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                ➕ Agregar contenido
+            </button>
+
+            <label class="flex items-center gap-2 text-xs text-gray-300 font-bold bg-gray-800 hover:bg-gray-700 px-3 py-2 rounded border border-gray-700 cursor-pointer transition-colors">
+                <input type="checkbox" id="auto-analyze-toggle" class="w-4 h-4 text-cyan-500 rounded border-gray-600 bg-gray-900 focus:ring-cyan-500">
+                Analizar automáticamente al importar
+            </label>
+
+            <a href="ugc-portfolio.html" target="_blank" class="bg-gray-800 hover:bg-gray-700 text-cyan-400 px-4 py-2 rounded text-sm border border-cyan-800 transition-all flex items-center gap-2">
+                Ver Portfolio Público
+            </a>
+        </div>
+    </header>
+
+    <div id="health-warning" class="hidden mb-4 p-4 rounded text-sm font-semibold bg-red-900/50 text-red-200 border border-red-500">
+        Comprobando estado del servidor...
+    </div>
+    
+    <div id="status-message" class="hidden mb-4 p-4 rounded text-sm font-semibold sticky top-0 z-[60]"></div>
+
+    <!-- Filtros y Búsqueda -->
+    <div class="mb-4 bg-gray-800 p-4 rounded border border-gray-700 flex flex-col gap-4 sticky top-0 z-40 shadow-lg">
+        <div class="flex flex-wrap gap-4 items-end">
+            <!-- Búsqueda -->
+            <div class="flex-1 min-w-[200px]">
+                <label class="text-[10px] text-gray-500 uppercase tracking-widest font-bold block mb-1">Buscar</label>
+                <input type="text" id="filter-search" placeholder="Título, archivo o descripción..." class="w-full bg-gray-900 border border-gray-600 rounded px-2 py-1.5 text-sm text-gray-200 focus:border-cyan-500 focus:outline-none">
+            </div>
+            
+            <!-- Estado -->
+            <div>
+                <label class="text-[10px] text-gray-500 uppercase tracking-widest font-bold block mb-1">Estado</label>
+                <select id="filter-status" class="bg-gray-900 border border-gray-600 rounded px-2 py-1.5 text-sm text-gray-200 focus:outline-none focus:border-cyan-500">
+                    <option value="all">Todos (Activos)</option>
+                    <option value="draft">Borrador</option>
+                    <option value="published">Publicado</option>
+                    <option value="trash">🗑️ Papelera (Eliminados)</option>
+                </select>
+            </div>
+
+            <!-- Destino -->
+            <div>
+                <label class="text-[10px] text-gray-500 uppercase tracking-widest font-bold block mb-1">Destino</label>
+                <select id="filter-dest" class="bg-gray-900 border border-gray-600 rounded px-2 py-1.5 text-sm text-gray-200 focus:outline-none focus:border-cyan-500">
+                    <option value="all">Todos</option>
+                    <option value="portfolio">Portfolio</option>
+                    <option value="carousel">Carrusel</option>
+                    <option value="both">Ambos</option>
+                    <option value="none">No publicado</option>
+                </select>
+            </div>
+
+            <!-- Naturaleza -->
+            <div>
+                <label class="text-[10px] text-gray-500 uppercase tracking-widest font-bold block mb-1">Naturaleza</label>
+                <select id="filter-nature" class="bg-gray-900 border border-gray-600 rounded px-2 py-1.5 text-sm text-gray-200 focus:outline-none focus:border-cyan-500">
+                    <option value="all">Todas</option>
+                    <option value="UGC comercial">UGC Comercial</option>
+                    <option value="Marca personal">Marca Personal</option>
+                    <option value="Editorial">Editorial</option>
+                    <option value="Otro">Otro</option>
+                </select>
+            </div>
+
+            <!-- Orden -->
+            <div>
+                <label class="text-[10px] text-gray-500 uppercase tracking-widest font-bold block mb-1">Orden</label>
+                <select id="filter-sort" class="bg-gray-900 border border-gray-600 rounded px-2 py-1.5 text-sm text-gray-200 focus:outline-none focus:border-cyan-500">
+                    <option value="newest">Más recientes</option>
+                    <option value="oldest">Más antiguos</option>
+                    <option value="az">Título A-Z</option>
+                    <option value="za">Título Z-A</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Tipos Múltiples -->
+        <div>
+            <label class="text-[10px] text-gray-500 uppercase tracking-widest font-bold block mb-2">Tipos UGC (Cualquiera)</label>
+            <div id="filter-types-container" class="flex flex-wrap gap-2">
+                <!-- Checkboxes dinámicos -->
+            </div>
+        </div>
+
+        <div class="flex justify-between items-center mt-2 border-t border-gray-700 pt-3">
+            <div class="flex items-center gap-4">
+                <button id="clear-filters-btn" class="text-xs text-gray-400 hover:text-white underline">Limpiar filtros</button>
+                <span id="stats" class="text-xs font-mono text-gray-400 border-l border-gray-600 pl-4"></span>
+            </div>
+            
+            <div class="flex items-center gap-2 bg-gray-900 rounded border border-gray-700 p-1">
+                <button id="view-list-btn" class="p-1.5 rounded bg-gray-700 text-white" title="Vista Lista">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5z"/></svg>
+                </button>
+                <button id="view-grid-btn" class="p-1.5 rounded text-gray-400 hover:text-white" title="Vista Cuadrícula">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3zm8 0A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5v-3zm-8 8A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5v-3zm8 0A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5v-3z"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barra de Acciones Masivas (Oculta por defecto) -->
+    <div id="bulk-actions-bar" class="hidden mb-4 bg-cyan-900/20 border border-cyan-800 p-3 rounded flex flex-wrap justify-between items-center gap-4 sticky top-[160px] z-50 backdrop-blur-md shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
+        <div class="flex items-center gap-3">
+            <span id="bulk-selected-count" class="font-bold text-cyan-400">0 seleccionados</span>
+            <span id="bulk-hidden-count" class="text-xs text-gray-400 hidden">(0 fuera de la página)</span>
+            <button onclick="clearSelection()" class="text-xs text-gray-400 hover:text-white underline border-l border-gray-600 pl-3">Limpiar selección</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <select id="bulk-action-select" class="bg-gray-800 border border-gray-600 rounded px-2 py-1.5 text-sm text-gray-200 focus:outline-none focus:border-cyan-500">
+                <option value="">Acción masiva...</option>
+                <option value="analyze-bulk">🤖 Analizar seleccionados con IA</option>
+                <option value="publish">Publicar seleccionados</option>
+                <option value="unpublish">Quitar de publicados</option>
+                <option value="dest-carousel">Destino: Solo Carrusel</option>
+                <option value="dest-portfolio">Destino: Solo Portfolio</option>
+                <option value="dest-both">Destino: Ambos</option>
+                <option value="nature-commercial">Naturaleza: Comercial</option>
+                <option value="nature-personal">Naturaleza: Marca Personal</option>
+                <option value="add-type">Agregar Tipo UGC (Múltiple)</option>
+                <option value="remove-type">Quitar Tipo UGC</option>
+                <option value="restore">♻️ Restaurar seleccionados de Papelera</option>
+                <option value="delete">🗑️ Eliminar del CMS (Soft delete)</option>
+            </select>
+            <div id="bulk-action-secondary-container" class="hidden">
+                <select id="bulk-action-secondary" class="bg-gray-800 border border-gray-600 rounded px-2 py-1.5 text-sm text-gray-200 focus:outline-none focus:border-cyan-500">
+                    <!-- Opciones dinámicas para tipos -->
+                </select>
+            </div>
+            <button onclick="executeBulkAction()" class="bg-cyan-700 hover:bg-cyan-600 text-white px-3 py-1.5 rounded text-sm font-bold shadow-[0_0_10px_rgba(0,229,255,0.2)] transition-colors">
+                Aplicar
+            </button>
+        </div>
+    </div>
+
+    <!-- Paginación Superior y Selección de Página -->
+    <div class="flex justify-between items-center mb-4 text-sm text-gray-400">
+        <div class="flex items-center gap-3">
+            <label class="flex items-center gap-2 cursor-pointer text-gray-300 font-bold">
+                <input type="checkbox" id="select-page-cb" class="w-4 h-4 rounded border-gray-600 bg-gray-800 text-cyan-500 focus:ring-cyan-500 cursor-pointer">
+                Seleccionar página
+            </label>
+            <button id="select-all-filtered-btn" class="text-xs hover:text-white underline border-l border-gray-700 pl-3">Seleccionar todos los filtrados</button>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="flex items-center gap-2">
+                <span>Mostrar:</span>
+                <select id="pagination-limit" class="bg-gray-900 border border-gray-700 rounded px-1 py-1 text-xs focus:outline-none text-gray-300">
+                    <option value="24">24</option>
+                    <option value="48">48</option>
+                    <option value="96">96</option>
+                </select>
+            </div>
+            <div class="flex items-center gap-2 pagination-controls">
+                <button class="prev-page px-2 py-1 bg-gray-800 hover:bg-gray-700 rounded text-gray-300 disabled:opacity-50">&laquo;</button>
+                <span class="page-info font-mono">1 / 1</span>
+                <button class="next-page px-2 py-1 bg-gray-800 hover:bg-gray-700 rounded text-gray-300 disabled:opacity-50">&raquo;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CMS List/Grid Container -->
+    <div class="bg-gray-800 rounded border border-gray-700 overflow-hidden shadow-lg">
+        <!-- Headers (Only for list view) -->
+        <div id="list-headers" class="hidden md:grid grid-cols-12 gap-4 p-4 bg-gray-900 border-b border-gray-700 text-[10px] font-bold text-gray-500 uppercase tracking-wider">
+            <div class="col-span-1">Sel</div>
+            <div class="col-span-2">Media</div>
+            <div class="col-span-4">Info y Tipos</div>
+            <div class="col-span-3">Estado y Naturaleza</div>
+            <div class="col-span-2 text-right">Acciones</div>
+        </div>
+        
+        <div id="cms-container" class="flex flex-col gap-0">
+            <p class="text-gray-500 text-center py-10">Cargando datos del CMS...</p>
+        </div>
+    </div>
+    
+    <!-- Paginación Inferior -->
+    <div class="flex justify-end items-center mt-4 text-sm text-gray-400">
+        <div class="flex items-center gap-2 pagination-controls">
+            <button class="prev-page px-2 py-1 bg-gray-800 hover:bg-gray-700 rounded text-gray-300 disabled:opacity-50">&laquo;</button>
+            <span class="page-info font-mono">1 / 1</span>
+            <button class="next-page px-2 py-1 bg-gray-800 hover:bg-gray-700 rounded text-gray-300 disabled:opacity-50">&raquo;</button>
+        </div>
+    </div>
+
+    <!-- Modal de Edición Individual -->
+    <div id="edit-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
+        <div class="bg-gray-900 border border-gray-700 rounded-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto custom-scrollbar shadow-2xl flex flex-col md:flex-row">
+            <!-- Left: Video Preview -->
+            <div class="w-full md:w-1/3 bg-black p-4 flex flex-col justify-center border-r border-gray-800">
+                <div id="modal-video-container" class="aspect-[9/16] bg-gray-900 rounded overflow-hidden relative border border-gray-700">
+                    <!-- Video player goes here -->
+                </div>
+                <div class="mt-4 text-xs font-mono text-gray-500 break-all" id="modal-video-hash"></div>
+            </div>
+            <!-- Right: Form -->
+            <div class="w-full md:w-2/3 p-6 flex flex-col gap-4">
+                <div class="flex justify-between items-start">
+                    <h2 class="text-xl font-bold text-white">Editar Video</h2>
+                    <button onclick="closeEditModal()" class="text-gray-400 hover:text-white">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+                
+                <input type="hidden" id="modal-id">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="md:col-span-2">
+                        <label class="text-[10px] text-gray-500 uppercase tracking-widest font-bold block mb-1">Título</label>
+                        <input type="text" id="modal-title" class="w-full bg-gray-800 border border-gray-600 rounded px-3 py-2 text-sm text-gray-200 focus:border-cyan-500 focus:outline-none">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="text-[10px] text-gray-500 uppercase tracking-widest font-bold block mb-1">Descripción</label>
+                        <textarea id="modal-desc" class="w-full h-20 bg-gray-800 border border-gray-600 rounded px-3 py-2 text-sm text-gray-200 focus:border-cyan-500 focus:outline-none resize-none"></textarea>
+                    </div>
+                    
+                    <div>
+                        <label class="text-[10px] text-gray-500 uppercase tracking-widest font-bold block mb-1">Estado</label>
+                        <select id="modal-status" class="w-full bg-gray-800 border border-gray-600 rounded px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-cyan-500">
+                            <option value="draft">Borrador</option>
+                            <option value="published">Publicado</option>
+                            <option value="Eliminado">Eliminado</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-gray-500 uppercase tracking-widest font-bold block mb-1">Destino</label>
+                        <select id="modal-dest" class="w-full bg-gray-800 border border-gray-600 rounded px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-cyan-500">
+                            <option value="none">No publicado</option>
+                            <option value="carousel">Solo Carrusel</option>
+                            <option value="portfolio">Solo Portfolio</option>
+                            <option value="both">Carrusel y Portfolio</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="text-[10px] text-gray-500 uppercase tracking-widest font-bold block mb-1">Naturaleza del Contenido</label>
+                        <select id="modal-nature" class="w-full bg-gray-800 border border-gray-600 rounded px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-cyan-500">
+                            <option value="UGC comercial">UGC Comercial</option>
+                            <option value="Marca personal">Marca Personal</option>
+                            <option value="Editorial">Editorial</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                    
+                    <div class="md:col-span-2">
+                        <label class="text-[10px] text-gray-500 uppercase tracking-widest font-bold block mb-2">Tipos UGC (Selecciona los aplicables)</label>
+                        <div id="modal-types-container" class="flex flex-wrap gap-2">
+                            <!-- Checkboxes dinámicos -->
+                        </div>
+                        <p class="text-[10px] text-gray-500 mt-2">Usa el radio button <span class="inline-block w-3 h-3 rounded-full border border-viking-gold"></span> para marcar el tipo principal.</p>
+                    </div>
+                </div>
+                
+                <div class="mt-4 pt-4 border-t border-gray-800 flex justify-end gap-3">
+                    <button id="modal-analyze-btn" onclick="analyzeVideoModal()" class="bg-purple-900/50 hover:bg-purple-800 text-purple-200 px-4 py-2 rounded text-sm transition-colors border border-purple-700 mr-auto font-bold flex items-center gap-2 cursor-pointer">🤖 Analizar y completar con IA</button>
+                    <button onclick="closeEditModal()" class="bg-transparent hover:bg-gray-800 text-gray-300 px-4 py-2 rounded text-sm transition-colors border border-gray-600">Cancelar</button>
+                    <button onclick="saveEditModal()" class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-2 rounded text-sm transition-colors border border-blue-500 font-bold">Guardar Cambios</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Elección: Videos vs Carpetas -->
+    <div id="choice-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-[100] flex items-center justify-center p-4">
+        <div class="bg-gray-900 border border-cyan-500/60 rounded-2xl p-6 max-w-md w-full shadow-2xl animate-fade-in">
+            <div class="flex justify-between items-center mb-4 border-b border-gray-800 pb-3">
+                <h3 class="text-lg font-bold text-gray-100 flex items-center gap-2">
+                    <span>➕ Agregar Contenido al CMS</span>
+                </h3>
+                <button onclick="closeChoiceModal()" class="text-gray-400 hover:text-white text-xl">✕</button>
+            </div>
+            <p class="text-xs text-gray-400 mb-6">Seleccioná cómo deseás buscar tus videos utilizando el Explorador nativo de Windows:</p>
+            <div class="flex flex-col gap-3">
+                <button onclick="triggerNativeSelect('files')" class="w-full bg-cyan-950/80 hover:bg-cyan-900/90 text-cyan-200 border border-cyan-500/60 p-4 rounded-xl font-bold text-sm flex items-center gap-3 transition-all cursor-pointer shadow group">
+                    <div class="p-2.5 bg-cyan-900/80 rounded-lg text-cyan-400 group-hover:scale-110 transition-transform">
+                        🎬
+                    </div>
+                    <div class="text-left">
+                        <div class="text-cyan-300 font-bold">Seleccionar videos</div>
+                        <div class="text-[11px] text-gray-400 font-normal">Elegí uno o varios archivos de video (.mp4, .mov, .webm)</div>
+                    </div>
+                </button>
+                <button onclick="triggerNativeSelect('folders')" class="w-full bg-gray-800 hover:bg-gray-750 text-gray-200 border border-gray-600 p-4 rounded-xl font-bold text-sm flex items-center gap-3 transition-all cursor-pointer shadow group">
+                    <div class="p-2.5 bg-gray-700 rounded-lg text-viking-gold group-hover:scale-110 transition-transform">
+                        📁
+                    </div>
+                    <div class="text-left">
+                        <div class="text-gray-200 font-bold">Seleccionar carpetas</div>
+                        <div class="text-[11px] text-gray-400 font-normal">Explorá múltiples carpetas y subcarpetas simultáneamente</div>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Sesión de Precarga -->
+    <div id="preload-modal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-md z-[90] flex items-center justify-center p-4">
+        <div class="bg-gray-900 border border-cyan-500/80 rounded-2xl p-6 max-w-5xl w-full max-h-[90vh] flex flex-col shadow-2xl">
+            <!-- Header -->
+            <div class="flex flex-wrap justify-between items-center gap-3 pb-4 border-b border-gray-800">
+                <div>
+                    <h3 class="text-lg font-bold text-cyan-400 flex items-center gap-2">
+                        <span>📋 Sesión de Precarga</span>
+                        <span id="preload-status-badge" class="px-2.5 py-0.5 bg-cyan-950 text-cyan-300 border border-cyan-800 text-xs rounded-full animate-pulse font-mono">Escaneando...</span>
+                    </h3>
+                    <p id="preload-header-info" class="text-xs text-gray-400 mt-1">Cargando elementos en segundo plano...</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="togglePreloadSelectAll(true)" class="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs rounded border border-gray-700 cursor-pointer">Seleccionar todos los nuevos</button>
+                    <button onclick="togglePreloadSelectAll(false)" class="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs rounded border border-gray-700 cursor-pointer">Deseleccionar todos</button>
+                    <button onclick="toggleHidePreloadDuplicates()" id="preload-hide-dups-btn" class="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-yellow-400 text-xs rounded border border-gray-700 cursor-pointer">Ocultar duplicados</button>
+                    <button onclick="removeCheckedPreloadItems()" class="px-3 py-1.5 bg-red-900/60 hover:bg-red-800 text-red-200 text-xs rounded border border-red-700 cursor-pointer">Quitar de la precarga</button>
+                </div>
+            </div>
+
+            <!-- Table Container -->
+            <div class="flex-1 overflow-y-auto custom-scrollbar my-4 border border-gray-800 rounded-xl bg-gray-950/50">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead class="bg-gray-900 text-gray-400 uppercase tracking-wider sticky top-0 z-10 border-b border-gray-800 text-[10px]">
+                        <tr>
+                            <th class="p-3 w-10 text-center">Sel</th>
+                            <th class="p-3 w-24">Vista Previa</th>
+                            <th class="p-3">Archivo & Origen</th>
+                            <th class="p-3 w-20">Duración</th>
+                            <th class="p-3 w-20">Tamaño</th>
+                            <th class="p-3 w-20">Formato</th>
+                            <th class="p-3 w-40">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="preload-items-tbody" class="divide-y divide-gray-800 text-gray-300">
+                        <!-- Filas cargadas asíncronamente -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Barra de Progreso de Importación Secuencial -->
+            <div id="import-progress-container" class="hidden mb-3 bg-gray-800 p-3 rounded-xl border border-cyan-800">
+                <div class="flex justify-between text-xs font-bold text-cyan-300 mb-1">
+                    <span id="import-progress-txt">Importando 1 de X...</span>
+                    <span id="import-progress-pct">0%</span>
+                </div>
+                <div class="w-full bg-gray-900 h-2.5 rounded-full overflow-hidden border border-gray-700">
+                    <div id="import-progress-bar" class="bg-cyan-500 h-full transition-all duration-300 w-0"></div>
+                </div>
+            </div>
+
+            <!-- Bottom Actions -->
+            <div class="flex justify-between items-center pt-3 border-t border-gray-800">
+                <button onclick="openChoiceModal()" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-cyan-300 text-xs font-bold rounded-lg border border-cyan-800 cursor-pointer">
+                    ➕ Agregar más contenido
+                </button>
+                <div class="flex gap-3">
+                    <button onclick="cancelPreloadSession()" class="px-5 py-2 bg-transparent hover:bg-gray-800 text-gray-300 text-sm rounded-lg border border-gray-600 cursor-pointer">
+                        Cancelar
+                    </button>
+                    <button id="import-selected-btn" onclick="startSequentialImport()" class="px-6 py-2 bg-green-600 hover:bg-green-500 text-white text-sm font-bold rounded-lg border border-green-500 shadow-lg cursor-pointer flex items-center gap-2">
+                        🚀 Importar seleccionados
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/ugc-curator.js?v=8"></script>
+</body>
+</html>

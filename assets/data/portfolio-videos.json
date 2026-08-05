@@ -1,20 +1,105 @@
 [
   {
-    "title": "Guinda",
-    "category": "UGC para marcas",
-    "poster": "assets/ugc/ugc-6e0312.webp",
-    "video": "assets/ugc/ugc-6e0312.mp4",
-    "description": "Video vertical optimizado para Instagram / TikTok enfocado en Sin categorizar. Formato de alto impacto ideal para contenido de marca, retención de audiencia y campañas orgánicas.",
-    "platform": "Instagram / TikTok",
-    "ctaLabel": "Consultar un video similar"
+    "id": "ugc-5594d431",
+    "contentHash": "5594d431f54d0321ea2e1490bff8bd1a27caa7e0acfed521fe844b81d6ac34a9",
+    "title": "Powerade",
+    "description": "",
+    "primaryUgcType": "Problema / Solución",
+    "ugcTypes": [
+      "Problema / Solución"
+    ],
+    "category": "Problema / Solución",
+    "poster": "assets/ugc/ugc-5594d431.jpg",
+    "video": "assets/ugc/ugc-5594d431.mp4",
+    "platform": "UGC",
+    "ctaLabel": "Consultar",
+    "show_in_carousel": false,
+    "show_in_portfolio": true
   },
   {
-    "title": "Kit Primont Barba - Ugc - Mariano Gecelewicz",
-    "category": "Sin categorizar",
-    "poster": "assets/ugc/ugc-001.webp",
-    "video": "assets/ugc/ugc-001.mp4",
+    "id": "ugc-8b2292f5",
+    "contentHash": "8b2292f540b9b2d18c06da254926df0f097bc46b047c4a6ec75a0dc7f1532158",
+    "title": "Consejo UBER DE LA SEMANA",
     "description": "",
+    "primaryUgcType": "Educativo / Explicativo",
+    "ugcTypes": [
+      "Educativo / Explicativo"
+    ],
+    "category": "Educativo / Explicativo",
+    "poster": "assets/ugc/ugc-8b2292f5.jpg",
+    "video": "assets/ugc/ugc-8b2292f5.mp4",
+    "platform": "UGC",
+    "ctaLabel": "Consultar",
+    "show_in_carousel": false,
+    "show_in_portfolio": true
+  },
+  {
+    "id": "ugc-0f0c0307",
+    "contentHash": "0f0c030770ec073b6f23aae8f5b28e6f5db09017335d297a5eb24829fb9e2f33",
+    "title": "Microondas Vitta",
+    "description": "",
+    "primaryUgcType": "Otro / Sin clasificar",
+    "ugcTypes": [
+      "Reseña / Testimonio",
+      "Otro / Sin clasificar"
+    ],
+    "category": "Otro / Sin clasificar",
+    "poster": "assets/ugc/ugc-0f0c0307.jpg",
+    "video": "assets/ugc/ugc-0f0c0307.mp4",
+    "platform": "UGC",
+    "ctaLabel": "Consultar",
+    "show_in_carousel": true,
+    "show_in_portfolio": true
+  },
+  {
+    "id": "ugc-4675e17c",
+    "contentHash": "4675e17c61467dc3f00074010689ab70819a3c639ab429af4efaba26ef79a5dc",
+    "title": "Consejos para mejorar tus ingresos con APPs de viajes",
+    "description": "",
+    "primaryUgcType": "Tutorial / How-To",
+    "ugcTypes": [
+      "Tutorial / How-To"
+    ],
+    "category": "Tutorial / How-To",
+    "poster": "assets/ugc/ugc-4675e17c.jpg",
+    "video": "assets/ugc/ugc-4675e17c.mp4",
+    "platform": "UGC",
+    "ctaLabel": "Consultar",
+    "show_in_carousel": false,
+    "show_in_portfolio": true
+  },
+  {
+    "id": "ugc-8982e81c",
+    "contentHash": "8982e81ced376f638479a8535c33ace5d072de5122697fcd49a1cb12dac4d796",
+    "title": "El mouse mini",
+    "description": "",
+    "primaryUgcType": "Reseña/Testimonial",
+    "ugcTypes": [
+      "Reseña/Testimonial"
+    ],
+    "category": "Otro / Sin clasificar",
+    "poster": "assets/ugc/ugc-8982e81c.jpg",
+    "video": "assets/ugc/ugc-8982e81c.mp4",
+    "platform": "UGC",
+    "ctaLabel": "Consultar",
+    "show_in_carousel": false,
+    "show_in_portfolio": true
+  },
+  {
+    "id": "ugc-05033861",
+    "contentHash": "050338615d7298a6e9782fdf7e3d0869928778862c03c145d47822e0cbf58f09",
+    "title": "Creador De Contenido",
+    "description": "",
+    "primaryUgcType": "",
+    "ugcTypes": [
+      "Otro / Sin clasificar"
+    ],
+    "category": "Sin categorizar",
+    "poster": "assets/ugc/ugc-05033861.webp",
+    "video": "assets/ugc/ugc-05033861.mp4",
     "platform": "Instagram / TikTok",
-    "ctaLabel": "Consultar un video similar"
+    "ctaLabel": "Consultar",
+    "show_in_carousel": true,
+    "show_in_portfolio": true
   }
 ]

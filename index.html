@@ -268,13 +268,14 @@
 
 
     </style>    <!-- PORTFOLIO SECTION STYLES -->
-    <link rel="stylesheet" href="portfolio-section.css?v=20260722_final">
+    <link rel="stylesheet" href="portfolio-section.css?v=20260802_dualTimeline7">
+    <link rel="stylesheet" href="css/portfolio-continuity.css?v=20260802_editorialA2">
 </head>
 
 <body id="inicio" class="text-white selection:bg-viking-gold selection:text-black font-sans">
 
-    <!-- FRONTEND LOCK SCREEN (NOT REAL SECURITY) -->
-    <div id="viking-lock-screen" class="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#030811] transition-opacity duration-1000 ease-in-out">
+    <!-- Lock retirado: el sitio de portfolio queda accesible sin código. -->
+    <div id="viking-lock-screen" hidden aria-hidden="true">
         <div class="flex flex-col items-center max-w-sm w-full px-6 text-center">
             <h1 class="font-bold tracking-[0.25em] uppercase leading-none drop-shadow-2xl mb-8">
                 <span class="metallic-text text-xl">VIKING</span><span class="neon-text-cyan font-extrabold text-xl">IA</span><span class="metallic-text text-xl">LATAM</span>
@@ -315,8 +316,8 @@
         <nav
             class="hidden md:flex absolute left-1/2 space-x-4 md:space-x-12 text-[8px] md:text-[10px] tracking-[0.2em] md:tracking-[0.3em] text-gray-400 uppercase font-medium pointer-events-auto" style="translate: -50% 0;">
             <a href="#inicio" data-section="inicio" data-label="Inicio" aria-label="Ir a Inicio" title="Ir a Inicio" class="text-viking-gold border-b border-viking-gold pb-1">Inicio</a>
-            <a href="#portfolio" data-section="portfolio" data-label="Portfolio" aria-label="Ir a Portfolio" title="Ir a Portfolio" class="hover:text-viking-gold transition-colors">Portfolio</a>
             <a href="#servicios" data-section="servicios" data-label="Servicios" aria-label="Ir a Servicios" title="Ir a Servicios" class="hover:text-viking-gold transition-colors">Servicios</a>
+            <a href="#portfolio-trabajos" data-section="portfolio-trabajos" data-label="Portfolio" aria-label="Ir a Portfolio" title="Ir a Portfolio" class="hover:text-viking-gold transition-colors">Portfolio</a>
             <a href="#sobre-mi" data-section="sobre-mi" data-label="Sobre mí" aria-label="Ir a Sobre Mí" title="Ir a Sobre Mí" class="hover:text-viking-gold transition-colors">Sobre Mí</a>
             <a href="#contacto" data-section="contacto" data-label="Contacto" aria-label="Ir a Contacto" title="Ir a Contacto" class="hover:text-viking-gold transition-colors">Contacto</a>
         </nav>
@@ -336,8 +337,8 @@
     <div id="mobile-menu-drawer" class="fixed inset-0 bg-[#030811]/98 backdrop-blur-lg z-[100] flex flex-col items-center justify-center transition-all duration-500 transform translate-x-full opacity-0 pointer-events-none">
         <nav class="flex flex-col items-center space-y-8 text-lg tracking-[0.25em] text-gray-400 uppercase font-medium">
             <a href="#inicio" data-section="inicio" aria-label="Ir a Inicio" title="Ir a Inicio" class="mobile-nav-link text-viking-gold">Inicio</a>
-            <a href="#portfolio" data-section="portfolio" aria-label="Ir a Portfolio" title="Ir a Portfolio" class="mobile-nav-link hover:text-viking-gold transition-colors">Portfolio</a>
             <a href="#servicios" data-section="servicios" aria-label="Ir a Servicios" title="Ir a Servicios" class="mobile-nav-link hover:text-viking-gold transition-colors">Servicios</a>
+            <a href="#portfolio-trabajos" data-section="portfolio-trabajos" aria-label="Ir a Portfolio" title="Ir a Portfolio" class="mobile-nav-link hover:text-viking-gold transition-colors">Portfolio</a>
             <a href="#sobre-mi" data-section="sobre-mi" aria-label="Ir a Sobre Mí" title="Ir a Sobre Mí" class="mobile-nav-link hover:text-viking-gold transition-colors">Sobre Mí</a>
             <a href="#contacto" data-section="contacto" aria-label="Ir a Contacto" title="Ir a Contacto" class="mobile-nav-link hover:text-viking-gold transition-colors">Contacto</a>
         </nav>
@@ -444,7 +445,7 @@
     </svg>
 
     <!-- === DESKTOP & PORTFOLIO WRAPPER === -->
-    <div id="scroll-wrapper" class="relative w-full h-[750vh] bg-transparent">
+    <div id="scroll-wrapper" class="relative w-full h-[900vh] bg-transparent">
         <div class="sticky top-0 left-0 w-full h-screen overflow-hidden">
 
             <video id="hero-video" data-src="assets/FINAL_scrub.mp4?v=2" playsinline muted preload="none" class="desktop-only absolute inset-0 w-full h-full object-cover object-[50%_10%] z-0"></video>
@@ -476,7 +477,7 @@
                     class="tracking-[0.3em] text-gray-300 uppercase max-w-xl leading-relaxed font-light drop-shadow-md">
                     Dirección creativa, contenido visual y motion con IA
                 </p>
-                <a href="#portfolio" id="btn-ver-portfolio" data-section="portfolio" aria-label="Ir a Portfolio" title="Ir a Portfolio"
+                <a href="#portfolio-trabajos" id="btn-ver-portfolio" data-section="portfolio-trabajos" aria-label="Ir a Portfolio" title="Ir a Portfolio"
                     class="relative z-[60] rounded-md btn-viking-outline tracking-[0.25em] uppercase flex items-center justify-center gap-3 text-viking-champagne group font-medium pointer-events-auto">
                     <span>Ver Portfolio</span>
                     <svg class="group-hover:translate-x-1 transition-transform duration-300 text-viking-gold"
@@ -517,6 +518,7 @@
 
             <!-- === ELEMENTOS DEL PORTFOLIO 3D MERGEADOS AQUÍ === -->
             <div id="portfolio" class="absolute inset-0 w-full h-full pointer-events-none z-[40]" style="opacity: 0;">
+                <span id="servicios" class="section-anchor-marker" aria-hidden="true"></span>
                 <!-- Rayos de luz generados por JS -->
                 <svg id="portfolio-rays-svg" class="absolute inset-0 w-full h-full z-[5] pointer-events-none">
                     <defs>
@@ -622,7 +624,7 @@
                     <p class="text-[9px] md:text-[10px] leading-relaxed text-gray-500 mb-5 max-w-[320px]">
                         Soluciones digitales de alto impacto que combinan diseño, tecnología y estrategia para marcas que buscan liderar en la nueva era.
                     </p>
-                    <a href="#portfolio" data-section="portfolio" aria-label="Ir a Portfolio" title="Ir a Portfolio" class="inline-flex items-center gap-2 px-4 py-2 border border-gray-600 text-[8px] tracking-[0.2em] uppercase text-gray-400 hover:text-viking-gold hover:border-viking-gold transition-colors rounded pointer-events-auto">
+                    <a href="#portfolio-trabajos" data-section="portfolio-trabajos" aria-label="Ir a Portfolio" title="Ir a Portfolio" class="inline-flex items-center gap-2 px-4 py-2 border border-gray-600 text-[8px] tracking-[0.2em] uppercase text-gray-400 hover:text-viking-gold hover:border-viking-gold transition-colors rounded pointer-events-auto">
                         <span>Ver Portfolio</span>
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                     </a>
@@ -632,8 +634,8 @@
                     <!-- Menú Horizontal de Escena Portfolio (Overlay Independiente, Sin Inclinación) -->
                     <nav id="portfolio-scene-nav" class="uppercase text-[9px] md:text-[10px] tracking-[0.25em] font-semibold">
                         <a href="#inicio" data-section="inicio" aria-label="Ir a Inicio" title="Ir a Inicio" class="text-gray-400 hover:text-viking-gold transition-colors">Inicio</a>
-                        <a href="#portfolio" data-section="portfolio" aria-label="Ir a Portfolio" title="Ir a Portfolio" class="text-viking-gold border-b border-viking-gold pb-0.5">Portfolio</a>
-                        <a href="#servicios" data-section="servicios" aria-label="Ir a Servicios" title="Ir a Servicios" class="text-gray-400 hover:text-viking-gold transition-colors">Servicios</a>
+                        <a href="#servicios" data-section="servicios" aria-label="Ir a Servicios" title="Ir a Servicios" class="text-viking-gold border-b border-viking-gold pb-0.5">Servicios</a>
+                        <a href="#portfolio-trabajos" data-section="portfolio-trabajos" aria-label="Ir a Portfolio" title="Ir a Portfolio" class="text-gray-400 hover:text-viking-gold transition-colors">Portfolio</a>
                         <a href="#sobre-mi" data-section="sobre-mi" aria-label="Ir a Sobre Mí" title="Ir a Sobre Mí" class="text-gray-400 hover:text-viking-gold transition-colors">Sobre Mí</a>
                         <a href="#contacto" data-section="contacto" aria-label="Ir a Contacto" title="Ir a Contacto" class="text-gray-400 hover:text-viking-gold transition-colors">Contacto</a>
                     </nav>
@@ -665,7 +667,7 @@
                         </div>
 
                         <!-- CARD 2 -->
-                        <div class="portfolio-card group cursor-pointer pointer-events-auto mt-0 md:mt-12" data-index="1">
+                        <div class="portfolio-card group cursor-pointer pointer-events-auto" data-index="1">
                             <div class="card-holographic-frame"></div>
                             <div class="card-top-edge">
                                 <span class="edge-line"></span>
@@ -722,7 +724,7 @@
                         </div>
 
                         <!-- CARD 5 -->
-                        <div class="portfolio-card group cursor-pointer pointer-events-auto mt-0 md:mt-12" data-index="4">
+                        <div class="portfolio-card group cursor-pointer pointer-events-auto" data-index="4">
                             <div class="card-holographic-frame"></div>
                             <div class="card-top-edge">
                                 <span class="edge-line"></span>
@@ -753,8 +755,8 @@
                                 <div class="card-thumb-glow"><span class="mobile-card-badge">V</span></div>
                             </div>
                             <div class="card-text-box">
-                                <h3 class="card-title">VikingIALatam</h3>
-                                <p class="card-subtitle">Marca · IA · Experiencia web</p>
+                                <h3 class="card-title">Diseño web</h3>
+                                <p class="card-subtitle">Sitios · Responsive · Experiencias con IA</p>
                                 <div class="card-action"><span>MÁS INFO</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
                             </div>
                         </div>
@@ -767,33 +769,97 @@
     </div>
 
     <main id="site-content" class="site-content">
-        <section id="servicios" class="content-section content-section--services">
+        <section id="portfolio-trabajos" class="content-section content-section--portfolio-showcase">
             <div class="content-shell">
-                <div class="section-kicker">Servicios</div>
+                <div class="section-kicker">Portfolio</div>
                 <div class="section-heading-row">
-                    <h2>Producción visual, sistemas web y contenido con IA.</h2>
-                    <p>VikingIALatam combina criterio creativo, producción visual, contenido con IA y experiencias web a medida. Este sitio es el primer caso insignia de esa búsqueda.</p>
+                    <h2>Trabajos y casos seleccionados.</h2>
+                    <p>Contenido UGC, gestión editorial, edición, campañas y desarrollo web. Una selección concreta de lo que hice y de cómo trabajo.</p>
                 </div>
-                <div class="service-grid">
-                    <article class="service-card">
-                        <span>01</span>
-                        <h3>UGC y video para redes</h3>
-                        <p>Videos cortos, hooks, guiones, edición y piezas pensadas para Reels, Shorts, TikTok y anuncios.</p>
+
+                <div id="public-portfolio-grid" class="public-portfolio-grid">
+                    <article class="portfolio-work-card" data-collection="ugc">
+                        <button type="button" class="portfolio-work-trigger" data-action="ugc" aria-label="Abrir portfolio UGC">
+                            <div id="public-ugc-posters" class="portfolio-work-media portfolio-ugc-posters">
+                                <img src="assets/portfolio/cards/card-ugc.webp" alt="Selección de videos UGC" loading="lazy">
+                            </div>
+                            <div class="portfolio-work-copy">
+                                <span class="portfolio-work-kicker">Portfolio 01</span>
+                                <h3>UGC y video para redes</h3>
+                                <p>Reseñas, demostraciones, contenido educativo y piezas verticales organizadas por categoría.</p>
+                                <span class="portfolio-work-action">Explorar trabajos <span aria-hidden="true">→</span></span>
+                            </div>
+                        </button>
                     </article>
-                    <article class="service-card">
-                        <span>02</span>
-                        <h3>Community management</h3>
-                        <p>Calendarios, copies, publicación, seguimiento de comunidad y presencia digital constante.</p>
+
+                    <article class="portfolio-work-card" data-collection="gestion">
+                        <button type="button" class="portfolio-work-trigger" data-service-index="1" aria-label="Abrir portfolio de gestión de contenidos">
+                            <div class="portfolio-work-media">
+                                <img src="assets/portfolio/cards/card-gestion.webp" alt="Gestión de contenidos y redes" loading="lazy">
+                            </div>
+                            <div class="portfolio-work-copy">
+                                <span class="portfolio-work-kicker">Portfolio 02</span>
+                                <h3>Gestión de contenidos y redes</h3>
+                                <p>Planificación editorial, publicación multiplataforma y organización de contenidos.</p>
+                                <span class="portfolio-work-action">Explorar trabajos <span aria-hidden="true">→</span></span>
+                            </div>
+                        </button>
                     </article>
-                    <article class="service-card">
-                        <span>03</span>
-                        <h3>Contenido con IA</h3>
-                        <p>Ideas, prompts, imágenes, guiones, copies y producción visual asistida con criterio humano.</p>
+
+                    <article class="portfolio-work-card" data-collection="ia">
+                        <button type="button" class="portfolio-work-trigger" data-service-index="2" aria-label="Abrir portfolio de producción con IA">
+                            <div class="portfolio-work-media">
+                                <img src="assets/portfolio/cards/card-produccion-ia.webp" alt="Producción asistida con inteligencia artificial" loading="lazy">
+                            </div>
+                            <div class="portfolio-work-copy">
+                                <span class="portfolio-work-kicker">Portfolio 03</span>
+                                <h3>Producción asistida con IA</h3>
+                                <p>Ideación, guiones, imágenes y piezas visuales desarrolladas con herramientas de IA.</p>
+                                <span class="portfolio-work-action">Explorar trabajos <span aria-hidden="true">→</span></span>
+                            </div>
+                        </button>
                     </article>
-                    <article class="service-card">
-                        <span>04</span>
-                        <h3>Marketing y contenido digital</h3>
-                        <p>Creatividades, campañas, YouTube SEO básico, lectura de métricas y optimización de mensajes.</p>
+
+                    <article class="portfolio-work-card" data-collection="edicion">
+                        <button type="button" class="portfolio-work-trigger" data-service-index="3" aria-label="Abrir portfolio de edición de video">
+                            <div class="portfolio-work-media">
+                                <img src="assets/portfolio/alan-daitch/Alan-Youtube1-v2026_poster.webp" alt="Edición de video en CapCut" loading="lazy">
+                            </div>
+                            <div class="portfolio-work-copy">
+                                <span class="portfolio-work-kicker">Portfolio 04</span>
+                                <h3>Edición para YouTube y redes</h3>
+                                <p>Videos largos y shorts, con proceso de edición en CapCut y resultado final.</p>
+                                <span class="portfolio-work-action">Explorar trabajos <span aria-hidden="true">→</span></span>
+                            </div>
+                        </button>
+                    </article>
+
+                    <article class="portfolio-work-card" data-collection="campanas">
+                        <button type="button" class="portfolio-work-trigger" data-service-index="4" aria-label="Abrir portfolio de campañas">
+                            <div class="portfolio-work-media">
+                                <img src="assets/portfolio/uces-mctree/uces-coaching-redes.jpg" alt="Campañas institucionales y contenido digital" loading="lazy">
+                            </div>
+                            <div class="portfolio-work-copy">
+                                <span class="portfolio-work-kicker">Portfolio 05</span>
+                                <h3>Campañas y contenido digital</h3>
+                                <p>Piezas digitales, gráficas y de vía pública para campañas institucionales.</p>
+                                <span class="portfolio-work-action">Explorar trabajos <span aria-hidden="true">→</span></span>
+                            </div>
+                        </button>
+                    </article>
+
+                    <article class="portfolio-work-card" data-collection="web">
+                        <button type="button" class="portfolio-work-trigger" data-service-index="5" aria-label="Abrir portfolio web">
+                            <div class="portfolio-work-media">
+                                <img src="assets/portfolio/cards/card-vikingialatam.webp" alt="Sitio web VikingIALatam" loading="lazy">
+                            </div>
+                            <div class="portfolio-work-copy">
+                                <span class="portfolio-work-kicker">Portfolio 06</span>
+                                <h3>Web y experiencias con IA</h3>
+                                <p>Dirección creativa, desarrollo asistido con IA y sistemas de contenido.</p>
+                                <span class="portfolio-work-action">Explorar trabajos <span aria-hidden="true">→</span></span>
+                            </div>
+                        </button>
                     </article>
                 </div>
             </div>
@@ -889,10 +955,8 @@
         
         const urlParamsGlob = new URLSearchParams(window.location.search);
                 const isEmbedGlob = urlParamsGlob.get('embed') === 'true' && window.self !== window.top;
-        if (!isEmbedGlob) {
-            // Limpiar sesión para siempre pedir clave en QA, pero NO en el iframe
-            sessionStorage.removeItem('viking_unlocked');
-        }
+        // El portfolio ya no utiliza pantalla de acceso.
+        sessionStorage.setItem('viking_unlocked', 'true');
         
         // Remover hash si existe para evitar saltos del navegador
         if (window.location.hash) {
@@ -1142,7 +1206,7 @@
                         }
                     }
                 } else if (targetNavState === "nav-state-portfolio") {
-                    activeId = "portfolio";
+                    activeId = "servicios";
                 }
 
                 navLinks.forEach(link => {
@@ -1455,7 +1519,7 @@
                     return;
                 }
                 
-                if (targetId === '#portfolio' && !isMobile) {
+                if (targetId === '#servicios' && !isMobile) {
                     const wrapper = document.getElementById("scroll-wrapper");
                     if (wrapper) {
                         const wHeight = window.innerHeight;
@@ -1465,10 +1529,19 @@
                         const transScrollArea = 2.0 * wHeight;
                         
                         const endVideoOffset = heroEndOffset + pauseScrollArea + fadeScrollArea + transScrollArea;
-                        const portScrollArea = 1.5 * wHeight;
-                        const portfolioStableY = wrapper.offsetTop + endVideoOffset + (portScrollArea * 0.50);
+                        const portScrollArea = 3.0 * wHeight;
+                        const portfolioStableY = wrapper.offsetTop + endVideoOffset + (portScrollArea * 0.96);
                         
                         window.scrollTo({ top: portfolioStableY, behavior });
+                    }
+                    return;
+                }
+
+                if (targetId === '#servicios' && isMobile) {
+                    const servicesScene = document.getElementById("portfolio");
+                    if (servicesScene) {
+                        const targetY = servicesScene.getBoundingClientRect().top + window.scrollY;
+                        window.scrollTo({ top: targetY, behavior });
                     }
                     return;
                 }
@@ -1578,10 +1651,10 @@
             function initMobileNavigationObserver() {
                 const mobLinks = document.querySelectorAll('#main-nav nav a, #mobile-menu-drawer nav a, #mobile-quick-links a');
                 const sections = [
-                    document.getElementById("portfolio"),
-                    document.getElementById("servicios"),
-                    document.getElementById("sobre-mi"),
-                    document.getElementById("contacto")
+                    { el: document.getElementById("portfolio"), id: "servicios" },
+                    { el: document.getElementById("portfolio-trabajos"), id: "portfolio-trabajos" },
+                    { el: document.getElementById("sobre-mi"), id: "sobre-mi" },
+                    { el: document.getElementById("contacto"), id: "contacto" }
                 ];
                 
                 function updateMobileActiveLink() {
@@ -1590,8 +1663,8 @@
                     
                     for (let i = sections.length - 1; i >= 0; i--) {
                         const sec = sections[i];
-                        if (sec && (sec.getBoundingClientRect().top + window.scrollY) <= scrollPos) {
-                            activeId = sec.getAttribute("id");
+                        if (sec.el && (sec.el.getBoundingClientRect().top + window.scrollY) <= scrollPos) {
+                            activeId = sec.id;
                             break;
                         }
                     }
@@ -1628,8 +1701,12 @@
         });
     </script>
     <!-- Portfolio 3D Cards Engine -->
-    <script src="portfolio-section.js?v=20260722_final" defer></script>
-    <script src="js/ugc-lab.js?v=final1" defer></script>
+    <script src="portfolio-section.js?v=20260802_dualTimeline7" defer></script>
+    <script src="js/card-layout-tuner.js?v=20260731_2" defer></script>
+    <script src="js/ugc-lab.js?v=final2" defer></script>
+    <script src="js/public-portfolio.js?v=20260728_arch2" defer></script>
+    <script src="js/site-content.js?v=20260729_media1" defer></script>
+    <script src="js/portfolio-continuity.js?v=20260802_editorialA2" defer></script>
 
     <!-- UGC Lab Modal -->
     <div id="ugc-modal" class="fixed inset-0 z-[110] flex flex-col opacity-0 pointer-events-none transition-opacity duration-500">
@@ -1765,7 +1842,7 @@
     <!-- Three.js (Stable CDN for standalone module) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
     <!-- WebGL Background -->
-    <script src="js/quantum-field.js?v=20260722_final" defer></script>
+    <script src="js/quantum-field.js?v=20260728_flow1" defer></script>
     <script src="js/ugc-carousel.js?v=1" defer></script>
 
     <button id="audio-toggle-btn" class="fixed top-7 right-[4.5rem] md:top-7 md:right-10 text-viking-champagne opacity-50 hover:opacity-100 hover:text-viking-gold focus:outline-none z-[110] pointer-events-auto transition-all" aria-label="Activar o desactivar música de fondo" title="Música de fondo" >

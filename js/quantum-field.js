@@ -35,7 +35,9 @@
     const uniforms = {
         u_time: { value: 0.0 },
         u_resolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
-        u_mouse: { value: new THREE.Vector2(0.5, 0.5) }
+        u_mouse: { value: new THREE.Vector2(0.5, 0.5) },
+        u_mouseVelocity: { value: new THREE.Vector2(0.0, 0.0) },
+        u_mouseEnergy: { value: 0.0 }
     };
 
     const vertexShader = `
@@ -52,6 +54,8 @@
         uniform float u_time;
         uniform vec2 u_resolution;
         uniform vec2 u_mouse;
+        uniform vec2 u_mouseVelocity;
+        uniform float u_mouseEnergy;
 
         #define PI 3.14159265359
 
@@ -110,11 +114,26 @@
             float t9 = u_time * 0.04;
             float breath = 0.5 + 0.5 * sin(t9 * 9.0);
             
-            // Mouse Interaction (gravity pull)
+            // Mouse interaction: directional wake instead of a radial bubble.
             vec2 mouseUV = (u_mouse - 0.5) * (u_resolution.xy / min(u_resolution.y, u_resolution.x));
-            float distToMouse = length(uv - mouseUV);
-            // The mouse pulls the fabric of space slightly
-            vec2 p = uv + normalize(uv - mouseUV + 0.0001) * exp(-distToMouse * 3.0) * 0.02 * sin(u_time * 0.5);
+            vec2 mouseDelta = uv - mouseUV;
+            float distToMouse = length(mouseDelta);
+            float mouseInfluence = exp(-distToMouse * distToMouse * 5.0);
+            vec2 flowDirection = normalize(u_mouseVelocity + vec2(0.00001));
+            vec2 flowNormal = vec2(-flowDirection.y, flowDirection.x);
+            float wakeAlong = dot(mouseDelta, -flowDirection);
+            float wakeAcross = abs(dot(mouseDelta, flowNormal));
+            float wake = smoothstep(-0.04, 0.10, wakeAlong)
+                * exp(-max(wakeAlong, 0.0) * 2.4)
+                * exp(-wakeAcross * 13.0)
+                * u_mouseEnergy;
+
+            vec2 p = uv - u_mouseVelocity * mouseInfluence * (0.08 + 0.06 * u_mouseEnergy);
+            p += flowNormal
+                * sin(wakeAlong * 18.0 - u_time * 2.2)
+                * mouseInfluence
+                * 0.012
+                * u_mouseEnergy;
 
             // 1. The Cosmic Threads (Hilos Cósmicos)
             // Exactly replicating the smooth, sweeping, intersecting fine lines
@@ -140,29 +159,38 @@
             float dust = pow(random(p + t9), 20.0) * 2.0;
             
             // 5. Coloring & Composition
-            // Beautiful Champagne / Warm Gold Palette matching reference
-            vec3 colorGold = vec3(1.0, 0.82, 0.6);
+            // Rich Cyan & Gold Palette (Recuperado levemente en Secciones Estáticas)
+            vec3 colorGold = vec3(1.0, 0.82, 0.5);
+            vec3 colorCyan = vec3(0.0, 0.82, 0.95);
             vec3 colorCopper = vec3(0.8, 0.45, 0.25);
             
             vec3 color = vec3(0.0);
             
-            // Add Cosmic Threads
-            color += mix(colorCopper, colorGold, min(web, 1.0)) * web * 0.8;
+            // Add Cosmic Threads with rich Cyan & Gold blend
+            vec3 threadColor = mix(colorGold, colorCyan, 0.45 + 0.4 * sin(p.x * 2.5 + t9 * 1.8));
+            color += mix(colorCopper, threadColor, min(web, 1.0)) * web * 1.35;
             
-            // Add Nodes (star flares)
-            color += vec3(1.0, 0.95, 0.85) * nodes * (0.8 + 0.2 * breath);
+            // Add Nodes (star flares) with balanced cyan/gold glow
+            vec3 nodeColor = mix(vec3(0.95, 0.85, 0.5), vec3(0.0, 0.85, 1.0), 0.4);
+            color += nodeColor * nodes * (0.9 + 0.3 * breath);
             
             // Add Spiral
-            color += colorGold * spiral * 0.15;
+            color += mix(colorGold, colorCyan, 0.5) * spiral * 0.35;
             
             // Add Dust
-            color += colorGold * dust * 0.1;
+            color += mix(colorGold, colorCyan, 0.5) * dust * 0.18;
+
+            // Directional cursor wake: a brief current that follows the gesture.
+            color += mix(colorCyan, colorGold, 0.28) * wake * 0.24;
             
-            // Deep velvety dark background (nearly black but warm)
-            vec3 bg = mix(vec3(0.015, 0.012, 0.008), vec3(0.0), length(uv) * 1.5);
+            // Deep velvety dark background with subtle cyan/gold depth
+            vec3 bg = mix(vec3(0.015, 0.022, 0.032), vec3(0.0), length(uv) * 1.4);
             color += bg;
             
-            // Post-processing Vignette (soft optical degradation at edges)
+            // Prevent white flare blowout while keeping vibrant colors
+            color = min(color, vec3(0.92));
+            
+            // Post-processing Vignette
             color *= smoothstep(1.5, 0.2, length(uv));
             
             gl_FragColor = vec4(color, 1.0);
@@ -181,7 +209,7 @@
     scene.add(mesh);
 
     // --- Web Audio API System (Ethereal Pineal Pad) ---
-    let audioCtx, masterGain, filter, compressor, oscs = [];
+    let audioCtx, masterGain, filter, compressor, globalGain, oscs = [];
     let audioInitialized = false;
     let audioStartTime = 0;
 
@@ -203,7 +231,11 @@
         compressor.attack.value = 0.003; // Fast attack to catch transients
         compressor.release.value = 0.25; // Smooth release
         
-        compressor.connect(audioCtx.destination);
+        globalGain = audioCtx.createGain();
+        globalGain.gain.value = 1.0;
+        globalGain.connect(audioCtx.destination);
+        
+        compressor.connect(globalGain);
         
         masterGain = audioCtx.createGain();
         masterGain.gain.value = 0.0;
@@ -249,7 +281,8 @@
         const bgMusic = new Audio('assets/ambient-track.mp3');
         bgMusic.crossOrigin = "anonymous";
         bgMusic.loop = true;
-        bgMusic.volume = 0.7; // Can be louder now because compressor handles the mix
+        bgMusic.volume = 0.6; // Reduced slightly to avoid clipping
+
         
         // Route the MP3 through the Web Audio API Compressor to glue it with the frequencies
         try {
@@ -259,31 +292,140 @@
             console.warn("Could not route audio element to AudioContext:", e);
         }
         
-        bgMusic.play().catch(e => {
-            // File might not exist yet, which is fine.
-        });
-        
         // Store globally to handle tab visibility pausing
         window._vikingBgMusic = bgMusic;
     }
 
-    // Must start on interaction to comply with browser autoplay policies
-    const handleInteraction = () => {
-        if (!audioInitialized) {
-            initAudio();
-        }
-        if (audioCtx && audioCtx.state === 'suspended') {
-            audioCtx.resume();
+    window.VikingAudioController = {
+        isPlaying: function() {
+            return window._vikingBgMusic && !window._vikingBgMusic.paused;
+        },
+        enable: function() {
+            if (!audioInitialized) initAudio();
+            
+            // Only resume if video is not actively playing
+            if (!window._vikingVideoAudioActive) {
+                if (audioCtx && audioCtx.state === "suspended") {
+                    audioCtx.resume();
+                }
+                if (globalGain) {
+                    globalGain.gain.setTargetAtTime(1.0, audioCtx.currentTime, 0.5);
+                }
+                if (window._vikingBgMusic) {
+                    window._vikingBgMusic.play().then(() => {
+                        sessionStorage.setItem("viking_music_enabled", "true");
+                        this.updateIcon();
+                    }).catch(e => {
+                        console.log("Autoplay prevented", e);
+                        sessionStorage.setItem("viking_music_enabled", "false");
+                        this.updateIcon();
+                    });
+                } else {
+                    sessionStorage.setItem("viking_music_enabled", "true");
+                    this.updateIcon();
+                }
+            } else {
+                // Video is playing, just save intent
+                window._vikingBgMusicWasPlaying = true;
+                sessionStorage.setItem("viking_music_enabled", "true");
+                this.updateIcon();
+            }
+        },
+        disable: function() {
+            window._vikingBgMusicWasPlaying = false;
+            if (globalGain && audioCtx) {
+                globalGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.2);
+                setTimeout(() => {
+                    if (window._vikingBgMusic) window._vikingBgMusic.pause();
+                    if (audioCtx && audioCtx.state === "running") {
+                        audioCtx.suspend();
+                    }
+                }, 300);
+            } else {
+                if (window._vikingBgMusic) window._vikingBgMusic.pause();
+                if (audioCtx && audioCtx.state === "running") audioCtx.suspend();
+            }
+            sessionStorage.setItem("viking_music_enabled", "false");
+            this.updateIcon();
+        },
+        pauseTemporarily: function() {
+            if (globalGain && audioCtx) {
+                // Dip volume gently instead of hard pause
+                globalGain.gain.setTargetAtTime(0.05, audioCtx.currentTime, 0.3);
+            } else if (window._vikingBgMusic) {
+                window._vikingBgMusic.volume = 0.05;
+            }
+        },
+        resumeTemporarily: function() {
+            if (sessionStorage.getItem("viking_music_enabled") === "true") {
+                if (globalGain && audioCtx) {
+                    globalGain.gain.setTargetAtTime(1.0, audioCtx.currentTime, 0.5);
+                } else if (window._vikingBgMusic) {
+                    window._vikingBgMusic.volume = 0.6;
+                }
+            }
+        },
+        toggle: function() {
+            if (sessionStorage.getItem("viking_music_enabled") === "true") {
+                this.disable();
+            } else {
+                this.enable();
+            }
+        },
+        updateIcon: function() {
+            const btn = document.getElementById("audio-toggle-btn");
+            if (!btn) return;
+            if (sessionStorage.getItem("viking_music_enabled") === "true") {
+                btn.innerHTML = `<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" /></svg>`;
+                btn.classList.add("text-viking-gold");
+                btn.classList.remove("text-viking-champagne", "opacity-50");
+            } else {
+                btn.innerHTML = `<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/><path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>`;
+                btn.classList.add("text-viking-champagne", "opacity-50");
+                btn.classList.remove("text-viking-gold");
+            }
         }
     };
-    
-    // Listen for the first click/touch anywhere (or specifically the Enter button) to unlock audio
-    window.addEventListener('click', handleInteraction, { once: true });
-    window.addEventListener('touchstart', handleInteraction, { once: true });
+
+    // Must start on interaction to comply with browser autoplay policies
+    const handleInteraction = (e) => {
+        if (e && e.target && e.target.closest("#audio-toggle-btn")) {
+            return;
+        }
+        if (sessionStorage.getItem("viking_music_enabled") === "false") {
+            return;
+        }
+        window.VikingAudioController.enable();
+    };
+
+    window.addEventListener("click", handleInteraction, { once: true });
+    window.addEventListener("touchstart", handleInteraction, { once: true });
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const btn = document.getElementById("audio-toggle-btn");
+        if (btn) {
+            // Remove any inline onclick if it exists (for safety)
+            btn.removeAttribute("onclick");
+            btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                if (window.VikingAudioController) {
+                    window.VikingAudioController.toggle();
+                }
+            });
+        }
+        // Update icon based on initial state
+        if (window.VikingAudioController) window.VikingAudioController.updateIcon();
+    });
 
     // --- Tracking ---
     let targetMouse = new THREE.Vector2(0.5, 0.5);
     let currentMouse = new THREE.Vector2(0.5, 0.5);
+    let lastPointer = new THREE.Vector2(0.5, 0.5);
+    let targetVelocity = new THREE.Vector2(0.0, 0.0);
+    let currentVelocity = new THREE.Vector2(0.0, 0.0);
+    let pointerDelta = new THREE.Vector2(0.0, 0.0);
+    let targetMouseEnergy = 0;
+    let currentMouseEnergy = 0;
 
     function onMouseMove(event) {
         let clientX, clientY;
@@ -294,8 +436,19 @@
             clientX = event.clientX;
             clientY = event.clientY;
         }
-        targetMouse.x = clientX / window.innerWidth;
-        targetMouse.y = 1.0 - (clientY / window.innerHeight);
+        const nextX = clientX / window.innerWidth;
+        const nextY = 1.0 - (clientY / window.innerHeight);
+        pointerDelta.set(nextX - lastPointer.x, nextY - lastPointer.y);
+        const gestureSpeed = Math.min(pointerDelta.length() * 14.0, 1.0);
+
+        if (gestureSpeed > 0.001) {
+            targetVelocity.lerp(pointerDelta.multiplyScalar(10.0), 0.55);
+            if (targetVelocity.length() > 0.7) targetVelocity.setLength(0.7);
+            targetMouseEnergy = Math.min(1.0, targetMouseEnergy + gestureSpeed * 0.8);
+        }
+
+        lastPointer.set(nextX, nextY);
+        targetMouse.set(nextX, nextY);
     }
 
     window.addEventListener('mousemove', onMouseMove, { passive: true });
@@ -318,8 +471,14 @@
         if (!isHidden) {
             const time = clock.getElapsedTime();
             currentMouse.lerp(targetMouse, 0.05);
+            currentVelocity.lerp(targetVelocity, 0.16);
+            targetVelocity.multiplyScalar(0.88);
+            currentMouseEnergy += (targetMouseEnergy - currentMouseEnergy) * 0.18;
+            targetMouseEnergy *= 0.90;
             
             uniforms.u_mouse.value.copy(currentMouse);
+            uniforms.u_mouseVelocity.value.copy(currentVelocity);
+            uniforms.u_mouseEnergy.value = currentMouseEnergy;
             uniforms.u_time.value = time;
             
             // --- Audio Modulation (Synchronized with Visuals & Numerology) ---
@@ -360,24 +519,34 @@
         animationFrameId = requestAnimationFrame(render);
     }
     
-    document.addEventListener('visibilitychange', () => {
+    document.addEventListener("visibilitychange", () => {
         isHidden = document.hidden;
         if (isHidden) {
             clock.stop();
-            // Mute audio when tab is hidden
-            if (audioInitialized && audioCtx && masterGain) {
+            if (audioInitialized && audioCtx && typeof masterGain !== 'undefined' && masterGain) {
                 masterGain.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.1);
             }
             if (window._vikingBgMusic) window._vikingBgMusic.pause();
         } else {
             clock.start();
-            // Restore audio volume on return
-            if (audioInitialized && audioCtx && audioCtx.state === 'suspended') {
-                 audioCtx.resume();
+            if (sessionStorage.getItem("viking_music_enabled") === "true") {
+                if (audioInitialized && audioCtx && audioCtx.state === "suspended") {
+                     audioCtx.resume();
+                }
+                if (audioInitialized && audioCtx && typeof masterGain !== 'undefined' && masterGain) {
+                    masterGain.gain.setTargetAtTime(1.0, audioCtx.currentTime, 0.1);
+                }
+                if (window._vikingBgMusic) {
+                    if (window._vikingVideoAudioActive) {
+                        window._vikingBgMusicWasPlaying = true;
+                    } else {
+                        window._vikingBgMusic.play().catch(e => {});
+                    }
+                }
             }
-            if (window._vikingBgMusic) window._vikingBgMusic.play().catch(e => {});
         }
     });
+
 
     render();
 
@@ -403,3 +572,4 @@
         window._quantumFieldInitialized = false;
     };
 })();
+

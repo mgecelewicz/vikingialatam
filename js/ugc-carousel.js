@@ -29,9 +29,17 @@ document.addEventListener("DOMContentLoaded", () => {
     // Cargar JSON
     async function loadUGCVideos() {
         try {
-            const response = await fetch('assets/data/portfolio-videos.json');
-            allVideos = await response.json();
+            const response = await fetch(`assets/data/portfolio-videos.json?v=${Date.now()}`, { cache: "no-store" });
+            const data = await response.json();
+            allVideos = data.filter(v => v.show_in_carousel);
             currentVideos = [...allVideos];
+            
+            // Clean up existing track if reloading
+            const track = document.getElementById('ugc-3d-track');
+            if (track) {
+                document.querySelectorAll('#ugc-3d-track video').forEach(v => v.pause());
+                track.innerHTML = '';
+            }
             
             renderFilters();
             renderTrack();
@@ -251,14 +259,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Expuesto globalmente para ser invocado desde portfolio-section.js
     window.initUGC3DCarousel = function() {
-        if (allVideos.length === 0) {
-            loadUGCVideos();
-        } else {
-            // Reset state and pause any playing video
-            document.querySelectorAll('#ugc-3d-track video').forEach(v => v.pause());
-            currentIndex = 0;
-            updateCarouselState();
-        }
+        // Reset state and pause any playing video before reloading
+        document.querySelectorAll('#ugc-3d-track video').forEach(v => v.pause());
+        currentIndex = 0;
+        
+        // Siempre recargar para obtener los ǧltimos videos publicados
+        loadUGCVideos();
     };
     
     window.stopUGC3DCarousel = function() {

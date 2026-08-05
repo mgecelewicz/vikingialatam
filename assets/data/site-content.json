@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-08-05T14:52:56.315172",
+  "services": [
+    {
+      "id": "ugc",
+      "title": "Videos UGC para marcas",
+      "subtitle": "Hooks · Producto · Reels · Ads orgánicos",
+      "cover": "assets/site-cms/card-20260731-081359-f7644ac5.webp",
+      "ugcPosters": [],
+      "visible": true
+    },
+    {
+      "id": "content-management",
+      "title": "Gestión de contenidos y redes",
+      "subtitle": "Calendario · Publicación · Multiplataforma",
+      "cover": "assets/site-cms/card-20260730-151123-caf1e7f0.png",
+      "visible": true
+    },
+    {
+      "id": "ai-production",
+      "title": "Producción asistida con IA",
+      "subtitle": "Ideas · Prompts · Piezas visuales",
+      "cover": "assets/site-cms/card-20260730-145824-1dece18b.webp",
+      "visible": true
+    },
+    {
+      "id": "video-editing",
+      "title": "Edición para redes y YouTube",
+      "subtitle": "CapCut · Shorts · Reels · YouTube",
+      "cover": "assets/site-cms/card-20260801-113327-c41cec66.jpg",
+      "visible": true
+    },
+    {
+      "id": "digital-campaigns",
+      "title": "Campañas y contenido digital",
+      "subtitle": "Creatividades · Copies · Métricas",
+      "cover": "assets/site-cms/card-20260801-111927-4c1651ab.png",
+      "visible": true
+    },
+    {
+      "id": "web-design",
+      "title": "Diseño web",
+      "subtitle": "Sitios · Responsive · Experiencias con IA",
+      "cover": "assets/site-cms/card-20260730-095643-6a6ff34a.png",
+      "visible": true
+    }
+  ],
+  "portfolioCollections": [
+    {
+      "id": "ugc",
+      "kicker": "Portfolio 01",
+      "title": "UGC y video para redes",
+      "description": "Reseñas, demostraciones, contenido educativo y piezas verticales organizadas por categoría.",
+      "cover": "assets/portfolio/cards/card-ugc.webp",
+      "visible": true
+    },
+    {
+      "id": "gestion",
+      "kicker": "Portfolio 02",
+      "title": "Gestión de contenidos y redes",
+      "description": "Planificación editorial, publicación multiplataforma y organización de contenidos para sostener una presencia digital coherente.",
+      "cover": "assets/portfolio/cards/card-gestion.webp",
+      "visible": true
+    },
+    {
+      "id": "ia",
+      "kicker": "Portfolio 03",
+      "title": "Producción asistida con IA",
+      "description": "Procesos de ideación, guiones, imágenes y piezas visuales creadas con herramientas de inteligencia artificial.",
+      "cover": "assets/portfolio/cards/card-produccion-ia.webp",
+      "visible": true
+    },
+    {
+      "id": "edicion",
+      "kicker": "Portfolio 04",
+      "title": "Edición para YouTube y redes",
+      "description": "Casos de videos largos y shorts, con proceso en CapCut y acceso al resultado final.",
+      "cover": "assets/portfolio/alan-daitch/Alan-Youtube1-v2026_poster.webp",
+      "visible": true
+    },
+    {
+      "id": "campanas",
+      "kicker": "Portfolio 05",
+      "title": "Campañas y contenido digital",
+      "description": "Piezas digitales, gráficas y de vía pública desarrolladas para campañas institucionales y educativas.",
+      "cover": "assets/portfolio/uces-mctree/uces-coaching-redes.jpg",
+      "visible": true
+    },
+    {
+      "id": "web",
+      "kicker": "Portfolio 06",
+      "title": "Web y experiencias con IA",
+      "description": "Dirección creativa, desarrollo asistido con IA, interacción y sistemas de contenido.",
+      "cover": "assets/portfolio/cards/card-vikingialatam.webp",
+      "visible": true
+    }
+  ],
+  "about": {
+    "heading": "VikingIALatam nace para unir contenido para redes, marketing digital y producción visual.",
+    "paragraphs": [
+      "Soy Mariano Gecelewicz. AI Content Creator, Community Manager y Video Editor. Este proyecto funciona como laboratorio y portfolio: una forma de mostrar cómo la IA puede potenciar el contenido, la edición y las campañas digitales.",
+      "El foco está en marcas, emprendedores y proyectos que necesitan verse distintos, producir contenido más rápido y sostener una presencia constante en redes sociales."
+    ]
+  },
+  "contact": {
+    "heading": "Hablemos del próximo proyecto.",
+    "description": "Si necesitás gestión de redes, edición de video para YouTube o contenido UGC para tu marca, escribime y armamos un plan de acción."
+  }
+}

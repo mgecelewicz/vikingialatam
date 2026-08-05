@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es" class="bg-[#05080f] text-gray-100 scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio UGC - VikingIALatam</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, 0.3); border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(0, 229, 255, 0.5); }
+        .category-nav-btn.active { 
+            background-color: rgba(0, 229, 255, 0.15); 
+            border-color: rgba(0, 229, 255, 0.5); 
+            color: #00e5ff; 
+            text-shadow: 0 0 10px rgba(0,229,255,0.5);
+        }
+        
+        .carousel-container {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            gap: 1.5rem;
+            padding-bottom: 1rem;
+        }
+        
+        .carousel-item {
+            scroll-snap-align: center;
+            flex-shrink: 0;
+            width: 80%;
+            max-width: 320px;
+        }
+
+        @media (min-width: 768px) {
+            .carousel-item {
+                scroll-snap-align: start;
+                width: 300px;
+            }
+        }
+    </style>
+</head>
+<body class="custom-scrollbar overflow-x-hidden min-h-screen flex flex-col relative">
+    
+    <!-- Background (Minimalist) -->
+    <div class="fixed inset-0 z-0 opacity-30 pointer-events-none" style="background: radial-gradient(circle at top right, rgba(0,229,255,0.15), transparent 40%), radial-gradient(circle at bottom left, rgba(232,185,55,0.1), transparent 40%);"></div>
+
+    <!-- Header -->
+    <header class="relative z-10 px-6 md:px-12 py-8 border-b border-white/5 bg-black/40 backdrop-blur-md sticky top-0 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div class="text-center md:text-left">
+            <h1 class="text-3xl md:text-5xl font-bold text-white mb-2 tracking-tight">Portfolio <span class="text-transparent bg-clip-text bg-gradient-to-r from-viking-cyan to-blue-500">UGC</span></h1>
+            <p class="text-sm md:text-base text-gray-400 max-w-xl">Colección de videos optimizados para conversión, creados con criterio editorial y estratégico.</p>
+        </div>
+        <a href="index.html" class="inline-flex items-center gap-2 px-6 py-3 border border-white/10 hover:border-viking-cyan hover:text-cyan-400 rounded-lg transition-all text-xs uppercase tracking-widest bg-black/50 hover:bg-black/80 hover:shadow-[0_0_15px_rgba(0,229,255,0.2)]">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+            Volver al Sitio
+        </a>
+    </header>
+
+    <!-- Navigation / Filters -->
+    <section class="relative z-10 px-6 md:px-12 py-6 border-b border-white/5 bg-black/20">
+        <div id="nav-container" class="flex overflow-x-auto custom-scrollbar pb-2 gap-3">
+            <!-- Dynamically populated -->
+        </div>
+    </section>
+
+    <!-- Main Content Area -->
+    <main class="relative z-10 flex-grow px-6 md:px-12 py-10">
+        <div id="content-area" class="flex flex-col gap-16">
+            <!-- Loading -->
+            <div class="text-center py-20 text-gray-500 animate-pulse">Cargando portfolio...</div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 border-t border-white/5 py-8 text-center text-gray-500 text-sm bg-black/40">
+        <p>VikingIALatam &copy; 2026. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'viking-cyan': '#00e5ff',
+                        'viking-gold': '#e8b937',
+                    }
+                }
+            }
+        }
+
+        let allVideos = [];
+        const contentArea = document.getElementById('content-area');
+        const navContainer = document.getElementById('nav-container');
+
+        let categories = ["Todos"];
+
+        async function init() {
+            try {
+                const res = await fetch(`assets/data/portfolio-videos.json?t=${Date.now()}`);
+                if (!res.ok) throw new Error("No portfolio data");
+                const data = await res.json();
+                
+                // Only published videos intended for portfolio
+                allVideos = data.filter(v => v.show_in_portfolio !== false);
+
+                // Build categories dynamically
+                const uniqueCategories = new Set();
+                allVideos.forEach(v => {
+                    let cat = v.category && v.category.trim() !== '' ? v.category.trim() : "Otros";
+                    uniqueCategories.add(cat);
+                });
+                categories = ["Todos", ...Array.from(uniqueCategories).sort()];
+
+                renderNav();
+                renderContent('Todos');
+            } catch (err) {
+                contentArea.innerHTML = `<div class="text-center text-red-400 py-10">No se pudo cargar el portfolio. Verifica tu conexión.</div>`;
+            }
+        }
+
+        function renderNav() {
+            navContainer.innerHTML = '';
+            categories.forEach(cat => {
+                // Check if we have videos in this category (or if it's 'Todos')
+                const hasVideos = cat === 'Todos' || allVideos.some(v => (v.category || '') === cat);
+                if (!hasVideos) return;
+
+                const btn = document.createElement('button');
+                btn.className = `category-nav-btn px-5 py-2 rounded-full border border-white/10 bg-black/40 text-gray-400 text-xs tracking-widest uppercase transition-all whitespace-nowrap hover:border-gray-500 hover:text-white ${cat === 'Todos' ? 'active' : ''}`;
+                btn.innerText = cat;
+                btn.onclick = () => {
+                    document.querySelectorAll('.category-nav-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    renderContent(cat);
+                };
+                navContainer.appendChild(btn);
+            });
+        }
+
+        function createVideoCard(v) {
+            return `
+                <div class="carousel-item bg-gray-900/40 rounded-xl overflow-hidden border border-white/10 hover:border-viking-cyan/50 transition-all duration-300 group shadow-lg">
+                    <div class="aspect-[9/16] relative bg-black">
+                        <video class="w-full h-full object-cover" poster="${v.poster}" preload="none" controls controlsList="nodownload">
+                            <source src="${v.video}" type="video/mp4">
+                        </video>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
+                    </div>
+                    <div class="p-5 flex flex-col gap-2 relative z-10">
+                        <div class="flex justify-between items-start gap-2">
+                            <h3 class="font-bold text-white leading-tight">${v.title || 'UGC Video'}</h3>
+                            <span class="px-2 py-1 rounded bg-black/50 border border-white/10 text-[10px] text-viking-cyan uppercase tracking-wider shrink-0">${v.platform || 'Multi'}</span>
+                        </div>
+                        ${v.description ? `<p class="text-xs text-gray-400 line-clamp-3">${v.description}</p>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderContent(activeCategory) {
+            contentArea.innerHTML = '';
+
+            if (activeCategory === 'Todos') {
+                // Render a row for each category that has videos
+                let hasAny = false;
+                categories.forEach(cat => {
+                    if (cat === 'Todos') return;
+                    const catVideos = allVideos.filter(v => (v.category && v.category.trim() !== '' ? v.category.trim() : 'Otros') === cat);
+                    if (catVideos.length > 0) {
+                        hasAny = true;
+                        const section = document.createElement('div');
+                        section.className = "flex flex-col gap-4";
+                        section.innerHTML = `
+                            <div class="flex items-center gap-4">
+                                <h2 class="text-xl font-bold text-white tracking-wide">${cat}</h2>
+                                <div class="h-[1px] flex-grow bg-gradient-to-r from-white/10 to-transparent"></div>
+                            </div>
+                            <div class="carousel-container custom-scrollbar">
+                                ${catVideos.map(createVideoCard).join('')}
+                            </div>
+                        `;
+                        contentArea.appendChild(section);
+                    }
+                });
+
+                if (!hasAny) {
+                    contentArea.innerHTML = `<div class="text-center text-gray-500 py-10">No hay videos publicados aún.</div>`;
+                }
+            } else {
+                // Render grid for specific category
+                const catVideos = allVideos.filter(v => (v.category && v.category.trim() !== '' ? v.category.trim() : 'Otros') === activeCategory);
+                if (catVideos.length > 0) {
+                    contentArea.innerHTML = `
+                        <div class="flex items-center gap-4 mb-2">
+                            <h2 class="text-2xl font-bold text-viking-cyan tracking-wide">${activeCategory}</h2>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+                            ${catVideos.map(v => createVideoCard(v).replace('carousel-item', 'w-full')).join('')}
+                        </div>
+                    `;
+                } else {
+                    contentArea.innerHTML = `<div class="text-center text-gray-500 py-10">No hay videos en esta categoría.</div>`;
+                }
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
+

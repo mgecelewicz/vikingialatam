@@ -9,9 +9,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!ugcModal) return;
         ugcModal.classList.remove("opacity-0", "pointer-events-none");
         document.body.style.overflow = "hidden"; // Prevent background scrolling
-        if (ugcGalleryGrid.children.length === 0) {
-            loadUgcData();
-        }
+        // Siempre recargar data
+        loadUgcData();
     };
 
     function closeUgcModal() {
@@ -43,9 +42,11 @@ document.addEventListener("DOMContentLoaded", () => {
     async function loadUgcData() {
         try {
             // Check if JSON exists, otherwise use fallback data to prevent breaking
-            const response = await fetch("assets/data/portfolio-videos.json");
+            const response = await fetch(`assets/data/portfolio-videos.json?v=${Date.now()}`, { cache: "no-store" });
             const data = await response.json();
-            renderGallery(data);
+            const portfolioVideos = data.filter(video => video.show_in_portfolio === true);
+            renderGallery(portfolioVideos);
+            generateJsonLD(portfolioVideos);
         } catch (err) {
             console.error("Error loading UGC data:", err);
             ugcGalleryGrid.innerHTML = `<p class="text-white">Error cargando galería UGC. Por favor, revisa más tarde.</p>`;
@@ -84,9 +85,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     <p class="text-sm text-gray-400 mb-4 flex-grow">${vid.description}</p>
                     
                     <div class="flex items-center justify-between mt-auto">
-                        <span class="text-xs text-viking-gold tracking-widest uppercase">${vid.platform}</span>
+                        <span class="text-xs text-viking-gold tracking-widest uppercase">${vid.platform || 'UGC'}</span>
                         <a href="${VIKING_LINKS.whatsapp}" target="_blank" rel="noopener noreferrer" class="text-xs tracking-wider uppercase text-white hover:text-viking-cyan transition-colors border-b border-viking-cyan/30 pb-1">
-                            ${vid.ctaLabel}
+                            ${vid.ctaLabel || 'Consultar'}
                         </a>
                     </div>
                 </div>
@@ -159,5 +160,46 @@ document.addEventListener("DOMContentLoaded", () => {
                 pauseUgcVideo(idx);
             }
         });
+    }
+
+    function generateJsonLD(videos) {
+        // Remove existing schema if any
+        let existingSchema = document.getElementById('ugc-video-schema');
+        if (existingSchema) {
+            existingSchema.remove();
+        }
+        
+        const videoObjects = videos.map(v => {
+            const obj = {
+                "@type": "VideoObject",
+                "name": v.seoTitle || v.title,
+                "thumbnailUrl": new URL(v.poster, window.location.href).href,
+                "uploadDate": new Date().toISOString().split('T')[0],
+                "contentUrl": new URL(v.optimizedVideo || v.video, window.location.href).href,
+                "duration": `PT${Math.round(v.duration_sec || 0)}S`
+            };
+            
+            const desc = v.seoDescription || v.description;
+            if (desc) obj.description = desc;
+            
+            if (v.seoKeywords) obj.keywords = v.seoKeywords;
+            if (v.primaryUgcType || v.category) obj.genre = v.primaryUgcType || v.category;
+            if (v.transcriptSummary) obj.transcript = v.transcriptSummary;
+            if (v.detectedProductOrService) obj.about = { "@type": "Thing", "name": v.detectedProductOrService };
+            if (v.detectedBrand) obj.producer = { "@type": "Organization", "name": v.detectedBrand };
+            
+            return obj;
+        });
+        
+        if (videoObjects.length > 0) {
+            const script = document.createElement('script');
+            script.id = 'ugc-video-schema';
+            script.type = 'application/ld+json';
+            script.textContent = JSON.stringify({
+                "@context": "https://schema.org",
+                "@graph": videoObjects
+            }, null, 2);
+            document.head.appendChild(script);
+        }
     }
 });
