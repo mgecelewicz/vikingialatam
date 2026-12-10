@@ -540,8 +540,8 @@ const glbFragmentShader = /* glsl */ `
     vec3 col;
     float alpha;
     if (uHasGlbMap > 0.5) {
-      // Textura cilíndrica continua 360° (v5): u=0.5 es frente exacto (0°), u=0/1 espalda (180°)
-      bool isFront = abs(vUv.x - 0.5) < 0.22;
+      // Textura cilíndrica continua 360° (v8: busto en v < 0.888, trenza 3D en v >= 0.888)
+      bool isFront = abs(vUv.x - 0.5) < 0.22 && vUv.y < 0.885;
       vec2 uv = vUv;
       float eyeMask = 0.0;
       float cavMask = 0.0;
@@ -550,10 +550,10 @@ const glbFragmentShader = /* glsl */ `
       vec3 oralCol = vec3(0.055, 0.025, 0.028);
 
       if (isFront) {
-        // Coordenadas faciales exactas en el espacio UV cilíndrico 360° (v6)
-        vec2 mPos = vec2(0.50000, 0.44654);
-        vec2 eL = vec2(0.42763, 0.28931);
-        vec2 eR = vec2(0.55921, 0.29560);
+        // Coordenadas faciales exactas en el espacio UV cilíndrico 360° (v8, atlas 2048x1152)
+        vec2 mPos = vec2(0.50000, 0.39309);
+        vec2 eL = vec2(0.43125, 0.25498);
+        vec2 eR = vec2(0.55625, 0.26029);
         float mW = 0.12500;
 
         vec2 relM = uv - mPos;
@@ -689,7 +689,7 @@ let glbMorphMeshes = [];
 
 async function initHologramGeometry() {
   // 1) Intentar cargar vikingo_busto.glb primero
-  const glbUrl = assetBase + 'vikingo_busto.glb?v=7';
+  const glbUrl = assetBase + 'vikingo_busto.glb?v=8';
   try {
     const head = await fetch(glbUrl, { method: 'HEAD' });
     if (head.ok) {
