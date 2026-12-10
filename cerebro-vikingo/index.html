@@ -540,80 +540,87 @@ const glbFragmentShader = /* glsl */ `
     vec3 col;
     float alpha;
     if (uHasGlbMap > 0.5) {
-      // En glTF (flipY=false): vUv.y crece hacia abajo (dv < 0 arriba de la boca, dv > 0 abajo)
+      // Atlas Dual 360°: mitad izquierda (vUv.x < 0.498) = frente con lipsync; mitad derecha = espalda/laterales
+      bool isFront = vUv.x < 0.498;
       vec2 uv = vUv;
-      vec2 relM = uv - uMouthGlb;
-      float halfW = max(0.036, uMouthW * 0.50);
-      float mx = relM.x / halfW;
-      float my = relM.y / 0.030;
-      float mGauss = exp(-(mx * mx * 0.92 + my * my * 0.72));
+      float eyeMask = 0.0;
+      float cavMask = 0.0;
+      float rimShadow = 0.0;
+      float pressLine = 0.0;
+      vec3 oralCol = vec3(0.055, 0.025, 0.028);
 
-      // 1) Articulación UV sutil de labios en sincronía con los morph targets 3D (sin estirar la barba)
-      float lipSide = smoothstep(-0.007, 0.007, relM.y) * 2.0 - 1.0; // -1 labio superior, +1 labio inferior
-      uv.y -= lipSide * mGauss * (uVisemeOpen * 0.0065 - uVisemePress * 0.0035);
-      // En F/V el labio inferior se mete sutilmente bajo el superior
-      float lowerBand = smoothstep(-0.003, 0.012, relM.y) * mGauss;
-      uv.y += lowerBand * (uVisemeFV * 0.006);
-      // Estiramiento lateral natural (E/I) y redondeo suave (O/U)
-      uv.x -= relM.x * mGauss * (uVisemeWide * 0.055 - uVisemeRound * 0.070);
+      if (isFront) {
+        // Mapear coordenadas faciales originales [0..1] a la mitad izquierda del atlas [0.001..0.499]
+        vec2 mPos = vec2(uMouthGlb.x * 0.498 + 0.001, uMouthGlb.y);
+        vec2 eL = vec2(uEyeLGlb.x * 0.498 + 0.001, uEyeLGlb.y);
+        vec2 eR = vec2(uEyeRGlb.x * 0.498 + 0.001, uEyeRGlb.y);
+        float mW = uMouthW * 0.498;
 
-      // 2) Parpadeo nítido en textura sobre ojos reales
-      vec2 dEL = (uv - uEyeLGlb) / vec2(0.048, 0.022);
-      vec2 dER = (uv - uEyeRGlb) / vec2(0.048, 0.022);
-      float eyeMask = max(exp(-dot(dEL, dEL)), exp(-dot(dER, dER)));
-      if (uBlink > 0.01) {
-        float pullL = (uv.y - uEyeLGlb.y) * exp(-dot(dEL, dEL));
-        float pullR = (uv.y - uEyeRGlb.y) * exp(-dot(dER, dER));
-        uv.y -= (pullL + pullR) * uBlink * 0.52;
+        vec2 relM = uv - mPos;
+        float halfW = max(0.018, mW * 0.50);
+        float mx = relM.x / halfW;
+        float my = relM.y / 0.030;
+        float mGauss = exp(-(mx * mx * 0.92 + my * my * 0.72));
+
+        // 1) Articulación UV sutil de labios en sincronía con los morph targets 3D
+        float lipSide = smoothstep(-0.007, 0.007, relM.y) * 2.0 - 1.0;
+        uv.y -= lipSide * mGauss * (uVisemeOpen * 0.0065 - uVisemePress * 0.0035);
+        float lowerBand = smoothstep(-0.003, 0.012, relM.y) * mGauss;
+        uv.y += lowerBand * (uVisemeFV * 0.006);
+        uv.x -= relM.x * mGauss * (uVisemeWide * 0.055 - uVisemeRound * 0.070);
+        uv.x = clamp(uv.x, 0.001, 0.497);
+
+        // 2) Parpadeo nítido en textura sobre ojos reales
+        vec2 dEL = (uv - eL) / vec2(0.024, 0.022);
+        vec2 dER = (uv - eR) / vec2(0.024, 0.022);
+        eyeMask = max(exp(-dot(dEL, dEL)), exp(-dot(dER, dER)));
+        if (uBlink > 0.01) {
+          float pullL = (uv.y - eL.y) * exp(-dot(dEL, dEL));
+          float pullR = (uv.y - eR.y) * exp(-dot(dER, dER));
+          uv.y -= (pullL + pullR) * uBlink * 0.52;
+        }
+
+        // 3) Cavidad bucal anatómica realista
+        float openAmt = clamp(uVisemeOpen * 0.95 + uVisemeRound * 0.08, 0.0, 1.0);
+        float cavHalfW = max(0.008, mW * (0.31 + uVisemeWide * 0.06 - uVisemeRound * 0.095));
+        float cavHalfH = max(0.0014, 0.0014 + openAmt * 0.0092);
+        float cavCenterY = mPos.y + 0.002 + openAmt * 0.0022;
+        vec2 cavRel = vec2((vUv.x - mPos.x) / cavHalfW, (vUv.y - cavCenterY) / cavHalfH);
+        float almond = mix(0.28, 0.04, clamp(uVisemeRound, 0.0, 1.0));
+        float cavDist = length(cavRel * vec2(1.0, 1.0 + almond * cavRel.x * cavRel.x));
+        cavMask = smoothstep(1.02, 0.36, cavDist) * smoothstep(0.08, 0.26, openAmt);
+        rimShadow = smoothstep(1.30, 0.72, cavDist) * (1.0 - cavMask * 0.85) * smoothstep(0.08, 0.30, openAmt);
+        vec3 oralInner = vec3(0.16, 0.075, 0.078);
+        float innerGrad = smoothstep(-0.2, 0.95, cavRel.y) * smoothstep(0.9, 0.15, abs(cavRel.x));
+        oralCol = mix(oralCol, oralInner, innerGrad * 0.35);
+        pressLine = exp(-pow(relM.y / 0.0040, 2.0)) * exp(-pow(mx, 2.0) * 1.15) * clamp(uVisemePress, 0.0, 1.0);
       }
 
       vec4 tex = texture2D(uGlbMap, uv);
-      if (tex.a < 0.04) discard;
 
-      // Iluminación 3D de estudio (key light + fill frío) para volumen real en nariz, pómulos, barba y trenza
+      // Iluminación 3D de estudio 360° (key + fill + contra suave) para volumen corporal real en frente, laterales y espalda
       vec3 Lkey = normalize(vec3(0.38, 0.50, 0.78));
-      vec3 Lfill = normalize(vec3(-0.60, 0.16, 0.68));
+      vec3 Lfill = normalize(vec3(-0.62, 0.18, 0.65));
       float diffKey = clamp(dot(N, Lkey), 0.0, 1.0);
       float diffFill = clamp(dot(N, Lfill), 0.0, 1.0);
-      vec3 studioLight = vec3(0.68) + vec3(0.42, 0.40, 0.38) * diffKey + vec3(0.11, 0.16, 0.20) * diffFill;
+      vec3 studioLight = vec3(0.66) + vec3(0.44, 0.42, 0.40) * diffKey + vec3(0.13, 0.18, 0.22) * diffFill;
       vec3 litTex = tex.rgb * studioLight;
 
-      // 3) Cavidad bucal anatómica realista (proporción natural al hablar, nunca exagerada)
-      float openAmt = clamp(uVisemeOpen * 0.95 + uVisemeRound * 0.08, 0.0, 1.0);
-      float cavHalfW = max(0.016, uMouthW * (0.31 + uVisemeWide * 0.06 - uVisemeRound * 0.095));
-      float cavHalfH = max(0.0014, 0.0014 + openAmt * 0.0092);
-      float cavCenterY = uMouthGlb.y + 0.002 + openAmt * 0.0022;
-      vec2 cavRel = vec2((vUv.x - uMouthGlb.x) / cavHalfW, (vUv.y - cavCenterY) / cavHalfH);
-      // Forma almendrada humana (más cerrada en las comisuras, redondeada en O/U)
-      float almond = mix(0.28, 0.04, clamp(uVisemeRound, 0.0, 1.0));
-      float cavDist = length(cavRel * vec2(1.0, 1.0 + almond * cavRel.x * cavRel.x));
-      float cavMask = smoothstep(1.02, 0.36, cavDist) * smoothstep(0.08, 0.26, openAmt);
-      float rimShadow = smoothstep(1.30, 0.72, cavDist) * (1.0 - cavMask * 0.85) * smoothstep(0.08, 0.30, openAmt);
-
-      // Interior oral cálido profundo y natural (sin mancha blanca artificial)
-      vec3 oralDeep = vec3(0.055, 0.025, 0.028);
-      vec3 oralInner = vec3(0.16, 0.075, 0.078);
-      float innerGrad = smoothstep(-0.2, 0.95, cavRel.y) * smoothstep(0.9, 0.15, abs(cavRel.x));
-      vec3 oralCol = mix(oralDeep, oralInner, innerGrad * 0.35);
-
-      // Sombra de comisura en compresión bilabial (M/P/B)
-      float pressLine = exp(-pow(relM.y / 0.0040, 2.0)) * exp(-pow(mx, 2.0) * 1.15) * clamp(uVisemePress, 0.0, 1.0);
-      litTex *= (1.0 - rimShadow * 0.32 - pressLine * 0.28);
-      litTex = mix(litTex, oralCol, cavMask * 0.86);
-
-      // Sombra sutil de párpado al parpadear
-      litTex = mix(litTex, litTex * 0.68, eyeMask * uBlink * 0.48);
+      if (isFront) {
+        litTex *= (1.0 - rimShadow * 0.32 - pressLine * 0.28);
+        litTex = mix(litTex, oralCol, cavMask * 0.86);
+        litTex = mix(litTex, litTex * 0.68, eyeMask * uBlink * 0.48);
+      }
 
       // Conservar ~91% del color fotográfico real de Mariano + tinte holográfico sutil
       float lum = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
       vec3 holoGrade = mix(uHoloColor, uAccentColor, 0.35) * (0.38 + lum * 0.95);
-      col = mix(litTex, holoGrade, 0.09) * scan;
-      // Destello de barrido fotónico sutil + borde Fresnel fino solo en el contorno real
+      col = mix(litTex, holoGrade, 0.10) * scan;
       col += uAccentColor * sweep * (0.055 + uEnergy * 0.09);
-      col += mix(uHoloColor, uAccentColor, 0.45) * rimTight * (0.34 + uEnergy * 0.28 + uPulse * 0.35);
+      col += mix(uHoloColor, uAccentColor, 0.45) * rimTight * (0.36 + uEnergy * 0.28 + uPulse * 0.35);
       // Desvanecimiento limpio en la base del busto
       float botFade = smoothstep(-1.10, -0.84, vWorldPos.y);
-      alpha = clamp(tex.a * botFade, 0.0, 0.99);
+      alpha = clamp(botFade, 0.0, 0.99);
       if (alpha < 0.03) discard;
     } else {
       col = mix(uHoloColor * 0.45, uAccentColor * 1.25, rimTight) * scan;
@@ -683,7 +690,7 @@ let glbMorphMeshes = [];
 
 async function initHologramGeometry() {
   // 1) Intentar cargar vikingo_busto.glb primero
-  const glbUrl = assetBase + 'vikingo_busto.glb?v=3';
+  const glbUrl = assetBase + 'vikingo_busto.glb?v=4';
   try {
     const head = await fetch(glbUrl, { method: 'HEAD' });
     if (head.ok) {
@@ -728,8 +735,8 @@ async function initHologramGeometry() {
       });
       bustGroup.add(model);
       activeMode = 'glb';
-      modeSub.textContent = 'HOLOGRAMA 3D · BUSTO REALISTA';
-      stateTxt.textContent = 'En espera · Girá con el dedo';
+      modeSub.textContent = 'HOLOGRAMA 3D 360° · VOLUMEN REAL';
+      stateTxt.textContent = 'En espera · Girá 360° con el dedo';
       return;
     }
   } catch {}
@@ -812,14 +819,22 @@ initHologramGeometry().catch((err) => {
 });
 
 // ============================================================================
-// 2) ROTACIÓN 3D SUAVE (DEDO / MOUSE / GIROSCOPIO)
+// 2) ROTACIÓN 3D LIBRE 360° + RETORNO FRONTAL AL HABLAR (DEDO / MOUSE / GIROSCOPIO)
 // ============================================================================
 const initRotYParam = Number(new URLSearchParams(location.search).get('rotY') || 0);
-let rotY = Number.isFinite(initRotYParam) ? Math.max(-0.58, Math.min(0.58, initRotYParam)) : 0;
+let rotY = Number.isFinite(initRotYParam) ? initRotYParam : 0;
 let rotX = 0.02, velY = 0, velX = 0;
 const lockRot = new URLSearchParams(location.search).has('rotY');
+let autoSpinResume = 0;
+let wasSpeakingRot = false;
 let gyroX = 0, gyroY = 0;
 let dragging = false, lastPx = 0, lastPy = 0;
+
+function normalizeAnglePi(a) {
+  let r = (a + Math.PI) % (Math.PI * 2);
+  if (r < 0) r += Math.PI * 2;
+  return r - Math.PI;
+}
 
 renderer.domElement.addEventListener('pointerdown', (e) => {
   dragging = true;
@@ -833,10 +848,10 @@ renderer.domElement.addEventListener('pointermove', (e) => {
   const dy = e.clientY - lastPy;
   lastPx = e.clientX;
   lastPy = e.clientY;
-  velY = dx * 0.0065;
-  velX = dy * 0.0035;
-  rotY = Math.max(-0.58, Math.min(0.58, rotY + velY));
-  rotX = Math.max(-0.26, Math.min(0.26, rotX + velX));
+  velY = dx * 0.0085;
+  velX = dy * 0.0038;
+  rotY += velY;
+  rotX = Math.max(-0.28, Math.min(0.28, rotX + velX));
 });
 renderer.domElement.addEventListener('dblclick', () => {
   rotY = 0; rotX = 0.02; velY = 0; velX = 0;
@@ -1929,19 +1944,43 @@ function animate() {
     hintEl.textContent = `3D WebGL (${activeMode.toUpperCase()}) · Lip-Sync 8 visemas`;
   }
 
-  // 3) Micro-movimientos orgánicos de cabeza + inercia de arrastre + giroscopio
-  if (!dragging && !lockRot) {
-    velY *= 0.90;
-    velX *= 0.90;
-    rotY = Math.max(-0.58, Math.min(0.58, rotY + velY));
-    rotX = Math.max(-0.26, Math.min(0.26, rotX + velX));
-    // Retorno suave al centro tras soltar para mantener siempre ángulo realista
-    rotY *= 0.988;
-    rotX += (0.02 - rotX) * 0.025;
+  // 3) Giro 360° libre + retorno automático suave a frente (0°) al hablar y reanudación del giro al terminar
+  const isSpeakingNow = holoState === 'speaking' || isPlayingIntro;
+  if (isSpeakingNow && !wasSpeakingRot) {
+    rotY = normalizeAnglePi(rotY);
+    velY = 0;
+    autoSpinResume = 0;
+  } else if (!isSpeakingNow && wasSpeakingRot) {
+    autoSpinResume = 0;
   }
-  const idleSwayY = lockRot ? 0 : (Math.sin(elapsed * 0.65) * 0.055 + (holoState === 'speaking' ? Math.sin(elapsed * 3.1) * 0.028 * audioE : 0));
-  const idleSwayX = lockRot ? 0 : (Math.cos(elapsed * 0.52) * 0.024 + (holoState === 'speaking' ? Math.sin(elapsed * 4.4) * 0.022 * audioE : 0));
-  bustGroup.rotation.y = rotY + gyroY + idleSwayY;
+  wasSpeakingRot = isSpeakingNow;
+
+  if (!dragging && !lockRot) {
+    if (isSpeakingNow) {
+      // Al hablar: gira por el camino más corto hacia la posición frontal (0°) para lucir el lipsync
+      velY *= 0.80;
+      velX *= 0.80;
+      rotY += (0 - rotY) * (1 - Math.exp(-dt * 5.8));
+      rotX += (0.02 - rotX) * (1 - Math.exp(-dt * 5.0));
+    } else {
+      // En espera / escuchando: giro libre 360° con inercia + rotación ambiental suave
+      velY *= 0.94;
+      velX *= 0.90;
+      rotY += velY;
+      rotX = Math.max(-0.28, Math.min(0.28, rotX + velX));
+      rotX += (0.02 - rotX) * 0.025;
+      if (Math.abs(velY) < 0.0015) {
+        autoSpinResume = Math.min(1.0, autoSpinResume + dt * 0.65);
+        const spinSpeed = holoState === 'thinking' ? 0.55 : (holoState === 'listening' ? 0.16 : 0.28);
+        rotY += dt * spinSpeed * autoSpinResume;
+      } else {
+        autoSpinResume = 0;
+      }
+    }
+  }
+  const idleSwayY = lockRot ? 0 : (isSpeakingNow ? Math.sin(elapsed * 3.1) * 0.028 * audioE : 0);
+  const idleSwayX = lockRot ? 0 : (Math.cos(elapsed * 0.52) * 0.022 + (isSpeakingNow ? Math.sin(elapsed * 4.4) * 0.022 * audioE : 0));
+  bustGroup.rotation.y = rotY + (isSpeakingNow ? gyroY * 0.5 : gyroY) + idleSwayY;
   bustGroup.rotation.x = rotX + gyroX + idleSwayX;
   bustGroup.position.y = 0.08 + Math.sin(elapsed * 1.45) * 0.032;
 
