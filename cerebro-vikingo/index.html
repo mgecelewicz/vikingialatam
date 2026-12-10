@@ -550,11 +550,11 @@ const glbFragmentShader = /* glsl */ `
       vec3 oralCol = vec3(0.055, 0.025, 0.028);
 
       if (isFront) {
-        // Coordenadas faciales exactas en el espacio UV cilíndrico 360° (v8, atlas 2048x1152)
-        vec2 mPos = vec2(0.50000, 0.39309);
-        vec2 eL = vec2(0.43125, 0.25498);
-        vec2 eR = vec2(0.55625, 0.26029);
-        float mW = 0.12500;
+        // Coordenadas faciales exactas en el espacio UV cilíndrico 360° (v10, atlas 2048x1152)
+        vec2 mPos = vec2(0.49375, 0.38247);
+        vec2 eL = vec2(0.43750, 0.24435);
+        vec2 eR = vec2(0.55625, 0.24435);
+        float mW = 0.11875;
 
         vec2 relM = uv - mPos;
         float halfW = max(0.024, mW * 0.50);
@@ -602,7 +602,7 @@ const glbFragmentShader = /* glsl */ `
       vec3 Lfill = normalize(vec3(-0.62, 0.18, 0.65));
       float diffKey = clamp(dot(N, Lkey), 0.0, 1.0);
       float diffFill = clamp(dot(N, Lfill), 0.0, 1.0);
-      vec3 studioLight = vec3(0.66) + vec3(0.44, 0.42, 0.40) * diffKey + vec3(0.13, 0.18, 0.22) * diffFill;
+      vec3 studioLight = vec3(0.64) + vec3(0.36, 0.37, 0.38) * diffKey + vec3(0.14, 0.17, 0.21) * diffFill;
       vec3 litTex = tex.rgb * studioLight;
 
       if (isFront) {
@@ -681,7 +681,7 @@ holoRoot.add(particles);
 
 // --- Contenedor del busto (GLB o Depth Mesh + Point Cloud) ---
 const bustGroup = new THREE.Group();
-bustGroup.position.set(0, 0.08, 0);
+bustGroup.position.set(0, 0.13, 0);
 holoRoot.add(bustGroup);
 
 let activeMode = 'loading';
@@ -689,7 +689,7 @@ let glbMorphMeshes = [];
 
 async function initHologramGeometry() {
   // 1) Intentar cargar vikingo_busto.glb primero
-  const glbUrl = assetBase + 'vikingo_busto.glb?v=8';
+  const glbUrl = assetBase + 'vikingo_busto.glb?v=10';
   try {
     const head = await fetch(glbUrl, { method: 'HEAD' });
     if (head.ok) {
@@ -701,7 +701,7 @@ async function initHologramGeometry() {
       box.getSize(size);
       const center = new THREE.Vector3();
       box.getCenter(center);
-      const scale = 2.15 / Math.max(size.x, size.y, size.z, 0.01);
+      const scale = 1.94 / Math.max(size.x, size.y, size.z, 0.01);
       model.scale.setScalar(scale);
       model.position.sub(center.multiplyScalar(scale));
 
