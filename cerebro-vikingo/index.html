@@ -550,10 +550,10 @@ const glbFragmentShader = /* glsl */ `
       vec3 oralCol = vec3(0.055, 0.025, 0.028);
 
       if (isFront) {
-        // Coordenadas faciales exactas en el espacio UV cilíndrico 360° (v5)
-        vec2 mPos = vec2(0.50000, 0.43226);
-        vec2 eL = vec2(0.43421, 0.28387);
-        vec2 eR = vec2(0.55921, 0.28387);
+        // Coordenadas faciales exactas en el espacio UV cilíndrico 360° (v6)
+        vec2 mPos = vec2(0.50000, 0.44654);
+        vec2 eL = vec2(0.42763, 0.28931);
+        vec2 eR = vec2(0.55921, 0.29560);
         float mW = 0.12500;
 
         vec2 relM = uv - mPos;
@@ -689,7 +689,7 @@ let glbMorphMeshes = [];
 
 async function initHologramGeometry() {
   // 1) Intentar cargar vikingo_busto.glb primero
-  const glbUrl = assetBase + 'vikingo_busto.glb?v=5';
+  const glbUrl = assetBase + 'vikingo_busto.glb?v=6';
   try {
     const head = await fetch(glbUrl, { method: 'HEAD' });
     if (head.ok) {
