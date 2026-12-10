@@ -113,6 +113,7 @@
       <span id="modeSub">HOLOGRAMA FOTÓN 3D · JARVIS CYAN</span>
     </div>
     <div class="top-right">
+      <button class="pill" id="voicePill" type="button" title="Cambiar perfil de voz gratuita (graves de Mariano)" style="cursor:pointer;color:var(--cyan2)">🔊 <span id="voiceTxt">Socio</span></button>
       <div class="pill" id="pcPill"><span class="dot" id="pcDot"></span><span id="pcTxt">Conectando…</span></div>
     </div>
   </div>
@@ -224,6 +225,17 @@ const stageEl = document.getElementById('stage');
 const grid = document.getElementById('grid');
 const pcDot = document.getElementById('pcDot');
 const pcTxt = document.getElementById('pcTxt');
+const voicePill = document.getElementById('voicePill');
+const voiceTxt = document.getElementById('voiceTxt');
+const VOICE_PROFILES = [
+  { id: 'socio', label: 'Socio' },
+  { id: 'vikingo', label: 'Vikingo' },
+  { id: 'firme', label: 'Firme' },
+  { id: 'energia', label: 'Energía' }
+];
+let voiceIdx = Math.max(0, VOICE_PROFILES.findIndex((p) => p.id === (localStorage.getItem('cerebro_voz') || 'socio')));
+let selectedVoice = VOICE_PROFILES[voiceIdx].id;
+voiceTxt.textContent = VOICE_PROFILES[voiceIdx].label;
 const colaTxt = document.getElementById('colaTxt');
 const audioTxt = document.getElementById('audioTxt');
 const hintEl = document.getElementById('hint');
@@ -284,6 +296,8 @@ const sharedUniforms = {
   uTime: { value: 0 },
   uColorMap: { value: null },
   uDepthMap: { value: null },
+  uGlbMap: { value: null },
+  uHasGlbMap: { value: 0.0 },
   uDepthScale: { value: 0.42 },
   uHoloColor: { value: new THREE.Color('#38bdf8') },
   uAccentColor: { value: new THREE.Color('#22d3ee') },
@@ -467,19 +481,23 @@ const depthFragmentShader = /* glsl */ `
   }
 `;
 
-// --- Shader GLSL holográfico Fresnel cyan para vikingo_busto.glb ---
+// --- Shader GLSL holográfico 360° Fresnel cyan + textura real + morph targets para vikingo_busto.glb ---
 const glbVertexShader = /* glsl */ `
+  #include <morphtarget_pars_vertex>
   uniform float uTime;
   uniform float uStateMode;
   uniform float uEnergy;
+  varying vec2 vUv;
   varying vec3 vNormalView;
   varying vec3 vViewPos;
   varying vec3 vWorldPos;
   void main() {
-    vec3 pos = position;
+    vUv = uv;
+    vec3 transformed = vec3(position);
+    #include <morphtarget_vertex>
     // Micro-respiración 3D
-    pos.y += sin(uTime * 1.8) * 0.008;
-    vec4 wp = modelMatrix * vec4(pos, 1.0);
+    transformed.y += sin(uTime * 1.8) * 0.008;
+    vec4 wp = modelMatrix * vec4(transformed, 1.0);
     vWorldPos = wp.xyz;
     vec4 mv = viewMatrix * wp;
     vViewPos = -mv.xyz;
@@ -489,23 +507,44 @@ const glbVertexShader = /* glsl */ `
 `;
 
 const glbFragmentShader = /* glsl */ `
+  uniform sampler2D uGlbMap;
+  uniform float uHasGlbMap;
   uniform float uTime;
   uniform vec3 uHoloColor;
   uniform vec3 uAccentColor;
   uniform float uStateMode;
   uniform float uEnergy;
   uniform float uPulse;
+  varying vec2 vUv;
   varying vec3 vNormalView;
   varying vec3 vViewPos;
   varying vec3 vWorldPos;
   void main() {
     vec3 N = normalize(vNormalView);
     vec3 V = normalize(vViewPos);
-    float fresnel = pow(1.0 - clamp(abs(dot(N, V)), 0.0, 1.0), 2.1);
-    float scan = 0.86 + 0.14 * sin(vWorldPos.y * 95.0 - uTime * (3.5 + uStateMode * 1.8));
-    vec3 col = mix(uHoloColor * 0.45, uAccentColor * 1.35, fresnel) * scan;
-    col += uAccentColor * (uEnergy * 0.35 + uPulse * 0.55) * (0.35 + fresnel);
-    float alpha = clamp(0.28 + fresnel * 0.68 + uEnergy * 0.12, 0.18, 0.96);
+    float ndotv = clamp(abs(dot(N, V)), 0.0, 1.0);
+    float fresnel = pow(1.0 - ndotv, 2.05);
+    float scanSpeed = (uStateMode == 2.0) ? 4.8 : (uStateMode == 4.0 ? 3.2 : 1.6);
+    float scan = 0.92 + 0.08 * sin(vWorldPos.y * 115.0 - uTime * scanSpeed * 2.2);
+    float sweep = smoothstep(0.08, 0.0, abs(fract(vWorldPos.y * 0.45 - uTime * 0.18 * (1.0 + uStateMode * 0.35)) - 0.5));
+    vec3 col;
+    float alpha;
+    if (uHasGlbMap > 0.5) {
+      vec3 texCol = texture2D(uGlbMap, vUv).rgb;
+      float lum = dot(texCol, vec3(0.299, 0.587, 0.114));
+      vec3 holoTint = mix(uHoloColor * (0.45 + lum * 1.15), uAccentColor * (0.65 + lum * 0.9), 0.35);
+      col = mix(texCol, holoTint, 0.32) * scan;
+      col += uAccentColor * sweep * (0.12 + uEnergy * 0.16);
+      col += mix(uHoloColor, uAccentColor, 0.55) * fresnel * (0.88 + uEnergy * 0.55 + uPulse * 0.6);
+      // Desvanecimiento holográfico suave en la base del busto
+      float botFade = smoothstep(-1.08, -0.84, vWorldPos.y);
+      alpha = clamp((0.88 + fresnel * 0.12) * botFade, 0.0, 0.98);
+      if (alpha < 0.03) discard;
+    } else {
+      col = mix(uHoloColor * 0.45, uAccentColor * 1.35, fresnel) * scan;
+      col += uAccentColor * (uEnergy * 0.35 + uPulse * 0.55) * (0.35 + fresnel);
+      alpha = clamp(0.28 + fresnel * 0.68 + uEnergy * 0.12, 0.18, 0.96);
+    }
     gl_FragColor = vec4(col, alpha);
   }
 `;
@@ -585,13 +624,24 @@ async function initHologramGeometry() {
       model.scale.setScalar(scale);
       model.position.sub(center.multiplyScalar(scale));
 
+      let foundMap = null;
+      model.traverse((obj) => {
+        if (obj.isMesh && !foundMap && obj.material && obj.material.map) {
+          foundMap = obj.material.map;
+          foundMap.colorSpace = THREE.SRGBColorSpace;
+        }
+      });
+      if (foundMap) {
+        sharedUniforms.uGlbMap.value = foundMap;
+        sharedUniforms.uHasGlbMap.value = 1.0;
+      }
       const holoMat = new THREE.ShaderMaterial({
         uniforms: sharedUniforms,
         vertexShader: glbVertexShader,
         fragmentShader: glbFragmentShader,
         transparent: true,
-        side: THREE.DoubleSide,
-        depthWrite: false
+        side: foundMap ? THREE.FrontSide : THREE.DoubleSide,
+        depthWrite: Boolean(foundMap)
       });
       model.traverse((obj) => {
         if (obj.isMesh) {
@@ -603,7 +653,8 @@ async function initHologramGeometry() {
       });
       bustGroup.add(model);
       activeMode = 'glb';
-      modeSub.textContent = 'HOLOGRAMA 3D GLB · FRESNEL CYAN';
+      modeSub.textContent = 'HOLOGRAMA 3D 360° · BUSTO GLB';
+      stateTxt.textContent = 'En espera · Girá 360° con el dedo';
       return;
     }
   } catch {}
@@ -704,10 +755,17 @@ renderer.domElement.addEventListener('pointermove', (e) => {
   const dy = e.clientY - lastPy;
   lastPx = e.clientX;
   lastPy = e.clientY;
-  velY = dx * 0.0055;
+  velY = dx * 0.0065;
   velX = dy * 0.0035;
-  rotY = Math.max(-0.62, Math.min(0.62, rotY + velY));
+  if (activeMode === 'glb') {
+    rotY += velY; // Giro libre 360° completo sobre el busto GLB
+  } else {
+    rotY = Math.max(-0.62, Math.min(0.62, rotY + velY));
+  }
   rotX = Math.max(-0.34, Math.min(0.34, rotX + velX));
+});
+renderer.domElement.addEventListener('dblclick', () => {
+  rotY = 0; rotX = 0.02; velY = 0; velX = 0;
 });
 const endDrag = () => { dragging = false; };
 renderer.domElement.addEventListener('pointerup', endDrag);
@@ -730,7 +788,7 @@ window.addEventListener('resize', () => {
 // ============================================================================
 // 3) AUDIO + LIP-SYNC REAL POR 8 VISEMAS (FONEMAS GRABADOS + FORMANTES EN VIVO)
 // ============================================================================
-let audioCtx = null, analyser = null, freqData = null;
+let audioCtx = null, analyser = null, freqData = null, voiceEqIn = null;
 let mediaEl = null, mediaSrc = null;
 let isPlayingIntro = false;
 let visemeTimeline = null;
@@ -752,6 +810,22 @@ function ensureAudioCtx() {
     analyser.fftSize = 1024;
     analyser.smoothingTimeConstant = 0.52;
     freqData = new Uint8Array(analyser.frequencyBinCount);
+    // Cadena vocal de Mariano (CADENA_VOZ_CLON en Web Audio, $0, latencia 0):
+    // highpass 80 Hz -> graves cálidos +3.5 dB en 140 Hz -> suavizado agudos -3 dB en 3500 Hz -> compresor 2.5:1
+    const hp = audioCtx.createBiquadFilter();
+    hp.type = 'highpass'; hp.frequency.value = 80;
+    const lowWarm = audioCtx.createBiquadFilter();
+    lowWarm.type = 'peaking'; lowWarm.frequency.value = 140; lowWarm.Q.value = 0.9; lowWarm.gain.value = 3.5;
+    const highSoft = audioCtx.createBiquadFilter();
+    highSoft.type = 'highshelf'; highSoft.frequency.value = 3500; highSoft.gain.value = -3.0;
+    const comp = audioCtx.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 2.5; comp.attack.value = 0.008; comp.release.value = 0.16;
+    hp.connect(lowWarm);
+    lowWarm.connect(highSoft);
+    highSoft.connect(comp);
+    comp.connect(analyser);
+    analyser.connect(audioCtx.destination);
+    voiceEqIn = hp;
   }
   if (audioCtx.state === 'suspended') audioCtx.resume();
 }
@@ -1003,8 +1077,7 @@ class PcmPlayer {
     buf.copyToChannel(floats, 0);
     const src = audioCtx.createBufferSource();
     src.buffer = buf;
-    src.connect(analyser);
-    analyser.connect(audioCtx.destination);
+    src.connect(voiceEqIn || analyser);
     const now = audioCtx.currentTime;
     const startAt = Math.max(now + 0.015, this.nextTime);
     this.nextTime = startAt + buf.duration;
@@ -1027,8 +1100,7 @@ class PcmPlayer {
       const decoded = await audioCtx.decodeAudioData(ab);
       const src = audioCtx.createBufferSource();
       src.buffer = decoded;
-      src.connect(analyser);
-      analyser.connect(audioCtx.destination);
+      src.connect(voiceEqIn || analyser);
       this.sources.add(src);
       return await new Promise((resolve) => {
         src.onended = () => {
@@ -1087,7 +1159,7 @@ class CerebroLiveClient {
     this.sesionId = this.newUuid();
     if (liveActive) setHoloState('thinking', intento === 1 ? 'Probando modelo respaldo…' : 'Conectando Modo Live…');
     try {
-      const body = { intento };
+      const body = { intento, voz: selectedVoice };
       if (reanudar) body.reanudar = reanudar;
       const res = await liveFetch('sesion', body);
       if (!res.ok || !res.data.ws_url) {
@@ -1305,7 +1377,7 @@ class CerebroLiveClient {
     if (!hasLiveAuth || !liveActive) return;
     setHoloState('thinking', 'Procesando turno…');
     const wav = encodeWav16k(int16Samples);
-    const body = { audio_b64: bytesToBase64(wav), mime: 'audio/wav', turno_id: this.newUuid() };
+    const body = { audio_b64: bytesToBase64(wav), mime: 'audio/wav', turno_id: this.newUuid(), voz: selectedVoice };
     if (pendingConfirmId) body.pendiente_id = pendingConfirmId;
     const res = await liveFetch('turno', body);
     if (!liveActive) return;
@@ -1588,6 +1660,18 @@ async function fetchEstado() {
   }
 }
 refreshBtn.addEventListener('click', () => { haptic('light'); fetchEstado(); });
+voicePill.addEventListener('click', async () => {
+  haptic('light');
+  voiceIdx = (voiceIdx + 1) % VOICE_PROFILES.length;
+  selectedVoice = VOICE_PROFILES[voiceIdx].id;
+  voiceTxt.textContent = VOICE_PROFILES[voiceIdx].label;
+  try { localStorage.setItem('cerebro_voz', selectedVoice); } catch {}
+  showSubtitle('Voz', 'Perfil ' + VOICE_PROFILES[voiceIdx].label + ' (graves calibrados)');
+  if (liveActive && !liveClient.fallbackMode) {
+    liveClient.closeSocket();
+    await liveClient.connect(0);
+  }
+});
 fetchEstado();
 setInterval(fetchEstado, 15000);
 
@@ -1666,14 +1750,25 @@ function animate() {
   sharedUniforms.uVisemeFV.value = curV[4];
   sharedUniforms.uEnergy.value += (audioE - sharedUniforms.uEnergy.value) * (1 - Math.exp(-dt * 12.0));
 
-  // Aplicar visemas si el .glb tiene morphTargets estándar (ARKit / Oculus)
+  // Aplicar visemas y parpadeo si el .glb tiene morphTargets (propios de busto 360° o ARKit)
   if (glbMorphMeshes.length) {
+    const vKeys = [null, 'viseme_A', 'viseme_E', 'viseme_I', 'viseme_O', 'viseme_U', 'viseme_MPB', 'viseme_FV'];
+    const morphSmooth = 1 - Math.exp(-dt * 18.0);
     for (const m of glbMorphMeshes) {
       const dict = m.morphTargetDictionary;
-      if (dict.jawOpen != null) m.morphTargetInfluences[dict.jawOpen] = curV[0] * 0.85;
-      if (dict.mouthFunnel != null) m.morphTargetInfluences[dict.mouthFunnel] = curV[2] * 0.8;
-      if (dict.mouthSmileLeft != null) m.morphTargetInfluences[dict.mouthSmileLeft] = Math.max(0, curV[1]) * 0.6;
-      if (dict.mouthSmileRight != null) m.morphTargetInfluences[dict.mouthSmileRight] = Math.max(0, curV[1]) * 0.6;
+      const inf = m.morphTargetInfluences;
+      for (let vi = 1; vi < vKeys.length; vi++) {
+        const k = vKeys[vi];
+        if (dict[k] != null) {
+          const goal = (currentViseme === vi) ? Math.min(1.0, 0.55 + audioE * 0.75) : 0.0;
+          inf[dict[k]] += (goal - inf[dict[k]]) * morphSmooth;
+        }
+      }
+      if (dict.blink != null) inf[dict.blink] = sharedUniforms.uBlink.value;
+      if (dict.jawOpen != null) inf[dict.jawOpen] = curV[0] * 0.85;
+      if (dict.mouthFunnel != null) inf[dict.mouthFunnel] = curV[2] * 0.8;
+      if (dict.mouthSmileLeft != null) inf[dict.mouthSmileLeft] = Math.max(0, curV[1]) * 0.6;
+      if (dict.mouthSmileRight != null) inf[dict.mouthSmileRight] = Math.max(0, curV[1]) * 0.6;
     }
   }
 
@@ -1689,8 +1784,8 @@ function animate() {
     velX *= 0.92;
     rotY += velY;
     rotX += velX;
-    // Retorno elástico muy suave hacia el frente
-    rotY *= 0.985;
+    // En modo depth 2.5D vuelve al frente; en busto GLB 360° se queda donde lo giraste (doble toque recentra)
+    if (activeMode !== 'glb') rotY *= 0.985;
     rotX += (0.02 - rotX) * 0.025;
   }
   const idleSwayY = Math.sin(elapsed * 0.65) * 0.055 + (holoState === 'speaking' ? Math.sin(elapsed * 3.1) * 0.028 * audioE : 0);
