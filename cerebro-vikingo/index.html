@@ -313,6 +313,9 @@ const sharedUniforms = {
   uEyeL: { value: new THREE.Vector2(FACE_META.eyeL[0], FACE_META.eyeL[1]) },
   uEyeR: { value: new THREE.Vector2(FACE_META.eyeR[0], FACE_META.eyeR[1]) },
   uMouth: { value: new THREE.Vector2(FACE_META.mouth[0], FACE_META.mouth[1]) },
+  uMouthGlb: { value: new THREE.Vector2(FACE_META.mouth[0], 1.0 - FACE_META.mouth[1]) },
+  uEyeLGlb: { value: new THREE.Vector2(FACE_META.eyeL[0], 1.0 - FACE_META.eyeL[1]) },
+  uEyeRGlb: { value: new THREE.Vector2(FACE_META.eyeR[0], 1.0 - FACE_META.eyeR[1]) },
   uMouthW: { value: FACE_META.mouthW },
   uChinY: { value: FACE_META.chinY }
 };
@@ -515,6 +518,16 @@ const glbFragmentShader = /* glsl */ `
   uniform float uStateMode;
   uniform float uEnergy;
   uniform float uPulse;
+  uniform float uBlink;
+  uniform float uVisemeOpen;
+  uniform float uVisemeWide;
+  uniform float uVisemeRound;
+  uniform float uVisemePress;
+  uniform float uVisemeFV;
+  uniform vec2 uMouthGlb;
+  uniform vec2 uEyeLGlb;
+  uniform vec2 uEyeRGlb;
+  uniform float uMouthW;
   varying vec2 vUv;
   varying vec3 vNormalView;
   varying vec3 vViewPos;
@@ -532,8 +545,36 @@ const glbFragmentShader = /* glsl */ `
     vec3 col;
     float alpha;
     if (uHasGlbMap > 0.5) {
-      vec4 tex = texture2D(uGlbMap, vUv);
+      // En glTF (flipY=false): vUv.y crece hacia abajo (dv < 0 arriba de la boca, dv > 0 abajo)
+      vec2 uv = vUv;
+      vec2 relM = uv - uMouthGlb;
+      float halfW = max(0.036, uMouthW * 0.50);
+      float mx = relM.x / halfW;
+      float my = relM.y / 0.030;
+      float mGauss = exp(-(mx * mx * 0.92 + my * my * 0.72));
+
+      // 1) Articulación UV sutil de labios en sincronía con los morph targets 3D (sin estirar la barba)
+      float lipSide = smoothstep(-0.007, 0.007, relM.y) * 2.0 - 1.0; // -1 labio superior, +1 labio inferior
+      uv.y -= lipSide * mGauss * (uVisemeOpen * 0.0065 - uVisemePress * 0.0035);
+      // En F/V el labio inferior se mete sutilmente bajo el superior
+      float lowerBand = smoothstep(-0.003, 0.012, relM.y) * mGauss;
+      uv.y += lowerBand * (uVisemeFV * 0.006);
+      // Estiramiento lateral natural (E/I) y redondeo suave (O/U)
+      uv.x -= relM.x * mGauss * (uVisemeWide * 0.055 - uVisemeRound * 0.070);
+
+      // 2) Parpadeo nítido en textura sobre ojos reales
+      vec2 dEL = (uv - uEyeLGlb) / vec2(0.048, 0.022);
+      vec2 dER = (uv - uEyeRGlb) / vec2(0.048, 0.022);
+      float eyeMask = max(exp(-dot(dEL, dEL)), exp(-dot(dER, dER)));
+      if (uBlink > 0.01) {
+        float pullL = (uv.y - uEyeLGlb.y) * exp(-dot(dEL, dEL));
+        float pullR = (uv.y - uEyeRGlb.y) * exp(-dot(dER, dER));
+        uv.y -= (pullL + pullR) * uBlink * 0.52;
+      }
+
+      vec4 tex = texture2D(uGlbMap, uv);
       if (tex.a < 0.04) discard;
+
       // Iluminación 3D de estudio (key light + fill frío) para volumen real en nariz, pómulos, barba y trenza
       vec3 Lkey = normalize(vec3(0.38, 0.50, 0.78));
       vec3 Lfill = normalize(vec3(-0.60, 0.16, 0.68));
@@ -541,6 +582,33 @@ const glbFragmentShader = /* glsl */ `
       float diffFill = clamp(dot(N, Lfill), 0.0, 1.0);
       vec3 studioLight = vec3(0.68) + vec3(0.42, 0.40, 0.38) * diffKey + vec3(0.11, 0.16, 0.20) * diffFill;
       vec3 litTex = tex.rgb * studioLight;
+
+      // 3) Cavidad bucal anatómica realista (proporción natural al hablar, nunca exagerada)
+      float openAmt = clamp(uVisemeOpen * 0.95 + uVisemeRound * 0.08, 0.0, 1.0);
+      float cavHalfW = max(0.016, uMouthW * (0.31 + uVisemeWide * 0.06 - uVisemeRound * 0.095));
+      float cavHalfH = max(0.0014, 0.0014 + openAmt * 0.0092);
+      float cavCenterY = uMouthGlb.y + 0.002 + openAmt * 0.0022;
+      vec2 cavRel = vec2((vUv.x - uMouthGlb.x) / cavHalfW, (vUv.y - cavCenterY) / cavHalfH);
+      // Forma almendrada humana (más cerrada en las comisuras, redondeada en O/U)
+      float almond = mix(0.28, 0.04, clamp(uVisemeRound, 0.0, 1.0));
+      float cavDist = length(cavRel * vec2(1.0, 1.0 + almond * cavRel.x * cavRel.x));
+      float cavMask = smoothstep(1.02, 0.36, cavDist) * smoothstep(0.08, 0.26, openAmt);
+      float rimShadow = smoothstep(1.30, 0.72, cavDist) * (1.0 - cavMask * 0.85) * smoothstep(0.08, 0.30, openAmt);
+
+      // Interior oral cálido profundo y natural (sin mancha blanca artificial)
+      vec3 oralDeep = vec3(0.055, 0.025, 0.028);
+      vec3 oralInner = vec3(0.16, 0.075, 0.078);
+      float innerGrad = smoothstep(-0.2, 0.95, cavRel.y) * smoothstep(0.9, 0.15, abs(cavRel.x));
+      vec3 oralCol = mix(oralDeep, oralInner, innerGrad * 0.35);
+
+      // Sombra de comisura en compresión bilabial (M/P/B)
+      float pressLine = exp(-pow(relM.y / 0.0040, 2.0)) * exp(-pow(mx, 2.0) * 1.15) * clamp(uVisemePress, 0.0, 1.0);
+      litTex *= (1.0 - rimShadow * 0.32 - pressLine * 0.28);
+      litTex = mix(litTex, oralCol, cavMask * 0.86);
+
+      // Sombra sutil de párpado al parpadear
+      litTex = mix(litTex, litTex * 0.68, eyeMask * uBlink * 0.48);
+
       // Conservar ~91% del color fotográfico real de Mariano + tinte holográfico sutil
       float lum = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
       vec3 holoGrade = mix(uHoloColor, uAccentColor, 0.35) * (0.38 + lum * 0.95);
@@ -620,7 +688,7 @@ let glbMorphMeshes = [];
 
 async function initHologramGeometry() {
   // 1) Intentar cargar vikingo_busto.glb primero
-  const glbUrl = assetBase + 'vikingo_busto.glb?v=2';
+  const glbUrl = assetBase + 'vikingo_busto.glb?v=3';
   try {
     const head = await fetch(glbUrl, { method: 'HEAD' });
     if (head.ok) {
@@ -799,13 +867,18 @@ window.addEventListener('resize', () => {
 // ============================================================================
 // 3) AUDIO + LIP-SYNC REAL POR 8 VISEMAS (FONEMAS GRABADOS + FORMANTES EN VIVO)
 // ============================================================================
-let audioCtx = null, analyser = null, freqData = null, voiceEqIn = null;
+let audioCtx = null, analyser = null, lipAnalyser = null, freqData = null, lipFreqData = null, lipTimeData = null, voiceEqIn = null;
 let mediaEl = null, mediaSrc = null;
 let isPlayingIntro = false;
 let visemeTimeline = null;
 let currentViseme = 0;
-let prevEnergy = 0;
+let prevNormRms = 0;
+let speechPeak = 0.085;
+let plosiveHold = 0;
 const curV = [0, 0, 0, 0, 0]; // [open, wide, round, press, fv]
+const curMorph = [0, 0, 0, 0, 0, 0, 0, 0]; // [REST, A, E, I, O, U, MPB, FV]
+const forcedVisemeParam = (qs.get('viseme') || '').toUpperCase().trim();
+const forcedVisemeIdx = ({ A: 1, E: 2, I: 3, O: 4, U: 5, MPB: 6, FV: 7 })[forcedVisemeParam] || 0;
 
 // Cargar timeline real de fonemas de presentacion_cerebro.ogg
 fetch(assetBase + 'presentacion_visemas.json')
@@ -817,9 +890,16 @@ function ensureAudioCtx() {
   if (!audioCtx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     audioCtx = new AC();
+    // Analizador dedicado PRE-EQ (sin coloración de graves/agudos) para formantes F1/F2/F3 exactos y baja latencia
+    lipAnalyser = audioCtx.createAnalyser();
+    lipAnalyser.fftSize = 2048;
+    lipAnalyser.smoothingTimeConstant = 0.22;
+    lipFreqData = new Uint8Array(lipAnalyser.frequencyBinCount);
+    lipTimeData = new Float32Array(lipAnalyser.fftSize);
+
     analyser = audioCtx.createAnalyser();
     analyser.fftSize = 1024;
-    analyser.smoothingTimeConstant = 0.52;
+    analyser.smoothingTimeConstant = 0.35;
     freqData = new Uint8Array(analyser.frequencyBinCount);
     // Cadena vocal de Mariano (CADENA_VOZ_CLON en Web Audio, $0, latencia 0):
     // highpass 80 Hz -> graves cálidos +3.5 dB en 140 Hz -> suavizado agudos -3 dB en 3500 Hz -> compresor 2.5:1
@@ -831,6 +911,7 @@ function ensureAudioCtx() {
     highSoft.type = 'highshelf'; highSoft.frequency.value = 3500; highSoft.gain.value = -3.0;
     const comp = audioCtx.createDynamicsCompressor();
     comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 2.5; comp.attack.value = 0.008; comp.release.value = 0.16;
+    hp.connect(lipAnalyser);
     hp.connect(lowWarm);
     lowWarm.connect(highSoft);
     highSoft.connect(comp);
@@ -841,45 +922,115 @@ function ensureAudioCtx() {
   if (audioCtx.state === 'suspended') audioCtx.resume();
 }
 
-// Clasificador de 8 visemas por bandas de formantes F1/F2/F3 en Web Audio API
-function classifyVisemeFromAnalyser() {
-  if (!analyser || !freqData || !audioCtx) return { v: 0, e: 0 };
-  analyser.getByteFrequencyData(freqData);
+// Motor continuo de 8 visemas calibrado para español rioplatense (F1/F2/F3 pre-EQ + RMS/ZCR + coarticulación)
+function analyzeLiveVisemes() {
+  const weights = [0, 0, 0, 0, 0, 0, 0, 0];
+  const srcAnalyser = lipAnalyser || analyser;
+  const fBuf = lipAnalyser ? lipFreqData : freqData;
+  if (!srcAnalyser || !fBuf || !audioCtx) return { v: 0, e: 0, weights };
+
+  srcAnalyser.getByteFrequencyData(fBuf);
+  let rms = 0;
+  let zcr = 0;
+  if (lipTimeData && lipAnalyser) {
+    lipAnalyser.getFloatTimeDomainData(lipTimeData);
+    let sumSq = 0;
+    let crossings = 0;
+    let prevS = lipTimeData[0];
+    for (let i = 0; i < lipTimeData.length; i++) {
+      const s = lipTimeData[i];
+      sumSq += s * s;
+      if ((s >= 0 && prevS < 0) || (s < 0 && prevS >= 0)) crossings++;
+      prevS = s;
+    }
+    rms = Math.sqrt(sumSq / lipTimeData.length);
+    zcr = crossings / lipTimeData.length;
+  }
+
   const nyq = audioCtx.sampleRate / 2;
-  const binHz = nyq / freqData.length;
+  const binHz = nyq / fBuf.length;
   const band = (f0, f1) => {
     const i0 = Math.max(0, Math.floor(f0 / binHz));
-    const i1 = Math.min(freqData.length - 1, Math.ceil(f1 / binHz));
-    let sum = 0, n = 0;
-    for (let i = i0; i <= i1; i++) { sum += freqData[i]; n++; }
-    return n ? (sum / (n * 255)) : 0;
+    const i1 = Math.min(fBuf.length - 1, Math.ceil(f1 / binHz));
+    let sum = 0, peak = 0, n = 0;
+    for (let i = i0; i <= i1; i++) {
+      const val = fBuf[i] / 255;
+      sum += val;
+      if (val > peak) peak = val;
+      n++;
+    }
+    return n ? (sum / n) * 0.65 + peak * 0.35 : 0;
   };
-  const bLow = band(120, 380);      // fundamental + F1 bajo (U, I)
-  const bF1Mid = band(380, 680);    // F1 medio (E, O)
-  const bF1High = band(680, 1080);  // F1 alto (A)
-  const bF2Low = band(750, 1300);   // F2 bajo (O, U)
-  const bF2High = band(1750, 3100); // F2 alto (E, I)
-  const bFric = band(3200, 6800);   // fricativas (F/V, S)
 
-  const energy = Math.min(1, bLow * 0.45 + bF1Mid * 0.55 + bF1High * 0.5 + bF2High * 0.35 + bFric * 0.25);
-  let v = 0;
-  if (energy < 0.065) {
-    v = 0; // REST
-  } else if (prevEnergy - energy > 0.14 && energy < 0.22) {
-    v = 6; // M/P/B (cierre bilabial transiente)
-  } else if (bFric > bF1High * 1.12 && bFric > 0.16) {
-    v = 7; // F/V
-  } else if (bF1High >= bF1Mid * 0.92 && bF1High > 0.20) {
-    v = 1; // A
-  } else if (bF2High > bF2Low * 1.18) {
-    v = (bF1Mid > bLow * 0.95) ? 2 : 3; // E vs I
-  } else if (bF2Low >= bF2High * 0.95) {
-    v = (bF1Mid > bLow * 0.85) ? 4 : 5; // O vs U
-  } else {
-    v = 2; // E neutro
+  // Bandas calibradas para formantes masculinos en español (es-AR)
+  const bF0    = band(100, 260);   // fundamental / resonancia nasal (M/N)
+  const bF1Lo  = band(260, 430);   // F1 bajo (I, U)
+  const bF1Mid = band(430, 660);   // F1 medio (E, O)
+  const bF1Hi  = band(660, 1040);  // F1 alto (A)
+  const bF2Lo  = band(720, 1220);  // F2 bajo (O, U)
+  const bF2Mid = band(1220, 1780); // F2 central (A)
+  const bF2Hi  = band(1780, 3050); // F2 alto (E, I)
+  const bFric  = band(3100, 7200); // fricativas / sibilantes (F/V, S)
+
+  const specE = Math.min(1, bF0 * 0.25 + bF1Lo * 0.35 + bF1Mid * 0.55 + bF1Hi * 0.55 + bF2Hi * 0.35 + bFric * 0.25);
+  const rawLoud = lipTimeData ? Math.max(rms * 4.2, specE * 0.65) : specE;
+  speechPeak = Math.max(rawLoud, speechPeak * 0.992, 0.085);
+  const normRms = Math.max(0, Math.min(1, (rawLoud - 0.012) / Math.max(0.05, speechPeak - 0.012)));
+
+  if (normRms < 0.055) {
+    prevNormRms = normRms;
+    plosiveHold = Math.max(0, plosiveHold - 1);
+    return { v: 0, e: normRms, weights };
   }
-  prevEnergy = energy;
-  return { v, e: energy };
+
+  // Detector de cierre bilabial / nasal (M, P, B) por caída rápida de envolvente o murmullo nasal
+  const energyDrop = prevNormRms - normRms;
+  const isNasal = bF0 > 0.24 && (bF1Mid + bF1Hi) < bF0 * 0.68 && normRms < 0.55;
+  if ((energyDrop > 0.17 && normRms < 0.38) || isNasal) {
+    plosiveHold = 2;
+  } else if (plosiveHold > 0) {
+    plosiveHold--;
+  }
+
+  // Puntuaciones continuas para coarticulación realista (top-2 blend)
+  const scores = [
+    0,
+    Math.max(0, bF1Hi * 1.35 + bF2Mid * 0.55 - bF1Lo * 0.32 - bFric * 0.25),                         // 1 A
+    Math.max(0, bF1Mid * 0.95 + bF2Hi * 0.95 - bF2Lo * 0.35),                                        // 2 E
+    Math.max(0, bF1Lo * 0.75 + bF2Hi * 1.25 - bF1Hi * 0.55 - bF2Lo * 0.25),                          // 3 I
+    Math.max(0, bF1Mid * 0.95 + bF2Lo * 1.10 - bF2Hi * 0.55),                                        // 4 O
+    Math.max(0, bF1Lo * 1.15 + bF2Lo * 0.95 - bF1Hi * 0.55 - bF2Hi * 0.60),                          // 5 U
+    plosiveHold > 0 ? (0.85 + (isNasal ? 0.25 : 0)) : 0,                                             // 6 M/P/B
+    (bFric > 0.11 && (zcr > 0.14 || bFric > bF1Hi * 0.72)) ? (bFric * 1.65 + zcr * 0.85) : 0,        // 7 F/V
+  ];
+
+  // Seleccionar top-2 visemas para coarticulación orgánica sin saltos duros
+  let top1 = 1, top2 = 2, s1 = -1, s2 = -1;
+  for (let i = 1; i <= 7; i++) {
+    if (scores[i] > s1) { s2 = s1; top2 = top1; s1 = scores[i]; top1 = i; }
+    else if (scores[i] > s2) { s2 = scores[i]; top2 = i; }
+  }
+
+  // Curva perceptual de apertura: rango dinámico real entre sílabas suaves y acentuadas
+  const amp = Math.min(1.0, Math.pow(normRms, 0.60) * 1.08);
+  if (s1 > 0.02) {
+    if (top1 === 6 || top1 === 7) {
+      weights[top1] = Math.min(1.0, 0.45 + amp * 0.65);
+      if (s2 > s1 * 0.55 && top2 <= 5) weights[top2] = amp * 0.28;
+    } else {
+      const sumTop = s1 + Math.max(0, s2 * 0.65);
+      weights[top1] = amp * (s1 / sumTop);
+      if (s2 > s1 * 0.48) {
+        weights[top2] = amp * ((s2 * 0.65) / sumTop);
+      }
+    }
+  } else {
+    weights[2] = amp * 0.45;
+    top1 = 2;
+  }
+
+  prevNormRms = normRms;
+  return { v: top1, e: normRms, weights };
 }
 
 async function togglePresentationAudio() {
@@ -896,6 +1047,7 @@ async function togglePresentationAudio() {
       mediaEl.crossOrigin = 'anonymous';
       mediaEl.preload = 'auto';
       mediaSrc = audioCtx.createMediaElementSource(mediaEl);
+      if (lipAnalyser) mediaSrc.connect(lipAnalyser);
       mediaSrc.connect(analyser);
       analyser.connect(audioCtx.destination);
       mediaEl.onended = () => stopPresentationAudio();
@@ -1713,32 +1865,47 @@ function animate() {
     }
   }
 
-  // 2) Determinar visema objetivo + energía
+  // 2) Determinar pesos continuos de visemas + energía (coarticulación real + baja latencia)
   let targetV = 0;
   let audioE = 0.08;
+  const targetWeights = [0, 0, 0, 0, 0, 0, 0, 0];
   const micE = micRmsNow;
 
-  if (isPlayingIntro && mediaEl && !mediaEl.paused) {
-    const liveAnal = classifyVisemeFromAnalyser();
+  if (forcedVisemeIdx > 0) {
+    targetV = forcedVisemeIdx;
+    audioE = 0.85;
+    targetWeights[forcedVisemeIdx] = 0.95;
+  } else if (isPlayingIntro && mediaEl && !mediaEl.paused) {
+    const liveAnal = analyzeLiveVisemes();
     if (visemeTimeline && visemeTimeline.frames && visemeTimeline.frames.length) {
-      const idx = Math.min(visemeTimeline.frames.length - 1, Math.floor(mediaEl.currentTime * visemeTimeline.fps));
-      const [vId, eTimeline] = visemeTimeline.frames[idx] || [0, 0];
-      targetV = vId;
-      audioE = Math.max(eTimeline, liveAnal.e * 0.85);
+      const fFloat = mediaEl.currentTime * visemeTimeline.fps;
+      const idx = Math.min(visemeTimeline.frames.length - 1, Math.floor(fFloat));
+      const idxNext = Math.min(visemeTimeline.frames.length - 1, idx + 2); // anticipación +40 ms (coarticulación)
+      const [vNow, eNow] = visemeTimeline.frames[idx] || [0, 0];
+      const [vNxt, eNxt] = visemeTimeline.frames[idxNext] || [0, 0];
+      const liveEnv = Math.max(eNow, liveAnal.e * 0.92);
+      const amp = Math.min(1.0, Math.pow(Math.max(0, liveEnv), 0.62) * 1.08);
+      if (vNow > 0 && liveEnv > 0.04) targetWeights[vNow] += amp * 0.72;
+      if (vNxt > 0 && eNxt > 0.04) targetWeights[vNxt] += Math.min(1.0, Math.pow(eNxt, 0.62)) * 0.34;
+      targetV = vNow || vNxt;
+      audioE = liveEnv;
     } else {
       targetV = liveAnal.v;
       audioE = liveAnal.e;
+      for (let i = 1; i <= 7; i++) targetWeights[i] = liveAnal.weights[i];
     }
   } else if (holoState === 'speaking') {
-    if (analyser && (pcmPlayer.isPlaying || (mediaEl && !mediaEl.paused))) {
-      const liveAnal = classifyVisemeFromAnalyser();
+    if ((lipAnalyser || analyser) && (pcmPlayer.isPlaying || (mediaEl && !mediaEl.paused))) {
+      const liveAnal = analyzeLiveVisemes();
       targetV = liveAnal.v;
       audioE = liveAnal.e;
+      for (let i = 1; i <= 7; i++) targetWeights[i] = liveAnal.weights[i];
     } else {
       // Demo visual de los 8 visemas cuando se prueba el estado "Hablando" sin audio
       const seq = [1, 6, 2, 4, 7, 3, 5, 1, 6, 0];
       targetV = seq[Math.floor(elapsed * 5.2) % seq.length];
-      audioE = targetV === 0 ? 0.08 : 0.45 + 0.25 * Math.sin(elapsed * 14.0);
+      audioE = targetV === 0 ? 0.08 : 0.55 + 0.28 * Math.sin(elapsed * 14.0);
+      if (targetV > 0) targetWeights[targetV] = Math.min(1.0, 0.50 + audioE * 0.55);
     }
   } else if (holoState === 'listening') {
     audioE = 0.16 + micE * 0.55 + 0.08 * Math.sin(elapsed * 4.5);
@@ -1749,37 +1916,43 @@ function animate() {
   }
 
   currentViseme = targetV;
-  const tgt = VISEME_TARGETS[targetV] || VISEME_TARGETS[0];
-  const smooth = 1 - Math.exp(-dt * 18.0);
-  for (let i = 0; i < 5; i++) {
-    curV[i] += (tgt[i] - curV[i]) * smooth;
+  // Suavizado asimétrico: ataque rápido (34/s) para sílabas nítidas + relajación natural (19/s)
+  const atk = forcedVisemeIdx > 0 ? 1.0 : (1 - Math.exp(-dt * 34.0));
+  const rel = forcedVisemeIdx > 0 ? 1.0 : (1 - Math.exp(-dt * 19.0));
+  for (let vi = 1; vi <= 7; vi++) {
+    const goal = Math.max(0, Math.min(1.0, targetWeights[vi]));
+    const rate = goal > curMorph[vi] ? atk : rel;
+    curMorph[vi] += (goal - curMorph[vi]) * rate;
+  }
+
+  // Derivar uniforms del shader directamente desde los pesos combinados para bloqueo 1:1 entre malla 3D y cavidad bucal
+  for (let k = 0; k < 5; k++) {
+    let acc = 0;
+    for (let vi = 1; vi <= 7; vi++) acc += curMorph[vi] * VISEME_TARGETS[vi][k];
+    curV[k] = k === 1 ? Math.max(-1.0, Math.min(1.0, acc)) : Math.max(0.0, Math.min(1.0, acc));
   }
   sharedUniforms.uVisemeOpen.value = curV[0];
   sharedUniforms.uVisemeWide.value = curV[1];
   sharedUniforms.uVisemeRound.value = curV[2];
   sharedUniforms.uVisemePress.value = curV[3];
   sharedUniforms.uVisemeFV.value = curV[4];
-  sharedUniforms.uEnergy.value += (audioE - sharedUniforms.uEnergy.value) * (1 - Math.exp(-dt * 12.0));
+  sharedUniforms.uEnergy.value += (audioE - sharedUniforms.uEnergy.value) * (1 - Math.exp(-dt * 16.0));
 
-  // Aplicar visemas y parpadeo si el .glb tiene morphTargets (propios de busto 360° o ARKit)
+  // Aplicar pesos coarticulados de visemas y parpadeo a los morphTargets reales del .glb
   if (glbMorphMeshes.length) {
     const vKeys = [null, 'viseme_A', 'viseme_E', 'viseme_I', 'viseme_O', 'viseme_U', 'viseme_MPB', 'viseme_FV'];
-    const morphSmooth = 1 - Math.exp(-dt * 18.0);
     for (const m of glbMorphMeshes) {
       const dict = m.morphTargetDictionary;
       const inf = m.morphTargetInfluences;
       for (let vi = 1; vi < vKeys.length; vi++) {
         const k = vKeys[vi];
-        if (dict[k] != null) {
-          const goal = (currentViseme === vi) ? Math.min(1.0, 0.55 + audioE * 0.75) : 0.0;
-          inf[dict[k]] += (goal - inf[dict[k]]) * morphSmooth;
-        }
+        if (dict[k] != null) inf[dict[k]] = curMorph[vi];
       }
       if (dict.blink != null) inf[dict.blink] = sharedUniforms.uBlink.value;
-      if (dict.jawOpen != null) inf[dict.jawOpen] = curV[0] * 0.85;
-      if (dict.mouthFunnel != null) inf[dict.mouthFunnel] = curV[2] * 0.8;
-      if (dict.mouthSmileLeft != null) inf[dict.mouthSmileLeft] = Math.max(0, curV[1]) * 0.6;
-      if (dict.mouthSmileRight != null) inf[dict.mouthSmileRight] = Math.max(0, curV[1]) * 0.6;
+      if (dict.jawOpen != null) inf[dict.jawOpen] = curV[0] * 0.90;
+      if (dict.mouthFunnel != null) inf[dict.mouthFunnel] = curV[2] * 0.85;
+      if (dict.mouthSmileLeft != null) inf[dict.mouthSmileLeft] = Math.max(0, curV[1]) * 0.65;
+      if (dict.mouthSmileRight != null) inf[dict.mouthSmileRight] = Math.max(0, curV[1]) * 0.65;
     }
   }
 
