@@ -540,8 +540,8 @@ const glbFragmentShader = /* glsl */ `
     vec3 col;
     float alpha;
     if (uHasGlbMap > 0.5) {
-      // Atlas Dual 360°: mitad izquierda (vUv.x < 0.498) = frente con lipsync; mitad derecha = espalda/laterales
-      bool isFront = vUv.x < 0.498;
+      // Textura cilíndrica continua 360° (v5): u=0.5 es frente exacto (0°), u=0/1 espalda (180°)
+      bool isFront = abs(vUv.x - 0.5) < 0.22;
       vec2 uv = vUv;
       float eyeMask = 0.0;
       float cavMask = 0.0;
@@ -550,29 +550,28 @@ const glbFragmentShader = /* glsl */ `
       vec3 oralCol = vec3(0.055, 0.025, 0.028);
 
       if (isFront) {
-        // Mapear coordenadas faciales originales [0..1] a la mitad izquierda del atlas [0.001..0.499]
-        vec2 mPos = vec2(uMouthGlb.x * 0.498 + 0.001, uMouthGlb.y);
-        vec2 eL = vec2(uEyeLGlb.x * 0.498 + 0.001, uEyeLGlb.y);
-        vec2 eR = vec2(uEyeRGlb.x * 0.498 + 0.001, uEyeRGlb.y);
-        float mW = uMouthW * 0.498;
+        // Coordenadas faciales exactas en el espacio UV cilíndrico 360° (v5)
+        vec2 mPos = vec2(0.50000, 0.43226);
+        vec2 eL = vec2(0.43421, 0.28387);
+        vec2 eR = vec2(0.55921, 0.28387);
+        float mW = 0.12500;
 
         vec2 relM = uv - mPos;
-        float halfW = max(0.018, mW * 0.50);
+        float halfW = max(0.024, mW * 0.50);
         float mx = relM.x / halfW;
-        float my = relM.y / 0.030;
+        float my = relM.y / 0.034;
         float mGauss = exp(-(mx * mx * 0.92 + my * my * 0.72));
 
         // 1) Articulación UV sutil de labios en sincronía con los morph targets 3D
-        float lipSide = smoothstep(-0.007, 0.007, relM.y) * 2.0 - 1.0;
-        uv.y -= lipSide * mGauss * (uVisemeOpen * 0.0065 - uVisemePress * 0.0035);
-        float lowerBand = smoothstep(-0.003, 0.012, relM.y) * mGauss;
-        uv.y += lowerBand * (uVisemeFV * 0.006);
-        uv.x -= relM.x * mGauss * (uVisemeWide * 0.055 - uVisemeRound * 0.070);
-        uv.x = clamp(uv.x, 0.001, 0.497);
+        float lipSide = smoothstep(-0.008, 0.008, relM.y) * 2.0 - 1.0;
+        uv.y -= lipSide * mGauss * (uVisemeOpen * 0.0075 - uVisemePress * 0.0040);
+        float lowerBand = smoothstep(-0.003, 0.014, relM.y) * mGauss;
+        uv.y += lowerBand * (uVisemeFV * 0.007);
+        uv.x -= relM.x * mGauss * (uVisemeWide * 0.065 - uVisemeRound * 0.080);
 
         // 2) Parpadeo nítido en textura sobre ojos reales
-        vec2 dEL = (uv - eL) / vec2(0.024, 0.022);
-        vec2 dER = (uv - eR) / vec2(0.024, 0.022);
+        vec2 dEL = (uv - eL) / vec2(0.026, 0.024);
+        vec2 dER = (uv - eR) / vec2(0.026, 0.024);
         eyeMask = max(exp(-dot(dEL, dEL)), exp(-dot(dER, dER)));
         if (uBlink > 0.01) {
           float pullL = (uv.y - eL.y) * exp(-dot(dEL, dEL));
@@ -582,9 +581,9 @@ const glbFragmentShader = /* glsl */ `
 
         // 3) Cavidad bucal anatómica realista
         float openAmt = clamp(uVisemeOpen * 0.95 + uVisemeRound * 0.08, 0.0, 1.0);
-        float cavHalfW = max(0.008, mW * (0.31 + uVisemeWide * 0.06 - uVisemeRound * 0.095));
-        float cavHalfH = max(0.0014, 0.0014 + openAmt * 0.0092);
-        float cavCenterY = mPos.y + 0.002 + openAmt * 0.0022;
+        float cavHalfW = max(0.010, mW * (0.31 + uVisemeWide * 0.06 - uVisemeRound * 0.095));
+        float cavHalfH = max(0.0016, 0.0016 + openAmt * 0.0105);
+        float cavCenterY = mPos.y + 0.002 + openAmt * 0.0025;
         vec2 cavRel = vec2((vUv.x - mPos.x) / cavHalfW, (vUv.y - cavCenterY) / cavHalfH);
         float almond = mix(0.28, 0.04, clamp(uVisemeRound, 0.0, 1.0));
         float cavDist = length(cavRel * vec2(1.0, 1.0 + almond * cavRel.x * cavRel.x));
@@ -593,7 +592,7 @@ const glbFragmentShader = /* glsl */ `
         vec3 oralInner = vec3(0.16, 0.075, 0.078);
         float innerGrad = smoothstep(-0.2, 0.95, cavRel.y) * smoothstep(0.9, 0.15, abs(cavRel.x));
         oralCol = mix(oralCol, oralInner, innerGrad * 0.35);
-        pressLine = exp(-pow(relM.y / 0.0040, 2.0)) * exp(-pow(mx, 2.0) * 1.15) * clamp(uVisemePress, 0.0, 1.0);
+        pressLine = exp(-pow(relM.y / 0.0045, 2.0)) * exp(-pow(mx, 2.0) * 1.15) * clamp(uVisemePress, 0.0, 1.0);
       }
 
       vec4 tex = texture2D(uGlbMap, uv);
@@ -690,7 +689,7 @@ let glbMorphMeshes = [];
 
 async function initHologramGeometry() {
   // 1) Intentar cargar vikingo_busto.glb primero
-  const glbUrl = assetBase + 'vikingo_busto.glb?v=4';
+  const glbUrl = assetBase + 'vikingo_busto.glb?v=5';
   try {
     const head = await fetch(glbUrl, { method: 'HEAD' });
     if (head.ok) {
