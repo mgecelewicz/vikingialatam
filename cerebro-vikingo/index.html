@@ -523,27 +523,39 @@ const glbFragmentShader = /* glsl */ `
     vec3 N = normalize(vNormalView);
     vec3 V = normalize(vViewPos);
     float ndotv = clamp(abs(dot(N, V)), 0.0, 1.0);
-    float fresnel = pow(1.0 - ndotv, 2.05);
-    float scanSpeed = (uStateMode == 2.0) ? 4.8 : (uStateMode == 4.0 ? 3.2 : 1.6);
-    float scan = 0.92 + 0.08 * sin(vWorldPos.y * 115.0 - uTime * scanSpeed * 2.2);
-    float sweep = smoothstep(0.08, 0.0, abs(fract(vWorldPos.y * 0.45 - uTime * 0.18 * (1.0 + uStateMode * 0.35)) - 0.5));
+    // Borde Fresnel fino y nítido (sin efecto burbuja/globo sobre la cara)
+    float rimTight = pow(1.0 - ndotv, 4.8);
+    float scanSpeed = (uStateMode == 2.0) ? 4.2 : (uStateMode == 4.0 ? 2.8 : 1.4);
+    // Micro-scanlines finas y sutiles (sin franjas gruesas borrosas)
+    float scan = 0.968 + 0.032 * sin(vWorldPos.y * 220.0 - uTime * scanSpeed * 2.4);
+    float sweep = smoothstep(0.055, 0.0, abs(fract(vWorldPos.y * 0.48 - uTime * 0.16 * (1.0 + uStateMode * 0.3)) - 0.5));
     vec3 col;
     float alpha;
     if (uHasGlbMap > 0.5) {
-      vec3 texCol = texture2D(uGlbMap, vUv).rgb;
-      float lum = dot(texCol, vec3(0.299, 0.587, 0.114));
-      vec3 holoTint = mix(uHoloColor * (0.45 + lum * 1.15), uAccentColor * (0.65 + lum * 0.9), 0.35);
-      col = mix(texCol, holoTint, 0.32) * scan;
-      col += uAccentColor * sweep * (0.12 + uEnergy * 0.16);
-      col += mix(uHoloColor, uAccentColor, 0.55) * fresnel * (0.88 + uEnergy * 0.55 + uPulse * 0.6);
-      // Desvanecimiento holográfico suave en la base del busto
-      float botFade = smoothstep(-1.08, -0.84, vWorldPos.y);
-      alpha = clamp((0.88 + fresnel * 0.12) * botFade, 0.0, 0.98);
+      vec4 tex = texture2D(uGlbMap, vUv);
+      if (tex.a < 0.04) discard;
+      // Iluminación 3D de estudio (key light + fill frío) para volumen real en nariz, pómulos, barba y trenza
+      vec3 Lkey = normalize(vec3(0.38, 0.50, 0.78));
+      vec3 Lfill = normalize(vec3(-0.60, 0.16, 0.68));
+      float diffKey = clamp(dot(N, Lkey), 0.0, 1.0);
+      float diffFill = clamp(dot(N, Lfill), 0.0, 1.0);
+      vec3 studioLight = vec3(0.68) + vec3(0.42, 0.40, 0.38) * diffKey + vec3(0.11, 0.16, 0.20) * diffFill;
+      vec3 litTex = tex.rgb * studioLight;
+      // Conservar ~91% del color fotográfico real de Mariano + tinte holográfico sutil
+      float lum = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
+      vec3 holoGrade = mix(uHoloColor, uAccentColor, 0.35) * (0.38 + lum * 0.95);
+      col = mix(litTex, holoGrade, 0.09) * scan;
+      // Destello de barrido fotónico sutil + borde Fresnel fino solo en el contorno real
+      col += uAccentColor * sweep * (0.055 + uEnergy * 0.09);
+      col += mix(uHoloColor, uAccentColor, 0.45) * rimTight * (0.34 + uEnergy * 0.28 + uPulse * 0.35);
+      // Desvanecimiento limpio en la base del busto
+      float botFade = smoothstep(-1.10, -0.84, vWorldPos.y);
+      alpha = clamp(tex.a * botFade, 0.0, 0.99);
       if (alpha < 0.03) discard;
     } else {
-      col = mix(uHoloColor * 0.45, uAccentColor * 1.35, fresnel) * scan;
-      col += uAccentColor * (uEnergy * 0.35 + uPulse * 0.55) * (0.35 + fresnel);
-      alpha = clamp(0.28 + fresnel * 0.68 + uEnergy * 0.12, 0.18, 0.96);
+      col = mix(uHoloColor * 0.45, uAccentColor * 1.25, rimTight) * scan;
+      col += uAccentColor * (uEnergy * 0.30 + uPulse * 0.45) * (0.30 + rimTight);
+      alpha = clamp(0.28 + rimTight * 0.68 + uEnergy * 0.12, 0.18, 0.96);
     }
     gl_FragColor = vec4(col, alpha);
   }
@@ -608,7 +620,7 @@ let glbMorphMeshes = [];
 
 async function initHologramGeometry() {
   // 1) Intentar cargar vikingo_busto.glb primero
-  const glbUrl = assetBase + 'vikingo_busto.glb';
+  const glbUrl = assetBase + 'vikingo_busto.glb?v=2';
   try {
     const head = await fetch(glbUrl, { method: 'HEAD' });
     if (head.ok) {
@@ -653,8 +665,8 @@ async function initHologramGeometry() {
       });
       bustGroup.add(model);
       activeMode = 'glb';
-      modeSub.textContent = 'HOLOGRAMA 3D 360° · BUSTO GLB';
-      stateTxt.textContent = 'En espera · Girá 360° con el dedo';
+      modeSub.textContent = 'HOLOGRAMA 3D · BUSTO REALISTA';
+      stateTxt.textContent = 'En espera · Girá con el dedo';
       return;
     }
   } catch {}
@@ -739,7 +751,10 @@ initHologramGeometry().catch((err) => {
 // ============================================================================
 // 2) ROTACIÓN 3D SUAVE (DEDO / MOUSE / GIROSCOPIO)
 // ============================================================================
-let rotY = 0, rotX = 0.02, velY = 0, velX = 0;
+const initRotYParam = Number(new URLSearchParams(location.search).get('rotY') || 0);
+let rotY = Number.isFinite(initRotYParam) ? Math.max(-0.58, Math.min(0.58, initRotYParam)) : 0;
+let rotX = 0.02, velY = 0, velX = 0;
+const lockRot = new URLSearchParams(location.search).has('rotY');
 let gyroX = 0, gyroY = 0;
 let dragging = false, lastPx = 0, lastPy = 0;
 
@@ -757,12 +772,8 @@ renderer.domElement.addEventListener('pointermove', (e) => {
   lastPy = e.clientY;
   velY = dx * 0.0065;
   velX = dy * 0.0035;
-  if (activeMode === 'glb') {
-    rotY += velY; // Giro libre 360° completo sobre el busto GLB
-  } else {
-    rotY = Math.max(-0.62, Math.min(0.62, rotY + velY));
-  }
-  rotX = Math.max(-0.34, Math.min(0.34, rotX + velX));
+  rotY = Math.max(-0.58, Math.min(0.58, rotY + velY));
+  rotX = Math.max(-0.26, Math.min(0.26, rotX + velX));
 });
 renderer.domElement.addEventListener('dblclick', () => {
   rotY = 0; rotX = 0.02; velY = 0; velX = 0;
@@ -1779,17 +1790,17 @@ function animate() {
   }
 
   // 3) Micro-movimientos orgánicos de cabeza + inercia de arrastre + giroscopio
-  if (!dragging) {
-    velY *= 0.92;
-    velX *= 0.92;
-    rotY += velY;
-    rotX += velX;
-    // En modo depth 2.5D vuelve al frente; en busto GLB 360° se queda donde lo giraste (doble toque recentra)
-    if (activeMode !== 'glb') rotY *= 0.985;
+  if (!dragging && !lockRot) {
+    velY *= 0.90;
+    velX *= 0.90;
+    rotY = Math.max(-0.58, Math.min(0.58, rotY + velY));
+    rotX = Math.max(-0.26, Math.min(0.26, rotX + velX));
+    // Retorno suave al centro tras soltar para mantener siempre ángulo realista
+    rotY *= 0.988;
     rotX += (0.02 - rotX) * 0.025;
   }
-  const idleSwayY = Math.sin(elapsed * 0.65) * 0.055 + (holoState === 'speaking' ? Math.sin(elapsed * 3.1) * 0.028 * audioE : 0);
-  const idleSwayX = Math.cos(elapsed * 0.52) * 0.024 + (holoState === 'speaking' ? Math.sin(elapsed * 4.4) * 0.022 * audioE : 0);
+  const idleSwayY = lockRot ? 0 : (Math.sin(elapsed * 0.65) * 0.055 + (holoState === 'speaking' ? Math.sin(elapsed * 3.1) * 0.028 * audioE : 0));
+  const idleSwayX = lockRot ? 0 : (Math.cos(elapsed * 0.52) * 0.024 + (holoState === 'speaking' ? Math.sin(elapsed * 4.4) * 0.022 * audioE : 0));
   bustGroup.rotation.y = rotY + gyroY + idleSwayY;
   bustGroup.rotation.x = rotX + gyroX + idleSwayX;
   bustGroup.position.y = 0.08 + Math.sin(elapsed * 1.45) * 0.032;
