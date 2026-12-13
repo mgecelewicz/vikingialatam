@@ -122,7 +122,7 @@
       <span id="modeSub">HOLOGRAMA FOTÓN 3D · JARVIS CYAN</span>
     </div>
     <div class="top-right">
-      <button class="pill" id="ampliarBtn" type="button" title="Ampliar a toda la pantalla" aria-label="Ampliar a toda la pantalla" style="cursor:pointer;color:var(--cyan2);font-size:14px">⛶</button>
+      <button class="pill" id="ampliarBtn" type="button" title="Ampliar a toda la pantalla" aria-label="Ampliar a toda la pantalla" style="cursor:pointer;color:var(--cyan2);font-size:11px">⛶ Ampliar</button>
       <button class="pill" id="voicePill" type="button" title="Cambiar perfil de voz gratuita (graves de Mariano)" style="cursor:pointer;color:var(--cyan2)">🔊 <span id="voiceTxt">Socio</span></button>
       <div class="pill" id="pcPill"><span class="dot" id="pcDot"></span><span id="pcTxt">Conectando…</span></div>
     </div>
@@ -203,7 +203,7 @@ const tgAmplia = !!(tg && tg.requestFullscreen && tg.isVersionAtLeast && tg.isVe
 const amplio = () => tgAmplia ? !!tg.isFullscreen : !!document.fullscreenElement;
 function pintarAmpliar() {
   const si = amplio();
-  ampliarBtn.textContent = si ? '🗗' : '⛶';
+  ampliarBtn.textContent = si ? '🗗 Achicar' : '⛶ Ampliar';
   ampliarBtn.title = si ? 'Volver a la ventana' : 'Ampliar a toda la pantalla';
   ampliarBtn.setAttribute('aria-label', ampliarBtn.title);
 }
@@ -215,7 +215,7 @@ ampliarBtn.addEventListener('click', () => {
     else document.documentElement.requestFullscreen().catch(() => {});
   } catch {}
 });
-if (tgAmplia && tg.onEvent) { tg.onEvent('fullscreenChanged', pintarAmpliar); tg.onEvent('fullscreenFailed', pintarAmpliar); }
+if (tgAmplia && tg.onEvent) { tg.onEvent('fullscreenChanged', pintarAmpliar); tg.onEvent('fullscreenFailed', () => { pintarAmpliar(); try { tg.showAlert('Telegram no pudo ampliar la ventana. Actualizá Telegram y probá de nuevo.'); } catch {} }); }
 document.addEventListener('fullscreenchange', pintarAmpliar);
 pintarAmpliar();
 const haptic = (style = 'medium') => {
