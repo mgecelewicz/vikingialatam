@@ -1565,6 +1565,8 @@ class CerebroLiveClient {
         }
       }
       if (this.cancelledCalls.has(fc.id)) continue;
+      // Una sola ventana: la anterior se cierra apenas empieza un pedido nuevo de imagen o captura.
+      if (['buscar_imagen', 'buscar_mis_redes', 'capturar_pantalla'].includes(fc.name)) imgWin.classList.remove('visible', 'grande');
       const res = await liveFetch('herramienta', {
         nombre: fc.name,
         args: fc.args || {},
