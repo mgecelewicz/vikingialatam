@@ -23,7 +23,7 @@
   html,body{height:100%;width:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 36%,#08203e 0%,#030916 58%,#01040a 100%);color:var(--white);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;user-select:none}
   #stage{position:fixed;inset:0;width:100%;height:100%;z-index:1;touch-action:none;cursor:grab}
   #stage:active{cursor:grabbing}
-  .hud{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));pointer-events:none}
+  .hud{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:calc(max(12px,env(safe-area-inset-top)) + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)) 14px max(14px,env(safe-area-inset-bottom));pointer-events:none}
   .hud button,.hud .card,.hud .capataz-chip,.hud .demo-bar{pointer-events:auto}
   .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .brand{display:flex;flex-direction:column;gap:2px}
@@ -54,11 +54,11 @@
   .capataz-chip.visible{display:inline-flex}
   .capataz-chip .tag{padding:2px 6px;border-radius:6px;background:rgba(245,158,11,.28);border:1px solid rgba(245,158,11,.6);color:#fde68a;font-size:10px;text-transform:uppercase;letter-spacing:.08em}
 
-  .live-panel{display:none;position:fixed;left:8px;top:calc(max(12px,env(safe-area-inset-top)) + 84px);width:min(32vw,300px);max-height:34vh;z-index:3;overflow-y:auto;padding:8px 9px;border-radius:13px;background:rgba(4,12,28,.92);border:1px solid rgba(56,189,248,.52);backdrop-filter:blur(14px);color:#e0f2fe;font-size:10.5px;line-height:1.35;box-shadow:0 8px 28px rgba(0,0,0,.55);pointer-events:auto;text-align:left;opacity:.9}
+  .live-panel{display:none;position:fixed;left:8px;top:calc(max(12px,env(safe-area-inset-top)) + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 84px);width:min(32vw,300px);max-height:34vh;z-index:3;overflow-y:auto;padding:8px 9px;border-radius:13px;background:rgba(4,12,28,.92);border:1px solid rgba(56,189,248,.52);backdrop-filter:blur(14px);color:#e0f2fe;font-size:10.5px;line-height:1.35;box-shadow:0 8px 28px rgba(0,0,0,.55);pointer-events:auto;text-align:left;opacity:.9}
   .live-panel.visible{display:block}
-  .img-win{display:none;position:fixed;right:8px;top:calc(max(12px,env(safe-area-inset-top)) + 84px);width:min(32vw,320px);max-height:40vh;z-index:3;flex-direction:column;gap:6px;padding:9px;border-radius:13px;background:rgba(4,12,28,.92);border:1px solid rgba(56,189,248,.52);backdrop-filter:blur(14px);box-shadow:0 8px 28px rgba(0,0,0,.55);pointer-events:auto;color:#e0f2fe;font-size:11px;line-height:1.35}
+  .img-win{display:none;position:fixed;right:8px;top:calc(max(12px,env(safe-area-inset-top)) + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 84px);width:min(32vw,320px);max-height:40vh;z-index:3;flex-direction:column;gap:6px;padding:9px;border-radius:13px;background:rgba(4,12,28,.92);border:1px solid rgba(56,189,248,.52);backdrop-filter:blur(14px);box-shadow:0 8px 28px rgba(0,0,0,.55);pointer-events:auto;color:#e0f2fe;font-size:11px;line-height:1.35}
   .img-win.visible{display:flex}
-  .img-win.grande{left:8px;right:8px;width:auto;max-height:78vh;top:calc(max(12px,env(safe-area-inset-top)) + 70px)}
+  .img-win.grande{left:8px;right:8px;width:auto;max-height:78vh;top:calc(max(12px,env(safe-area-inset-top)) + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 70px)}
   .img-win.grande img{max-height:58vh}
   .img-win-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--cyan2)}
   .img-win-h span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -122,6 +122,7 @@
       <span id="modeSub">HOLOGRAMA FOTÓN 3D · JARVIS CYAN</span>
     </div>
     <div class="top-right">
+      <button class="pill" id="ampliarBtn" type="button" title="Ampliar a toda la pantalla" aria-label="Ampliar a toda la pantalla" style="cursor:pointer;color:var(--cyan2);font-size:14px">⛶</button>
       <button class="pill" id="voicePill" type="button" title="Cambiar perfil de voz gratuita (graves de Mariano)" style="cursor:pointer;color:var(--cyan2)">🔊 <span id="voiceTxt">Socio</span></button>
       <div class="pill" id="pcPill"><span class="dot" id="pcDot"></span><span id="pcTxt">Conectando…</span></div>
     </div>
@@ -196,6 +197,27 @@ if (tg) {
     tg.setBackgroundColor && tg.setBackgroundColor('#020611');
   } catch {}
 }
+// Botón de ampliar: pantalla completa de Telegram (también en la compu) o la del navegador.
+const ampliarBtn = document.getElementById('ampliarBtn');
+const tgAmplia = !!(tg && tg.requestFullscreen && tg.isVersionAtLeast && tg.isVersionAtLeast('8.0'));
+const amplio = () => tgAmplia ? !!tg.isFullscreen : !!document.fullscreenElement;
+function pintarAmpliar() {
+  const si = amplio();
+  ampliarBtn.textContent = si ? '🗗' : '⛶';
+  ampliarBtn.title = si ? 'Volver a la ventana' : 'Ampliar a toda la pantalla';
+  ampliarBtn.setAttribute('aria-label', ampliarBtn.title);
+}
+if (!tgAmplia && !document.documentElement.requestFullscreen) ampliarBtn.style.display = 'none';
+ampliarBtn.addEventListener('click', () => {
+  try {
+    if (tgAmplia) { if (amplio()) tg.exitFullscreen(); else tg.requestFullscreen(); }
+    else if (amplio()) document.exitFullscreen();
+    else document.documentElement.requestFullscreen().catch(() => {});
+  } catch {}
+});
+if (tgAmplia && tg.onEvent) { tg.onEvent('fullscreenChanged', pintarAmpliar); tg.onEvent('fullscreenFailed', pintarAmpliar); }
+document.addEventListener('fullscreenchange', pintarAmpliar);
+pintarAmpliar();
 const haptic = (style = 'medium') => {
   try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred(style); } catch {}
 };
