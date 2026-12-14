@@ -179,11 +179,12 @@
       <button class="btn-live" id="liveBtn" type="button">🎙️ Hablar en vivo</button>
       <div class="live-notice" id="liveNotice">Mandá /cerebro y tocá 🎙️ Modo Live</div>
       <button class="btn-sec" id="muteBtn" type="button" title="Cortar o mutear micrófono" style="display:none">🔇 Cortar</button>
+      <button class="btn-sec" id="playBtn" type="button" title="Reproducir presentación grabada">⚡ Intro</button>
+      <button class="btn-icon" id="refreshBtn" type="button" title="Actualizar estado">↻</button>
     </div>
     <div class="controls">
       <button class="btn-sec btn-centro" id="centroBtn" type="button" title="Abrir el Centro de Posteos">📋 Centro de Posteos</button>
-      <button class="btn-sec" id="playBtn" type="button" title="Reproducir presentación grabada">⚡ Intro</button>
-      <button class="btn-icon" id="refreshBtn" type="button" title="Actualizar estado">↻</button>
+      <button class="btn-sec btn-centro" id="videosDriveBtn" type="button" title="Ver y descargar versiones de videos en Google Drive">🎬 Videos Drive</button>
     </div>
   </div>
 </div>
@@ -298,10 +299,12 @@ const liveBtn = document.getElementById('liveBtn');
 const liveNotice = document.getElementById('liveNotice');
 const muteBtn = document.getElementById('muteBtn');
 const centroBtn = document.getElementById('centroBtn');
+const videosDriveBtn = document.getElementById('videosDriveBtn');
 const playBtn = document.getElementById('playBtn');
 const refreshBtn = document.getElementById('refreshBtn');
 
 const CENTRO_POSTEOS_URL = 'https://script.google.com/macros/s/AKfycbzNkwdBEKEtMRou9ifgotc7b1nGm-sne0dhNPXIvESBuucGU3zzsY1fK4jWFdM4Du5NfA/exec';
+const VIDEOS_DRIVE_URL = 'https://drive.google.com/drive/folders/11dDUlZCDbqGjC_8jfhZRxYU-alJgoaMv';
 const LIVE_BASE = qs.get('live_base') || 'https://ikssnqeughgxgiremune.supabase.co/functions/v1/cerebro-live';
 const tgInitData = (tg && typeof tg.initData === 'string') ? tg.initData.trim() : '';
 const hasLiveAuth = Boolean(tgInitData);
@@ -1827,6 +1830,14 @@ centroBtn.addEventListener('click', () => {
     tg.openLink(CENTRO_POSTEOS_URL);
   } else {
     window.open(CENTRO_POSTEOS_URL, '_blank', 'noopener,noreferrer');
+  }
+});
+videosDriveBtn.addEventListener('click', () => {
+  haptic('light');
+  if (tg && typeof tg.openLink === 'function') {
+    tg.openLink(VIDEOS_DRIVE_URL);
+  } else {
+    window.open(VIDEOS_DRIVE_URL, '_blank', 'noopener,noreferrer');
   }
 });
 
