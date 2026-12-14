@@ -109,6 +109,7 @@
   .btn-sec.playing{border-color:rgba(245,158,11,.9);color:#fde68a;box-shadow:0 0 18px rgba(245,158,11,.32)}
   .btn-sec.muted{border-color:rgba(251,113,133,.85);color:#fecdd3}
   .btn-sec:active{transform:scale(.95)}
+  .btn-centro{flex:1}
   .btn-icon{width:46px;height:46px;border-radius:14px;border:1px solid var(--border);background:var(--glass);color:var(--white);font-size:17px;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(10px)}
   .btn-icon:active{transform:scale(.94)}
 </style>
@@ -178,6 +179,9 @@
       <button class="btn-live" id="liveBtn" type="button">🎙️ Hablar en vivo</button>
       <div class="live-notice" id="liveNotice">Mandá /cerebro y tocá 🎙️ Modo Live</div>
       <button class="btn-sec" id="muteBtn" type="button" title="Cortar o mutear micrófono" style="display:none">🔇 Cortar</button>
+    </div>
+    <div class="controls">
+      <button class="btn-sec btn-centro" id="centroBtn" type="button" title="Abrir el Centro de Posteos">📋 Centro de Posteos</button>
       <button class="btn-sec" id="playBtn" type="button" title="Reproducir presentación grabada">⚡ Intro</button>
       <button class="btn-icon" id="refreshBtn" type="button" title="Actualizar estado">↻</button>
     </div>
@@ -293,9 +297,11 @@ const demoBar = document.getElementById('demoBar');
 const liveBtn = document.getElementById('liveBtn');
 const liveNotice = document.getElementById('liveNotice');
 const muteBtn = document.getElementById('muteBtn');
+const centroBtn = document.getElementById('centroBtn');
 const playBtn = document.getElementById('playBtn');
 const refreshBtn = document.getElementById('refreshBtn');
 
+const CENTRO_POSTEOS_URL = 'https://script.google.com/macros/s/AKfycbzNkwdBEKEtMRou9ifgotc7b1nGm-sne0dhNPXIvESBuucGU3zzsY1fK4jWFdM4Du5NfA/exec';
 const LIVE_BASE = qs.get('live_base') || 'https://ikssnqeughgxgiremune.supabase.co/functions/v1/cerebro-live';
 const tgInitData = (tg && typeof tg.initData === 'string') ? tg.initData.trim() : '';
 const hasLiveAuth = Boolean(tgInitData);
@@ -1815,6 +1821,14 @@ muteBtn.addEventListener('click', () => {
   }
 });
 playBtn.addEventListener('click', togglePresentationAudio);
+centroBtn.addEventListener('click', () => {
+  haptic('light');
+  if (tg && typeof tg.openLink === 'function') {
+    tg.openLink(CENTRO_POSTEOS_URL);
+  } else {
+    window.open(CENTRO_POSTEOS_URL, '_blank', 'noopener,noreferrer');
+  }
+});
 
 document.querySelectorAll('.demo-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
