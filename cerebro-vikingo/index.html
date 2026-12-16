@@ -306,15 +306,41 @@ const refreshBtn = document.getElementById('refreshBtn');
 const CENTRO_POSTEOS_URL = 'https://script.google.com/macros/s/AKfycbzNkwdBEKEtMRou9ifgotc7b1nGm-sne0dhNPXIvESBuucGU3zzsY1fK4jWFdM4Du5NfA/exec';
 const VIDEOS_DRIVE_URL = 'https://drive.google.com/drive/folders/11dDUlZCDbqGjC_8jfhZRxYU-alJgoaMv';
 const LIVE_BASE = qs.get('live_base') || 'https://ikssnqeughgxgiremune.supabase.co/functions/v1/cerebro-live';
+const isEmbedCentro = qs.get('embed') === 'centro';
 const tgInitData = (tg && typeof tg.initData === 'string') ? tg.initData.trim() : '';
-const hasLiveAuth = Boolean(tgInitData);
+let centroToken = '';
+try {
+  const hashStr = String(location.hash || '').replace(/^#/, '');
+  if (hashStr) {
+    const hp = new URLSearchParams(hashStr);
+    const tk = (hp.get('centro_token') || '').trim();
+    if (tk) {
+      centroToken = tk;
+      hp.delete('centro_token');
+      const resto = hp.toString();
+      history.replaceState(null, '', location.pathname + location.search + (resto ? '#' + resto : ''));
+    }
+  }
+} catch {}
+let hasLiveAuth = Boolean(tgInitData || centroToken);
 const isDemoMode = isLocal || qs.get('demo') === '1';
 
+function notificarPadre(payload) {
+  if (window.self === window.top) return;
+  try { window.parent.postMessage(payload, '*'); } catch {}
+}
+
+if (isEmbedCentro && centroBtn) {
+  centroBtn.style.display = 'none';
+}
 if (isDemoMode) {
   demoBar.classList.add('visible');
 }
 if (!hasLiveAuth && !isDemoMode) {
   liveBtn.style.display = 'none';
+  if (isEmbedCentro) {
+    liveNotice.textContent = 'Conectando sesión con el Centro…';
+  }
   liveNotice.classList.add('visible');
 }
 livePanelClose.addEventListener('click', () => livePanel.classList.remove('visible'));
@@ -1195,6 +1221,7 @@ function setHoloState(next, customLabel, capatazAction) {
   try {
     window.dispatchEvent(new CustomEvent('cerebro:estado', { detail: { estado: cfg.es, nivel: sharedUniforms.uEnergy.value } }));
   } catch {}
+  notificarPadre({ tipo: 'cerebro:live-estado', activo: liveActive, estado: holoState, etiqueta: customLabel || cfg.label });
 }
 
 function showLivePanel(mostrar) {
@@ -1276,9 +1303,12 @@ function downsampleTo16k(float32, inRate) {
 }
 
 async function liveFetch(ruta, body) {
+  const headers = { 'content-type': 'application/json' };
+  if (centroToken) headers['x-centro-token'] = centroToken;
+  else if (tgInitData) headers['x-telegram-init-data'] = tgInitData;
   const r = await fetch(LIVE_BASE + '/' + ruta, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-telegram-init-data': tgInitData },
+    headers,
     body: JSON.stringify(body || {})
   });
   const j = await r.json().catch(() => ({ ok: false, error: 'Respuesta inválida del servidor' }));
@@ -1655,9 +1685,36 @@ async function handleConfirmClick(aceptar) {
 confirmOkBtn.addEventListener('click', () => handleConfirmClick(true));
 confirmNoBtn.addEventListener('click', () => handleConfirmClick(false));
 
+function activarAuthCentro(tk) {
+  if (typeof tk !== 'string' || !tk.trim()) return;
+  centroToken = tk.trim();
+  hasLiveAuth = true;
+  liveBtn.style.display = '';
+  liveNotice.classList.remove('visible');
+  if (qs.get('modo') === 'live' && !liveClient.wsReady && !liveClient.connecting) {
+    liveClient.connect(0).catch(() => {});
+  }
+  notificarPadre({ tipo: 'cerebro:live-estado', activo: liveActive, estado: holoState, etiqueta: stateTxt.textContent });
+}
+
+window.addEventListener('message', (ev) => {
+  const d = ev && ev.data;
+  if (!d || typeof d !== 'object') return;
+  const orig = String(ev.origin || '');
+  const origenOk = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(orig)
+    || /^https:\/\/([a-z0-9-]+\.)?(googleusercontent\.com|script\.google\.com|mgecelewicz\.github\.io)$/i.test(orig);
+  if (!origenOk) return;
+  if (d.tipo === 'centro:auth' && typeof d.token === 'string') {
+    activarAuthCentro(d.token);
+  }
+});
+
 // Pre-pedir sesión antes de tocar micrófono si viene desde 🎙️ Modo Live
 if (hasLiveAuth && qs.get('modo') === 'live') {
   liveClient.connect(0).catch(() => {});
+}
+if (isEmbedCentro) {
+  notificarPadre({ tipo: 'cerebro:listo' });
 }
 
 // Buffers de captura PCM 16 kHz (Live streaming + VAD respaldo /turno)
@@ -1785,7 +1842,11 @@ async function startLiveMode() {
     micProc.connect(micMuteGain);
     micMuteGain.connect(audioCtx.destination);
   } catch {
-    stateTxt.textContent = 'Sin acceso al micrófono · revisá permisos';
+    const enIframe = window.self !== window.top;
+    stateTxt.textContent = enIframe
+      ? 'Micrófono bloqueado en esta vista · tocá «Abrir con micrófono» arriba'
+      : 'Sin acceso al micrófono · revisá permisos';
+    if (enIframe) notificarPadre({ tipo: 'cerebro:mic-bloqueado' });
   }
 }
 
