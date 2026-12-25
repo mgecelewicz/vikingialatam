@@ -30,6 +30,8 @@
   .brand h1{font-size:15px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;background:linear-gradient(90deg,#e0f2fe 0%,#38bdf8 55%,#22d3ee 100%);-webkit-background-clip:text;color:transparent;text-shadow:0 0 18px rgba(56,189,248,.35)}
   .brand span{font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
   .top-right{display:flex;align-items:center;gap:6px}
+  .pill-live{cursor:pointer;color:var(--white);font-weight:800;border-color:rgba(34,211,238,.78);background:linear-gradient(135deg,rgba(14,165,233,.34),rgba(34,211,238,.20));box-shadow:0 0 18px rgba(34,211,238,.3)}
+  .pill-live.active{border-color:rgba(251,113,133,.9);background:linear-gradient(135deg,rgba(244,63,94,.34),rgba(14,165,233,.28))}
   .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--glass);border:1px solid var(--border);backdrop-filter:blur(10px);font-size:11px;font-weight:600;white-space:nowrap}
   .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);box-shadow:0 0 8px currentColor}
   .dot.on{background:var(--green);color:var(--green)}
@@ -123,6 +125,7 @@
       <span id="modeSub">HOLOGRAMA FOTÓN 3D · JARVIS CYAN</span>
     </div>
     <div class="top-right">
+      <button class="pill pill-live" id="liveTopBtn" type="button" title="Hablar en vivo con el Cerebro (Modo Live)" aria-label="Modo Live">🎙️ Modo Live</button>
       <button class="pill" id="ampliarBtn" type="button" title="Ampliar a toda la pantalla" aria-label="Ampliar a toda la pantalla" style="cursor:pointer;color:var(--cyan2);font-size:11px">⛶ Ampliar</button>
       <button class="pill" id="voicePill" type="button" title="Cambiar perfil de voz gratuita (graves de Mariano)" style="cursor:pointer;color:var(--cyan2)">🔊 <span id="voiceTxt">Socio</span></button>
       <div class="pill" id="pcPill"><span class="dot" id="pcDot"></span><span id="pcTxt">Conectando…</span></div>
@@ -175,8 +178,14 @@
       <span id="audioTxt">Audio: verificando…</span>
     </div>
     <div class="grid" id="grid"></div>
+    <div class="idea-row" id="ideaRow" style="display:none;gap:8px;margin-bottom:8px">
+      <input id="ideaInput" type="text" maxlength="500" placeholder="Escribí tu idea y la analizo…" style="flex:1;height:44px;padding:0 12px;border-radius:14px;border:1px solid var(--border);background:var(--glass);color:var(--white);font-size:14px">
+      <button class="btn-sec" id="ideaSend" type="button">Analizar</button>
+    </div>
     <div class="controls">
       <button class="btn-live" id="liveBtn" type="button">🎙️ Hablar en vivo</button>
+      <button class="btn-sec" id="estrBtn" type="button" title="Análisis estratégico de hoy" style="display:none">📊 Estrategia</button>
+      <button class="btn-sec" id="ideaBtn" type="button" title="Analizar una idea" style="display:none">💡 Idea</button>
       <div class="live-notice" id="liveNotice">Mandá /cerebro y tocá 🎙️ Modo Live</div>
       <button class="btn-sec" id="muteBtn" type="button" title="Cortar o mutear micrófono" style="display:none">🔇 Cortar</button>
       <button class="btn-sec" id="playBtn" type="button" title="Reproducir presentación grabada">⚡ Intro</button>
@@ -344,6 +353,42 @@ if (!hasLiveAuth && !isDemoMode) {
   liveNotice.classList.add('visible');
 }
 livePanelClose.addEventListener('click', () => livePanel.classList.remove('visible'));
+
+// Atajos de estrategia: tocan las mismas herramientas del holograma, sin necesidad de hablar.
+const estrBtn = document.getElementById('estrBtn');
+const ideaBtn = document.getElementById('ideaBtn');
+const ideaRow = document.getElementById('ideaRow');
+const ideaInput = document.getElementById('ideaInput');
+const ideaSend = document.getElementById('ideaSend');
+if (hasLiveAuth) { estrBtn.style.display = 'inline-flex'; ideaBtn.style.display = 'inline-flex'; }
+async function atajoLive(nombre, args, aviso) {
+  showLivePanel({ titulo: 'Estrategia', texto: aviso });
+  try {
+    const res = await liveFetch('herramienta', { nombre, args, call_id: 'ui-' + nombre + '-' + Date.now(), sesion_id: 'mini-app', dicho: '' });
+    const d = res.data || {};
+    if (d.mostrar) showLivePanel(d.mostrar);
+    else showLivePanel({ titulo: 'Estrategia', texto: d.hablar || d.error || 'No pude traerlo ahora.' });
+    if (d.hablar && 'speechSynthesis' in window && !liveActive) {
+      const u = new SpeechSynthesisUtterance(d.hablar); u.lang = 'es-AR'; speechSynthesis.cancel(); speechSynthesis.speak(u);
+    }
+  } catch (e) {
+    showLivePanel({ titulo: 'Estrategia', texto: 'Sin conexión con el Cerebro. Probá de nuevo.' });
+  }
+}
+estrBtn.addEventListener('click', () => atajoLive('consultar_estrategia', {}, 'Leyendo la estrategia de hoy…'));
+ideaBtn.addEventListener('click', () => {
+  ideaRow.style.display = ideaRow.style.display === 'none' ? 'flex' : 'none';
+  if (ideaRow.style.display === 'flex') ideaInput.focus();
+});
+function enviarIdea() {
+  const idea = ideaInput.value.trim();
+  if (idea.length < 4) return;
+  ideaInput.value = '';
+  ideaRow.style.display = 'none';
+  atajoLive('analizar_idea', { idea }, 'Analizando tu idea con los números reales…');
+}
+ideaSend.addEventListener('click', enviarIdea);
+ideaInput.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') enviarIdea(); });
 const imgWin = document.getElementById('imgWin'), imgWinImg = document.getElementById('imgWinImg'), imgWinTitle = document.getElementById('imgWinTitle'), imgWinMeta = document.getElementById('imgWinMeta'), imgWinCount = document.getElementById('imgWinCount');
 let imgLista = [], imgIdx = 0;
 const esHttps = (u) => { try { return new URL(u).protocol === 'https:'; } catch { return false; } };
@@ -1690,6 +1735,8 @@ function activarAuthCentro(tk) {
   centroToken = tk.trim();
   hasLiveAuth = true;
   liveBtn.style.display = '';
+  estrBtn.style.display = 'inline-flex';
+  ideaBtn.style.display = 'inline-flex';
   liveNotice.classList.remove('visible');
   if (qs.get('modo') === 'live' && !liveClient.wsReady && !liveClient.connecting) {
     liveClient.connect(0).catch(() => {});
@@ -1871,6 +1918,16 @@ function stopLiveMode() {
 }
 
 liveBtn.addEventListener('click', () => (liveActive ? stopLiveMode() : startLiveMode()));
+// Botón directo del Modo Live en la barra superior: reutiliza el principal y se mantiene sincronizado.
+const liveTopBtn = document.getElementById('liveTopBtn');
+function syncLiveTop() {
+  liveTopBtn.style.display = liveBtn.style.display === 'none' ? 'none' : '';
+  liveTopBtn.classList.toggle('active', liveBtn.classList.contains('active'));
+  liveTopBtn.textContent = liveBtn.classList.contains('active') ? '⏹ Cortar Live' : '🎙️ Modo Live';
+}
+liveTopBtn.addEventListener('click', () => liveBtn.click());
+new MutationObserver(syncLiveTop).observe(liveBtn, { attributes: true, attributeFilter: ['style', 'class'] });
+syncLiveTop();
 muteBtn.addEventListener('click', () => {
   if (!liveActive) return;
   micMuted = !micMuted;
