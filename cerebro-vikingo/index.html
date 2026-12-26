@@ -186,7 +186,7 @@
       <button class="btn-live" id="liveBtn" type="button">🎙️ Hablar en vivo</button>
       <button class="btn-sec" id="estrBtn" type="button" title="Análisis estratégico de hoy" style="display:none">📊 Estrategia</button>
       <button class="btn-sec" id="ideaBtn" type="button" title="Analizar una idea" style="display:none">💡 Idea</button>
-      <div class="live-notice" id="liveNotice">Mandá /cerebro y tocá 🎙️ Modo Live</div>
+      <div class="live-notice" id="liveNotice">Abrí desde «🧠 Cerebro» en Telegram o el Centro</div>
       <button class="btn-sec" id="muteBtn" type="button" title="Cortar o mutear micrófono" style="display:none">🔇 Cortar</button>
       <button class="btn-sec" id="playBtn" type="button" title="Reproducir presentación grabada">⚡ Intro</button>
       <button class="btn-icon" id="refreshBtn" type="button" title="Actualizar estado">↻</button>
@@ -315,6 +315,7 @@ const refreshBtn = document.getElementById('refreshBtn');
 const CENTRO_POSTEOS_URL = 'https://script.google.com/macros/s/AKfycbzNkwdBEKEtMRou9ifgotc7b1nGm-sne0dhNPXIvESBuucGU3zzsY1fK4jWFdM4Du5NfA/exec';
 const VIDEOS_DRIVE_URL = 'https://drive.google.com/drive/folders/11dDUlZCDbqGjC_8jfhZRxYU-alJgoaMv';
 const LIVE_BASE = qs.get('live_base') || 'https://ikssnqeughgxgiremune.supabase.co/functions/v1/cerebro-live';
+const isAutoLive = qs.get('modo') === 'live' || qs.get('modo') === 'jarvis';
 const isEmbedCentro = qs.get('embed') === 'centro';
 const tgInitData = (tg && typeof tg.initData === 'string') ? tg.initData.trim() : '';
 let centroToken = '';
@@ -1470,7 +1471,7 @@ class CerebroLiveClient {
         if (res.status === 401) {
           if (liveActive) stopLiveMode();
           liveBtn.style.display = 'none';
-          liveNotice.textContent = res.data.error || 'Mandá /cerebro y tocá 🎙️ Modo Live';
+          liveNotice.textContent = res.data.error || 'Abrí desde «🧠 Cerebro» en Telegram o el Centro';
           liveNotice.classList.add('visible');
           return false;
         }
@@ -1738,7 +1739,7 @@ function activarAuthCentro(tk) {
   estrBtn.style.display = 'inline-flex';
   ideaBtn.style.display = 'inline-flex';
   liveNotice.classList.remove('visible');
-  if (qs.get('modo') === 'live' && !liveClient.wsReady && !liveClient.connecting) {
+  if (isAutoLive && !liveClient.wsReady && !liveClient.connecting) {
     liveClient.connect(0).catch(() => {});
   }
   notificarPadre({ tipo: 'cerebro:live-estado', activo: liveActive, estado: holoState, etiqueta: stateTxt.textContent });
@@ -1756,8 +1757,8 @@ window.addEventListener('message', (ev) => {
   }
 });
 
-// Pre-pedir sesión antes de tocar micrófono si viene desde 🎙️ Modo Live
-if (hasLiveAuth && qs.get('modo') === 'live') {
+// Pre-pedir sesión antes de tocar micrófono si viene desde 🎙️ Modo Live o ?modo=jarvis
+if (hasLiveAuth && isAutoLive) {
   liveClient.connect(0).catch(() => {});
 }
 if (isEmbedCentro) {
