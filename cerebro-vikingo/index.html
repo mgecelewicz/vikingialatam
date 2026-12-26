@@ -320,8 +320,18 @@ const isEmbedCentro = qs.get('embed') === 'centro';
 const tgInitData = (tg && typeof tg.initData === 'string') ? tg.initData.trim() : '';
 let centroToken = '';
 try {
+  const kbTk = (qs.get('kb') || '').trim();
+  if (kbTk) {
+    centroToken = kbTk;
+    const qClean = new URLSearchParams(location.search);
+    qClean.delete('kb');
+    const qsOut = qClean.toString();
+    history.replaceState(null, '', location.pathname + (qsOut ? '?' + qsOut : '') + location.hash);
+  }
+} catch {}
+try {
   const hashStr = String(location.hash || '').replace(/^#/, '');
-  if (hashStr) {
+  if (hashStr && !centroToken) {
     const hp = new URLSearchParams(hashStr);
     const tk = (hp.get('centro_token') || '').trim();
     if (tk) {
